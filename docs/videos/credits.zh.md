@@ -1,0 +1,63 @@
+# 积分
+
+[English](credits.md) · **简体中文**
+
+做视频花积分。这页讲什么花积分、怎么先看价格、哪些步骤不能撤回。
+
+## 什么花积分
+
+命令做它的动词说的事，包括花积分。它会报花了多少。没有任何命令问「你确定吗」。
+
+这些花积分：
+
+| 命令 | 为什么花 |
+| :--- | :--- |
+| `hs plan confirm` | 确认分镜表：制作开始 |
+| `hs make` | 标准版会替你确认分镜表；确认方案的报价不是整次操作的总价，请以账单为准。工作流视频没有确认分镜表这一步。 |
+| `hs fast on` | 优先处理 |
+| `hs video generate …` | 给一个分镜生成 AI 视频 |
+| `hs style voice <id>` | 制作完成后换配音：每个分镜重新配音 |
+| `hs material add <files>` | 往素材库加视频：花生会分析它 |
+
+其他大多数步骤按花生实际做的工作计费，所以没法提前报价。工作流视频由工作流边做边扣。
+
+## 先看价格
+
+加 `--estimate` 看价格。它不改任何东西：
+
+| 在你做这个之前… | 先用这个看 |
+| :--- | :--- |
+| `hs material add <files>` | `hs material add <files> --estimate` |
+| `hs plan confirm` | `hs plan confirm --estimate` |
+| `hs video generate …` | `hs video generate … --estimate` |
+| `hs style voice <id>` | `hs style voice <id> --estimate` |
+| `hs fast on` | `hs fast on --estimate`（和 `hs fast` 一样） |
+| `hs project rm <pid>` | `hs project show <pid>` |
+| `hs publish --submit` | `hs publish`（同样的选项，不发布） |
+
+## 什么不能撤回
+
+四步不能撤销：
+
+- `hs plan confirm`
+- 视频已排队时的 `hs fast on`
+- `hs project rm`
+- `hs publish --submit`
+
+已花的积分不退。这包括制作完成后换配音（`hs style voice`）：修改可以从检查点撤销，但积分不退。
+
+## 看花了多少
+
+```bash
+hs account                    # 余额和会员
+hs account bill               # 积分花在哪了
+hs account bill --run latest  # 一个视频上一轮工作花了多少
+```
+
+## 接下来读什么
+
+| 你想做的事 | 去哪读 |
+|---|---|
+| 做视频，确认前先看价格 | [标准版视频](standard.zh.md) |
+| 加自己的画面 | [素材](materials.zh.md) |
+| 查一条命令 | [命令参考](../reference/cli.zh.md) |

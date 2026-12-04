@@ -1,0 +1,191 @@
+# 连接 AI 客户端
+
+[English](connect.md) · **简体中文**
+
+先安装 hs 并运行 `hs auth login`（见[安装](install.zh.md)）。客户端会在需要花生功能时自行启动
+`hs mcp serve`，你不需要一直保持这个命令运行。客户端与命令行使用同一用户及同一 hs 凭据目录时共用登录态。
+
+## 插件还是仅 MCP 服务
+
+| | 插件 | 仅 MCP 服务 |
+| :--- | :--- | :--- |
+| **你得到什么** | hs 的 MCP 服务，外加一套告诉助手如何做视频、如何使用已发布的工作流（Flow）、如何开发工作流、如何升级的行为指引 | hs 的 MCP 服务。同样的指引可通过 `hs_help` 工具获取 |
+| **适用客户端** | Claude Code、Codex | 任何能运行本地 stdio MCP 服务的客户端 |
+| **适合** | 开发工作流，以及受益于分步指引的助手 | 制作和编辑视频，以及不支持插件的客户端 |
+
+每个客户端二选一。两边同时装会让助手拿到两套完全相同的花生工具。
+
+插件从你的 `PATH` 启动 `hs`。如果客户端找不到它，重启客户端（安装 hs 之前打开的应用看不到新的
+`PATH`），或者只装 MCP 服务并写展开用户目录后的绝对路径：macOS 和 Linux 上是 `~/.hs/bin/hs`，Windows 上是
+`%USERPROFILE%\.hs\bin\hs.exe`。
+
+## Claude Code
+
+### 插件
+
+```bash
+claude plugin marketplace add huasheng-labs/huasheng-cli
+claude plugin install huasheng@huasheng
+claude plugin list
+```
+
+开一个新会话，直接描述你的需求。参见
+[Claude Code 插件文档](https://code.claude.com/docs/en/plugin-marketplaces)。
+
+### 仅 MCP 服务
+
+```bash
+claude mcp add --scope user huasheng -- hs mcp serve
+claude mcp list
+```
+
+开一个新会话，输入 `/mcp` 查看连接状态。
+
+## Codex
+
+### 插件
+
+```bash
+codex plugin marketplace add huasheng-labs/huasheng-cli
+codex plugin add huasheng@huasheng
+codex plugin list
+```
+
+开一个新会话，直接描述你的需求。如果你的 Codex 没有 `codex plugin` 命令，就只用 MCP 服务。
+
+### 仅 MCP 服务
+
+```bash
+codex mcp add huasheng -- hs mcp serve
+codex mcp list
+```
+
+用 `codex mcp list` 检查配置，再在新会话中调用工具确认连接。
+
+## Cursor
+
+在 `~/.cursor/mcp.json`（所有项目）或某个项目的 `.cursor/mcp.json` 里的 `mcpServers` 下加入
+`huasheng`：
+
+```json
+{
+  "mcpServers": {
+    "huasheng": {
+      "command": "hs",
+      "args": ["mcp", "serve"]
+    }
+  }
+}
+```
+
+打开 Cursor 的 MCP 设置，启用 `huasheng`，确认工具已列出。参见
+[Cursor MCP 文档](https://cursor.com/docs/context/mcp)。
+
+## VS Code 与 GitHub Copilot
+
+```bash
+code --add-mcp '{"name":"huasheng","type":"stdio","command":"hs","args":["mcp","serve"]}'
+```
+
+或者从命令面板运行 **MCP: Open User Configuration**，在 `servers` 下添加该服务：
+
+```json
+{
+  "servers": {
+    "huasheng": {
+      "type": "stdio",
+      "command": "hs",
+      "args": ["mcp", "serve"]
+    }
+  }
+}
+```
+
+接受信任提示，然后在代理会话里确认花生工具已可用。参见
+[VS Code MCP 配置参考](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)。
+
+## Claude Desktop 与其他 stdio 客户端
+
+**Claude Desktop：** 下载
+[huasheng.mcpb](https://github.com/huasheng-labs/huasheng-cli/releases/latest/download/huasheng.mcpb)，
+打开并选择安装。Claude Desktop 不读取你的 shell `PATH`，所以扩展会要求你填写 `hs` 的完整路径：
+`~/.hs/bin/hs`，Windows 上是 `%USERPROFILE%\.hs\bin\hs.exe`。
+
+**其他客户端：** 任何能启动本地 stdio 服务的客户端都能接入 hs。命令设为 `hs`（或其完整路径），
+参数设为 `mcp` 和 `serve`。接受 `mcpServers` JSON 块的客户端可以直接照抄上面 Cursor 的片段。
+
+`hs mcp serve` 是本地进程，不是 HTTP 地址。只接受远程 HTTP MCP 服务的在线产品无法连接它。
+
+## 检查连接
+
+1. 检查客户端是否配置了 `huasheng`：`claude mcp list`、`codex mcp list`、Claude Code 里的
+   `/mcp`，或客户端自己的 MCP 设置。
+2. 让助手：
+
+   > 调用 hs_help，告诉我它报告的 hs_version。
+
+   它应该与你终端里 `hs --version` 打印的版本一致。
+3. 如果某个工具报告 `NO_CREDENTIAL`，让助手帮你登录——它会调用 `hs_login` 并给你一个在浏览器中
+   确认的链接——或者在终端运行 `hs auth login` 后再问一次。
+
+## 助手能做什么
+
+普通 stdio 客户端提供下列六个工具。`hs_help` 可查命令、参数和当前会话支持的入口。
+
+| 工具 | 用法 |
+|---|---|
+| `hs_read` | 读取状态或报价，例如 `plan confirm --estimate`。只在命令支持时使用 `--estimate`。 |
+| `hs_write` | 普通修改或本机工作，例如创建视频、导出、修改分镜；不保证能撤销。 |
+| `hs_commit` | 花费积分、提交公开内容、永久删除或替换 hs 的操作。先征得用户同意；客户端是否弹窗由其权限设置决定。 |
+| `hs_help` | 查询用法、风险分类、指南和 `hs_version`。 |
+| `hs_job` | 查询、等待或停止本连接启动的本地作业。停止不撤销已发送的修改。 |
+| `hs_login` | 若返回 `pending: true`，让用户打开 `authorize_url` 确认，再在同一连接调用 `hs_login` 查询结果。 |
+
+命令入口不运行 `use`、`mcp serve` 或 `auth login`。`HS_MCP_TOOLSET=video` 还会排除工作流开发命令。把规范命令名放在 `command` 中；`argv` 是参数字符串数组，不是 shell 命令。针对项目的调用须显式指定项目号，只给一次，可用 `pid`。操作项目目录时传绝对路径 `cwd`。`hs_write` 和 `hs_commit` 必须传 `request_id`：同一连接重试同一动作时保留原值和参数；返回 `job_id` 后用 `hs_job` 跟进。`flow shell` 需要会话 ID 与有限的 `script`，不提供交互终端。若作业已结束但返回远程 `task`，用 `hs_read` 调用 `task wait`，不要重新提交。
+
+风险取决于实际参数：`plan confirm --estimate` 是读取，批准分镜是提交；`chat send` 附加本地文件或 URL 也会走 `hs_commit`。不要把整组工具自动放行。
+
+支持 MCP Apps 的客户端还可以向模型提供 `hs_open_workbench`、`hs_preview_timeline` 和 `hs_choose_footage`。卡片内部控件仅供应用使用，不是模型可以调用的工具。
+
+## 只自动放行读取
+
+让 `hs_read` 免询问运行，每次状态检查都省一次点击，且不改变任何东西。`hs_write` 和
+`hs_commit` 保持询问，至少 `hs_commit` 要保持询问。
+
+- **Claude Code：** 把该工具加进 `~/.claude/settings.json` 的 `permissions.allow`。以 `huasheng`
+  名义添加的 MCP 服务对应的名字是 `mcp__huasheng__hs_read`；`/permissions` 会显示准确名字，插件
+  提供服务时名字会有所不同。
+
+  ```json
+  { "permissions": { "allow": ["mcp__huasheng__hs_read"] } }
+  ```
+
+- **其他客户端：** 如果支持按工具授权，只放行 `hs_read`；否则保留询问。
+
+## 保持最新
+
+升级 hs 之后重连 MCP 服务；在那之前客户端会一直运行旧版本：
+
+| 客户端 | 如何重连 |
+| :--- | :--- |
+| Claude Code | 输入 `/mcp`，选择 huasheng → Reconnect，或开一个新会话 |
+| Codex | 重启客户端 |
+| Cursor、VS Code | 在 MCP 设置里把 `huasheng` 关了再开，或重启客户端 |
+| Claude Desktop | 退出并重新打开应用 |
+
+然后让助手调用 `hs_help`，确认 `hs_version` 是新版本。
+
+升级 hs 不会更新已安装的插件；请一并刷新并开新会话：
+
+```bash
+# Claude Code
+claude plugin marketplace update huasheng
+claude plugin update huasheng@huasheng
+
+# Codex
+codex plugin marketplace upgrade huasheng
+codex plugin remove huasheng@huasheng
+codex plugin add huasheng@huasheng
+```
+
+`hs upgrade` 见[安装](install.zh.md)，凭据存储与网络边界见[安全](security.zh.md)。

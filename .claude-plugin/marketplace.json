@@ -9,7 +9,7 @@
       "name": "huasheng",
       "source": "./",
       "description": "Develop, test and publish Huasheng Flows, and create or edit videos through hs MCP. Requires an installed hs CLI and browser sign-in.",
-      "version": "0.7.0"
+      "version": "0.7.1"
     }
   ]
 }

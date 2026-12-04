@@ -1,0 +1,12 @@
+---
+name: flows
+description: Develop, debug, test, package or publish reusable Huasheng Flows (开发工作流、调试、打包、发布). Use videos for making a video with a published Flow, and upgrade for changing an SDK or Runtime pin.
+---
+
+Start with `hs docs flows/quickstart` ([MCP resource](hs://docs/en/flows/quickstart); use `zh` in place of `en` for Chinese). For SDK code, read `hs docs flows/reference/sdk` ([MCP resource](hs://docs/en/flows/reference/sdk)) and the project's installed handbook, types and specification. They win over examples written for another version. Use `hs_help` for the installed command contract; MCP clients without documentation resources can request the `flow-dev` and `sdk` help topics.
+
+- Inspect an existing Flow instead of initializing again. Edit the user's chosen source directory with host file tools. Do not replace Linux dependencies on the host, install global tools or rely on edits inside the frozen dev copy. Change dependencies in the source manifest and lockfile and restart dev after edits.
+- Keep the job ID, session ID, absolute plugin/project/user paths and ready URL together. Follow the job with `hs_job`; a ready dev job is still running. Never guess the latest session or use its local protocol pid with cloud tools. Use desktop Chrome on the same computer and the exact ready URL; do not install certificates, relax browser security, log tokens or replay creation.
+- Implement only callbacks the pinned SDK exposes. Follow `hs docs flows/snapshot` for progressive output: save and notify after each visible change, not just when the conversation ends. Verify the actual editor, not a chat message or a final link. Before bulk spending check the balance; on insufficient points stop, preserve progress and offer the user choices.
+- Verify using the project's own checks through the session shell, inspect dev warnings and distinguish verified results from browser checks still needed. Stop your dev job before packing; don't stop unrelated sessions. Never publish as an incidental part of development. Before the first publish review the user-facing DESCRIPTION.md, not just the README; follow `hs docs flows/publishing`. Get explicit consent for publication, remote edits, deletion and spending.
+- Report any `update` in the next reply. On `FLOW_RUNTIME_UPGRADE_REQUIRED`, offer the upgrade skill; never silently change the pin. Use the absolute Flow directory and keep each Flow's upgrade decision separate.

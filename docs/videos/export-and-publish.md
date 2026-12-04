@@ -1,0 +1,86 @@
+# Export and publish
+
+[简体中文](export-and-publish.zh.md) · **English**
+
+Export downloads the finished video to your computer. Publish posts it to Bilibili.
+
+## Download the video
+
+```bash
+hs export --out ./video.mp4
+```
+
+Waits for rendering and downloads the finished file. Exporting spends no credits, and there is
+no time limit by default. An export keeps going on Huasheng if hs stops waiting.
+
+```bash
+hs export --no-wait
+hs task wait export:<task_id>
+```
+
+`--no-wait` submits the export and returns its task immediately; no file is downloaded yet.
+`hs task wait export:<task_id>` follows one without downloading; `hs export --task <task_id>`
+keeps waiting and downloads when ready.
+
+```bash
+hs export --watermark
+hs export --ai-mark
+hs export --no-ai-mark
+```
+
+`--watermark` includes the Huasheng watermark. `--ai-mark` and `--no-ai-mark` keep or drop the
+small "AI generated" mark; the default is your account's setting, normally on.
+
+## Preview the post
+
+```bash
+hs publish --title "West Lake" --tag "travel,hangzhou"
+```
+
+Without `--submit`, `hs publish` exports the video, gives you the Bilibili upload page link, and
+shows exactly what `--submit` would post. Nothing is posted. The title, category and thumbnail
+are pre-filled from Bilibili's own suggestions; override only the ones you do not like:
+
+| Option | What it sets |
+|---|---|
+| `--title <text>` | The title |
+| `--tag <a,b,c>` | Tags, comma separated |
+| `--cover <url>` | The thumbnail |
+| `--set <key>=<value>` | Any other Bilibili field, by its own name; `source` is required for a repost |
+| `--task <task_id>` | Reuse an export you already made instead of exporting again |
+
+## Post to Bilibili
+
+```bash
+hs publish --submit --title "West Lake"
+```
+
+**This is the only command that makes anything public.** It takes the same options as the
+preview and submits the video to your Bilibili channel for review. It cannot be undone; to take
+the video down, use Bilibili's creator studio. If Bilibili asks for a security check, hs stops
+and gives you the link to finish it in your browser. If the network fails mid-publish, check
+your creator studio before trying again.
+
+```bash
+hs publish --ai-label on
+```
+
+`--ai-label on|off` sets Bilibili's "AI-generated content" declaration on the post. It is only
+allowed on videos narrated by a cloned voice. The setting is kept on the project; leave the
+option out to keep it as it is.
+
+## Flow videos
+
+On a Flow video, `hs export` works the same way, including `--watermark`, `--ai-mark` and
+`--no-ai-mark`. `hs publish` exports the video and hands back the Bilibili upload page, as the
+website does; post it there. **`--submit` and `--ai-label` are refused** on a Flow video with
+`STANDARD_PROJECT_ONLY`; set the AI-content label on the upload page instead.
+
+## Where to go next
+
+| You want to | Read |
+|---|---|
+| Make a standard video step by step | [Standard videos](standard.md) |
+| Make a video with a published Flow | [Videos with a Flow](with-a-flow.md) |
+| Upload your own footage | [Materials](materials.md) |
+| Know what costs credits | [Credits](credits.md) |

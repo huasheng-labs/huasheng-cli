@@ -1,0 +1,121 @@
+# Flow project structure
+
+[简体中文](project.zh.md) · **English**
+
+A Flow project is a directory with TypeScript source, agent instructions, build configuration and dependency pins. This page describes the files, what each does, and how they work together.
+
+## Directory layout
+
+After `hs flow init`, the project looks like this:
+
+```text
+my-flow/
+├── .claude-plugin/plugin.json   # Identity, version, platform settings
+├── .mcp.json                    # MCP server entry points
+├── settings.json                # Selects the main agent
+├── agents/                      # Agent instructions and completion criteria
+│   └── director.md              # Main agent (default starter)
+├── skills/                      # Knowledge for the Flow's runtime agent
+│   └── project-snapshot/        # Generated from SDK docs at init
+├── commands/                    # Optional Bash commands the agent can call
+├── hooks/                       # Optional lifecycle hooks
+├── src/
+│   ├── flow.ts                  # Business tools the model calls
+│   ├── provider.ts              # Project snapshot and GUI handlers
+│   └── project.ts               # Project file I/O and timeline conversion
+├── scripts/build.ts             # Bundles src/ into dist/ for the sandbox
+├── flow.pack.json               # Build command and package file selection
+├── flow.runtime.json            # SDK and Runtime version pins
+├── package.json                 # Dependencies
+├── bun.lock                     # Lockfile
+├── tsconfig.json                # TypeScript configuration
+├── .flow/                       # hs local state (do not commit)
+└── node_modules/                # Linux dependencies
+```
+
+The blank template uses `agents/main.md` instead of `director.md`. Both are starting points you change.
+
+## What each file does
+
+| File | Purpose |
+|---|---|
+| `.claude-plugin/plugin.json` | Flow identity (`id`, `name`, `version`), platform configuration (`peanut.sandbox` size) |
+| `.mcp.json` | MCP server declarations pointing at built `dist/*.js` |
+| `settings.json` | Selects the main agent file |
+| `agents/` | Business steps, tool usage, completion criteria. The model reads this at runtime |
+| `skills/` | Business knowledge for the Flow's runtime agent. Not the hs plugin's `flows` skill |
+| `src/flow.ts` | Model-facing tools declared with the MCP SDK |
+| `src/provider.ts` | Implements `FlowProjectProvider`: `getSnapshot()` and GUI handlers like `onProjectRename` |
+| `src/project.ts` | Reads and writes the project data file, converts it to `MTProject` |
+| `scripts/build.ts` | Bundles `src/*.ts` with dependencies into `dist/*.js` (the sandbox has no node_modules) |
+| `flow.pack.json` | Author build command and file selection for the ZIP |
+| `flow.runtime.json` | Pins the SDK and Runtime versions. Commit this file |
+| `package.json`, `bun.lock` | Dependencies. Commit both |
+| `.flow/` | hs local state (locks, upgrade staging, pack output). Do not commit |
+
+## Three kinds of skills
+
+It is easy to confuse three different skills:
+
+1. **The hs plugin's `flows` skill** teaches your coding agent how to build Flows.
+2. **The project's `.claude/skills/project-snapshot`** is generated at init from the SDK docs to help you while developing.
+3. **The Flow's `skills/` directory** teaches the Flow's own agent when it runs in production.
+
+They are separate. The first two help during development; the third ships with the Flow.
+
+## SDK and Runtime versions
+
+`flow.runtime.json` pins the SDK and Runtime image versions:
+
+```json
+{
+  "sdk": "0.6.24",
+  "runtime": "0.6.24"
+}
+```
+
+hs installs these exact versions. The project keeps working even when newer versions are released. To upgrade, stop dev sessions and run `hs flow upgrade`. See [Upgrading](upgrading.md).
+
+## The build step
+
+`flow.pack.json` declares the build command:
+
+```json
+{
+  "build": "bun run scripts/build.ts",
+  "files": ["dist", "agents", "skills", ".claude-plugin", ".mcp.json", "settings.json"]
+}
+```
+
+hs runs `build` before dev starts and before pack. The build bundles `src/*.ts` with dependencies into `dist/*.js`, because the cloud sandbox has no node_modules. `files` selects what goes into the ZIP; the template ships built code, agents, skills and manifests, not source.
+
+## dev does not watch files
+
+`hs flow dev` runs the build once, freezes a copy of the plugin and runs that copy. After changing source, stop dev with Ctrl-C and start it again. It does not watch files or rebuild automatically.
+
+To add a dependency:
+
+```bash
+bun add --lockfile-only <package>  # Updates package.json and bun.lock only
+```
+
+Then restart dev; hs installs it for Linux. Changing only `package.json` without updating `bun.lock` stops dev with `FLOW_LOCK_OUTDATED`.
+
+## Runtime directories
+
+| Variable | What it points to |
+|---|---|
+| `CLAUDE_PLUGIN_ROOT` | The plugin source, mounted at `/plugin` in the container |
+| `CLAUDE_PROJECT_DIR` | Project data directory (defaults to `~/.hs/projects/<uuid>` on the host) |
+| `FLOW_USER_DIR` | Shared user data directory (when Runtime provides it; empty means unavailable) |
+
+Use these variables in code, never hardcoded paths. Tools and the provider are separate processes that share files, not memory.
+
+## Where to go next
+
+| You want to | Read |
+|---|---|
+| Show progress and the result in the web page | [Project snapshot](snapshot.md) |
+| Add tools the agent can call | [Tools](tools.md) |
+| Find out why something failed | [Debugging](debugging.md) |
+| Publish the Flow | [Publishing](publishing.md) |
