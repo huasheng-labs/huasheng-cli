@@ -16,6 +16,8 @@ Write the decision to the project, not an iframe variable or browser storage. Re
 
 A card’s tool call defaults to a 60-second client timeout. Set an explicit timeout and forward progress for longer actions; a card cannot extend the platform’s 10-minute ceiling. See [Platform rules](platform-rules.md) for the separate limits on GUI methods and tools provided by cards.
 
+When adapting the starter card, ask the coding agent: “Use the existing storyboard card to add a **Request changes** decision. Show how the button and a chat reply reach the same saved plan. Neither path should approve that plan or start narration.” Try both paths with a draft: you should be able to revise it, and an old card must not overwrite the revision.
+
 ## Test it in the browser
 
 In `hs flow dev`, confirm once, reload, then open an older card. The saved decision should survive reload, and clicking the old card must not apply it again. Repeat using a chat reply instead of clicking. Passing a type check or packaging the Flow does not test any of these interactions.

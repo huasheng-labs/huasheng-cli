@@ -34,6 +34,8 @@ Your project data file is yours to name and design; the platform only defines wh
 `getSnapshot` returns (the starter uses `doc.json`). Model tools and the provider are separate
 processes: they share files, not module memory.
 
+To see that boundary in your own Flow, ask your coding agent: “Trace one storyboard confirmation from the button to the first pending shot. Name the handler, the file it writes, and the provider method the host reads. Don’t change anything.” Follow those locations in the source. The trace should cross a saved project file; an in-memory variable in the tool process cannot update the editor.
+
 ## The snapshot
 
 `getSnapshot` returns `{ revision, timeline, presentation? }`, not a bare timeline, and derives it

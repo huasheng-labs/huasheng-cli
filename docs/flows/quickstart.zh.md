@@ -4,39 +4,66 @@
 
 工作流是一个程序：它有自己的 agent、工具和编辑器集成，跑在花生上。这页让一个起始模板在本地跑起来。后面的事——项目布局、SDK、发布——在页底的链接里。
 
+**自己开发：**从创建模板开始，在当前导演指令中写入“三句话、三个分镜、确认后配音”的规则，再按本页的预览和打包步骤检查。全程不需要编程助手。
+
+**整单委托：**先[连接助手](../connect.zh.md)，选一个允许它写入的工作目录，然后告诉它：「请在这个目录新建 `science-video`（如已存在先检查，不要覆盖）。按下面的科普需求改模板，自己做类型检查和打包；交回工程路径、检查结果和预览方法。没有我的授权，不消耗积分试制，也不发布。」接着把下方开发需求一并交给它，不必自己先跑初始化命令。
+
 ## 需要什么
 
 - hs，装好并登录（[安装](../install.zh.md)）
 - 桌面版 Google Chrome。本地开发不支持其他浏览器。
 - macOS 13 或更新版本，或 Windows x64 带 WSL 2。支持 Intel Mac，但完整的本地工作流开发尚未在 Intel 硬件上验证过。
 
-## 启动它
+## 创建起始项目
 
-在你想放源码的目录里，跑这些命令。macOS 终端和 Windows PowerShell 里都能用。
+在 macOS 终端或 Windows PowerShell 里，进入想放源码的目录：
 
 ```bash
 hs version
 hs auth login
 hs flow init science-video
 cd science-video
+```
+
+`init` 创建带配音的视频起始模板并安装依赖。你可以直接预览原版、自己动手改，也可以先让编程助手做下面这个小改动。
+
+## 把开发需求交给编程助手
+
+在编程助手里打开 `science-video` 目录。把下面的话发给它，**不是**发到花生网页的视频对话里：
+
+```text
+把这个模板改成制作科普短片的工作流。当用户提出科普问题并请你写稿时，只写三句话，依次是观察到的现象、原因和生活中的例子。用分镜卡展示草稿，一句话一个分镜。如果用户给的是现成文案，就保留原文。等用户确认后再制作配音和画面。
+
+读 settings.json，找到当前使用的导演指令，中英文都改。复用现有卡片和工具。遇到 SDK 接口问题，以 flow.runtime.json 和项目 node_modules/huasheng-flow-sdk/ 下的文档、类型声明为准，不要照搬网上更新的版本。告诉我改了哪些文件、怎么验收。不要启动付费制作、升级或发布。
+```
+
+想自己写？在 `agents/director.md` 里做同样的指令调整即可，不需要新增工具或依赖。
+
+## 在本地开发页试用工作流
+
+在模板目录运行：
+
+```bash
 hs flow dev
 ```
 
-`init` 创建一个带配音的视频起始模板，装好依赖。`dev` 在前台运行，在 Chrome 里打开花生的开发页面，给一个新项目用。如果 Chrome 问，允许本地网络访问。hs 用你的默认 Chrome 配置打开，不会用测试工具起的那种带自己配置的 Chrome；要用另一个窗口或配置，传 `--no-open`，自己打开打印出的网址。
+`dev` 在前台运行，用默认 Chrome 配置打开花生开发页，为这次预览创建项目。如果 Chrome 提示，请允许本地网络访问。要用另一个配置，传 `--no-open` 并自行打开终端打印的网址。开发时创建项目和对话都会消耗账号积分，先用短文案测试。
 
-第一次跑时用这段话：
+现在，把下面的**视频需求发给网页上运行的工作流**：
 
-> Use this script exactly as written to make a landscape science short. Narrate it over footage, and
-> let me confirm the storyboard first. The script: "When lightning strikes, light and sound set off
-> together. Light travels faster, so we see the flash first and hear the thunder afterwards."
+```text
+为什么我们先看到闪电，后听到雷声？请写一段旁白，做成横屏短片。先让我确认文稿，再开始制作。
+```
 
-确认分镜表卡片，等配音和画面，播放结果。
+改过的版本应该在卡片上显示**三个分镜**：先讲现象，再解释原因，最后举一个生活中的例子。工作流应在这里等你决定，不开始配音。想继续制作时再确认卡片：编辑器应先出现生成中的分镜，再逐镜补上配音和画面。播放预览，核对旁白是否与确认过的文稿一致。
 
-## 刚才发生了什么
+## 验证改动
 
-第一次启动会下载本地引擎，几百 MiB，之后复用。你的代码留在 `science-video`；hs 创建的其他东西都在 `~/.hs` 下。在 dev 里创建和对话会花你账号的积分。
+保持 dev 运行，把它打印的 `hs flow shell <session-id>` 完整命令复制到另一个终端，在这个 shell 里运行 `bun run typecheck`。改代码要在电脑上的源码目录改，不要改 shell 里的副本。`dev` 只构建一次，运行的是冻结副本；改完用 Ctrl-C 停掉再启动，才能验证新版行为。
 
-`dev` 不监听文件。它跑一次 `flow.pack.json` 里的 `build`，冻结一份插件副本，跑那份副本。改了源码之后，用 Ctrl-C 停掉 dev，再重新启动。
+最后停掉 dev，在源码目录运行 `hs flow pack`，检查文件清单和打包提示。打包不会发布工作流，也不能代替分镜卡的交互验收。
+
+首次启动会下载几百 MiB 的本地引擎，后续复用。源码留在 `science-video`；hs 自己的数据放在 `~/.hs` 下。
 
 ## 接下来读什么
 

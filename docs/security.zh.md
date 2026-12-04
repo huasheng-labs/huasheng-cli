@@ -9,11 +9,11 @@
 
 `hs auth login` 会打开 B 站授权页。密码、短信和风控验证码都只在网页中处理,`hs` 不接触密码。
 授权完成后浏览器回到本机 `127.0.0.1` 回调端口。没有浏览器的机器上用 `hs auth login --no-browser`:
-在别的设备上授权,再把浏览器跳到的地址粘回来。保存的登录态剩不到 7 天时会自动续期。
+在别的设备上授权，再把回调地址粘到等待登录的终端，不要粘到对话里。如果[已连接助手](connect.zh.md#检查连接)，自行在浏览器打开它提供的登录链接并授权，不要把密码、cookie 或凭据文件发给助手。
 
 | 文件 | 内容 | 说明 |
 | :--- | :--- | :--- |
-| `~/.hs/credentials.json` | 登录凭据(权限 `0600`) | CLI 与所有 MCP 客户端共用;`hs auth logout` 会删除 |
+| `~/.hs/credentials.json` | 登录凭据(权限 `0600`) | 使用同一凭据路径的 CLI 与 MCP 客户端共用;`hs auth logout` 会删除 |
 | `~/.hs/device.json` | 登录、续期、退登时上报的设备标识(权限 `0600`) | 保存下来,容器重建后标识不变 |
 | `~/.hs/state.json` | 当前 pid、`hs make` 续跑参数 | 不含凭据;退出登录不会删除 |
 | `~/.hs/state.json.workflow.sqlite` | 各项目的恢复记录(`hs make` 与回答:哪次提交待确认/已收下、修复次数) | 不含凭据;用来在重启后避免重复提交 |
@@ -23,11 +23,10 @@ CI 或容器中可以用 `HS_CREDENTIALS_FILE` / `HS_STATE_FILE` 更改位置。
 
 ## 网络与可观测信息
 
-`hs` 只连接完成操作所需的花生服务和 B 站登录 / 投稿接口,没有独立遥测通道。唯一的例外是版本检查:
+`hs` 使用花生服务制作视频，通过 B 站接口登录和投稿，没有独立遥测通道。版本检查的网络请求如下：
 每小时至多一次,跑命令、或 AI 客户端运行 `hs mcp serve` 期间,它向 GitHub(`api.github.com`、`github.com`)
 和 npm registry(`registry.npmjs.org`、`registry.npmmirror.com`)取最新版本号(`User-Agent` 里只带 hs 自己的版本),
-有新版本就提示一句。它从不自己下载或安装任何东西,只有 `hs upgrade` 会从该版本的 GitHub release 下载并校验 SHA256
-(装的是 GitHub release 上**安装包与 `SHA256SUMS` 都已就位**的最高版本;npm 上已发布、GitHub 文件还没传完的版本会跳过)。
+有新版本就提示一句。版本检查本身不安装更新。macOS / Linux 独立安装的 `hs upgrade` 会在替换程序前校验 SHA256，选择 GitHub release 上**安装包与 `SHA256SUMS` 都已就位**的最高版本。其他[安装方式](install.zh.md#更新)由包管理器更新，或提示你运行安装命令。
 校验和只防下载损坏或不完整:`SHA256SUMS` 与安装包同源 —— `HS_BASE_URL` 指向镜像时两者都由镜像提供,
 镜像被篡改就能给出互相匹配的包和校验和。release 目前没有签名,`HS_BASE_URL` 只指向你信得过的镜像。
 `HS_NO_UPDATE_CHECK=1` 关掉这个检查。正常请求的 `User-Agent` 会包含版本、CLI 或 MCP、平台和命令名,例如:
@@ -37,10 +36,9 @@ hs/<版本号> (cli; darwin-arm64; project create)
 hs/<版本号> (mcp; darwin-arm64; project create)
 ```
 
-其中不包含文稿、标题、pid、文件名或素材内容。文稿、口播音频和素材会上传到花生用于生成视频;
-只有 `hs publish --submit` 会把内容发布到公网。
+其中不包含文稿、标题、pid、文件名或素材内容。让助手上传前，先确认哪些文稿、口播录音或素材可以发给花生。导出 MP4 不等于同意向 B 站投稿。[公开投稿视频](videos/export-and-publish.zh.md)、[发布工作流](flows/publishing.zh.md)、花积分或删除项目，都要另行取得同意，不能指望客户端一定会弹窗。
 
-`hs auth logout` 只删除本机凭据。凭据若已泄漏,请到 B 站账号安全页退出全部设备或修改密码。
+`hs auth logout` 删除本机凭据，并尝试撤销会话。凭据若已泄漏，还应到 B 站账号安全页保护账号。
 
 ## 系统要求
 

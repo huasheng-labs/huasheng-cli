@@ -14,6 +14,8 @@ hs flow pack
 
 `pack` prints its checks and the package contents. Make sure no credentials, user data, project data or private footage is included. It also checks that `DESCRIPTION.md` exists and is not still the template.
 
+Ask the coding agent for a release review, not a release: “Read the complete `hs flow pack --json` file list and findings. Match the MCP entrypoints to files in the archive. Flag private media, credentials or test project data by path, without printing their contents. Stop before publishing.” Review its list of suspect paths and warnings yourself. A clean package is not a listed Flow.
+
 ## Publish
 
 ```bash

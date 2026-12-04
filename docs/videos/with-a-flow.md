@@ -5,6 +5,12 @@
 A published Flow is a reusable video workflow: its own agent and tools, running on Huasheng. A
 Flow video works like the website's Pro page, a conversation rather than a storyboard.
 
+## Choose a format before starting a run
+
+> “I make a weekly night-sky short for beginners. Find a published Flow that can turn my observing notes into a vertical explainer. Show me its name, ID, and what input it expects; don’t start it or upload my notes yet.”
+
+Review the actual Flow description. If it fits, tell the assistant: “Start this Flow using only the observing notes I’ve approved for upload. I understand the run can use credits without a storyboard quote. Ask me if it offers a choice of opening.” If a card offers a chart or a sky view, choose in context: “Use the sky view; bring the chart in when you name the constellation.” The assistant sends your choice to the same project and follows its reply and background tasks. Request a local cut when ready. If the labels are hard to read, give that feedback in the Flow conversation rather than asking for a standard clip edit.
+
 ## Browse and start
 
 ```bash
@@ -83,7 +89,7 @@ hs make --flow 123 --script "A short video about space" --out ./video.mp4
 questions or cards. When the Flow asks something, `make` stops with `FLOW_INPUT_REQUIRED`, lists
 the questions and prints the command that answers them: `hs chat answer` for a question,
 `hs chat send` for a card. Run that, then continue with the `hs make --pid <pid>` command it
-prints; that one finishes the video and downloads it.
+prints. It keeps following the same project, stopping again if the Flow asks for more input, and downloads the video when ready.
 
 ## Where to go next
 

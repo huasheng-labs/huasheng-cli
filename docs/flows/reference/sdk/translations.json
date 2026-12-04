@@ -3,24 +3,6 @@
   "sdk_version": "0.6.24",
   "sdk_sha256": "dc3a7d80e60253bd9047296d108b3a837956fa6970ae7a7603d17806dcb16715",
   "files": {
-    "MIGRATION-0.4.en.md": {
-      "source": "migration/MIGRATION-0.4.en.md",
-      "original": "MIGRATION-0.4.md",
-      "original_sha256": "b833fa2c641a380405b67b7219b130e3f2f05f8469356a8306d15d37ae7740f7",
-      "sha256": "7935b8b7179addfca95e584e140b282b60df6541a3c61ee6ef41ace3dc225e33"
-    },
-    "MIGRATION-0.5.en.md": {
-      "source": "migration/MIGRATION-0.5.en.md",
-      "original": "MIGRATION-0.5.md",
-      "original_sha256": "31b19554f53a6db3dd8baa22d5ae38b48270f46ac0b7e76077f977c368c9bc00",
-      "sha256": "06d9ffcf46d9b584779cd8f4c68958dc82990a1593a0397a421fc2dc7116d5a9"
-    },
-    "MIGRATION-0.6.en.md": {
-      "source": "migration/MIGRATION-0.6.en.md",
-      "original": "MIGRATION-0.6.md",
-      "original_sha256": "a1f994c7c23c7787d6ee1337c72f3b1ea22aee6838f4e3ca456cdd12dd9fbfcf",
-      "sha256": "8f6dacbd95c9e732b6982123ec9d319e089ab9798ea1edcabcdef4a1211bf902"
-    },
     "PLUGIN-SPEC.en.md": {
       "source": "PLUGIN-SPEC.en.md",
       "original": "PLUGIN-SPEC.md",

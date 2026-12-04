@@ -28,6 +28,8 @@ export async function budgetWarning(count: number, perAgent: number): Promise<st
 - If the balance cannot be read, the call fails with `-502`. Do not treat that as insufficient points.
 - Add the same rule to `agents/main.md`, so the model knows to check too.
 
+Ask a coding agent to review the batch boundary rather than generate a sample video: “Stub a balance below the estimate, then a failed balance lookup. For each, show what the user hears and how many paid calls start.” With insufficient points the Flow should offer a smaller batch before dispatching anything. A lookup error must not produce a false ‘out of points’ message. Neither test needs real credits.
+
 ## Give the model precise tools
 
 - Use the official MCP SDK in `src/flow.ts`, with precise schemas, descriptions and model-readable

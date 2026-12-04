@@ -13,7 +13,7 @@
 
 插件按 Claude Code plugin 的格式写。平台给每个项目起一个 Claude Code 会话，加载插件的 agent、skill、hook 与 MCP server，主 agent 由 `settings.json` 指定，模型按 `plugin.json` 的 `peanut.model` 经平台模型网关调用。会话记录随项目保存，用户隔天回来接着聊。
 
-插件的 MCP server 用 MCP 官方 SDK 2.x（`@modelcontextprotocol/server`）按标准方式写：自己 `new McpServer`、`registerTool`、`registerResource`，用 `serveStdio` 启动。平台只说 MCP `2026-07-28`，1.x 的 `@modelcontextprotocol/sdk` 写的 server 连不上。已有插件升级见 [SDK 0.6 迁移指南](./MIGRATION-0.6.md)。`huasheng-flow-sdk` 不包装 server，只提供两样：
+插件的 MCP server 用 MCP 官方 SDK 2.x（`@modelcontextprotocol/server`）按标准方式写：自己 `new McpServer`、`registerTool`、`registerResource`，用 `serveStdio` 启动。平台只说 MCP `2026-07-28`，1.x 的 `@modelcontextprotocol/sdk` 写的 server 连不上。升级已有插件前，先运行 `hs flow upgrade --check`。`huasheng-flow-sdk` 不包装 server，只提供两样：
 
 | | 提供 | 用途 |
 |---|---|---|

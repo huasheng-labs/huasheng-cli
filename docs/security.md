@@ -9,11 +9,11 @@ For installation and usage paths, see the [main README](../README.md).
 `hs auth login` opens Bilibili's authorization page. Passwords, SMS codes, and risk checks stay in
 the browser; `hs` never receives your password. On a machine without a browser, `hs auth login
 --no-browser` lets you approve on another device and paste back the address the browser lands on.
-The saved session is renewed automatically when fewer than 7 days are left.
+Paste the callback address only into your waiting terminal, never into a chat. With [a connected assistant](connect.md#check-the-connection), approve its sign-in link in your own browser; never send it a password, cookie or credentials file.
 
 | File | Contents | Notes |
 | :--- | :--- | :--- |
-| `~/.hs/credentials.json` | Sign-in credentials (mode `0600`) | Shared by CLI and MCP clients; removed by `hs auth logout` |
+| `~/.hs/credentials.json` | Sign-in credentials (mode `0600`) | Shared by CLI and MCP clients using this credentials path; removed by `hs auth logout` |
 | `~/.hs/device.json` | A random-looking device id sent with sign-in, renewal and sign-out (mode `0600`) | Kept so the id stays the same when a container is rebuilt |
 | `~/.hs/state.json` | Current pid and resume state | Contains no credentials; survives `hs auth logout` |
 | `~/.hs/state.json.workflow.sqlite` | Per-project recovery records for `hs make` and answers (which submission is pending or accepted, repair counts) | Contains no credentials; prevents duplicate submissions after a restart |
@@ -23,15 +23,9 @@ Use `HS_CREDENTIALS_FILE` and `HS_STATE_FILE` to change these paths in CI or con
 
 ## Network and observable metadata
 
-`hs` connects only to Huasheng and the Bilibili sign-in/publishing endpoints required for your
-request. It has no separate telemetry channel. The one exception is an update check: at most once an
-hour, when you run a command or while an AI client runs `hs mcp serve`, it fetches the latest
-release number from GitHub (`api.github.com`, `github.com`) and the npm registry (`registry.npmjs.org`,
-`registry.npmmirror.com`), sending only the hs version in `User-Agent`, and mentions it if a newer one
-exists. It never downloads or installs anything by itself; only `hs upgrade` does, from the GitHub
-release of that version, after checking its SHA256. `hs upgrade` installs the highest version whose
-GitHub release already has both the package and `SHA256SUMS` (a version that is on npm but whose
-GitHub files are still uploading is skipped).
+`hs` uses Huasheng for video work and Bilibili for sign-in and video submission. It has no separate telemetry channel. At most once an hour, the CLI or the assistant’s MCP server checks the latest release number on GitHub (`api.github.com`, `github.com`) and the npm registry (`registry.npmjs.org`, `registry.npmmirror.com`). Its `User-Agent` identifies the hs version. The check can notify you of an update but never installs one.
+
+For a standalone macOS/Linux install, `hs upgrade` selects the highest GitHub release that has both the package and `SHA256SUMS`, and verifies the binary before replacing hs. Other [installation methods](install.md#update) use the package manager or print a command.
 
 The checksum only protects against a broken or incomplete download. `SHA256SUMS` comes from the same
 place as the package: with `HS_BASE_URL` pointing at a mirror, that mirror supplies both, so a
@@ -46,8 +40,9 @@ hs/<version> (cli; darwin-arm64; project create)
 hs/<version> (mcp; darwin-arm64; project create)
 ```
 
-Scripts, narration recordings, and footage are uploaded to Huasheng to make the video. Only
-`hs publish --submit` publishes content publicly.
+Before giving an assistant a script, recording or footage to upload, confirm which files it may send to Huasheng. Exporting an MP4 is not permission to post it to Bilibili. Get separate approval for a [public video submission](videos/export-and-publish.md) or [publishing a Flow](flows/publishing.md), and before spending credits or deleting a project. Client permission prompts are not guaranteed.
+
+`hs auth logout` removes the local credentials and attempts to revoke the session. If credentials leaked, secure your account through Bilibili’s account security settings as well.
 
 ## Requirements
 

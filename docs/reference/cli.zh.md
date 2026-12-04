@@ -2,6 +2,8 @@
 
 [English](cli.md) · **简体中文**
 
+想直接在对话里操作？先[连接助手并做一次只读检查](../connect.zh.md#检查连接)。在终端操作则可查阅下方命令。
+
 所有 `hs` 命令都遵循同样的位置对象约定：**对象作为普通参数写在最前面**，然后才是选项。例如
 `hs project show <pid>`、`hs clip edit 3 --text "..."`、`hs task wait <task>`。
 运行一次 `hs use <pid>` 记住当前视频，之后的命令就可以不写 `--pid`；显式的 `--pid` 总是优先。
@@ -127,7 +129,7 @@
 | `hs flow dev [--dir <flow-dir>]` | 在本地针对花生网站运行工作流 | |
 | `hs flow shell <session-id>` | 在运行中的开发会话里打开 shell | |
 | `hs flow pack [--dir <flow-dir>]` | 构建并校验包 | |
-| `hs flow upgrade [--dir <flow-dir>] [--check]` | 将工作流迁移到本 hs 推荐的 SDK 与运行时 | |
+| `hs flow upgrade [--dir <flow-dir>] [--check]` | 更新项目的 SDK 和运行时；`--check` 只预览，不改文件 | |
 | `hs flow publish [--dir <flow-dir>] [--cover …]` | 发布新版本供审核 | **花费** |
 | `hs flow publish --resume` | 核对已保存的提交或跟进审核，不重新打包、上传或提交新版本。MCP 仍将其归为 `hs_commit` | **花费**（按发布命令分类） |
 | `hs flow ls --mine [--state active\|deleted\|all]` | 你自己的工作流，包括未发布和已删除的 | |

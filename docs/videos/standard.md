@@ -5,6 +5,12 @@
 The standard editor gives you a storyboard to review before anything is charged, then lets you
 edit each clip. This page walks through every step, from an idea to a finished video.
 
+## Direct the cut, not the commands
+
+> “Make a vertical West Lake walking guide for first-time visitors. Use three scenes: lake, causeway, bridge. Keep place names on screen long enough to read. Bring me the storyboard and estimate; don’t start production yet.”
+
+Ask the assistant to show each scene beside its proposed narration. Check that the second scene actually explains where to walk. Approve production only when the plan and its quoted price work for you. After production, try a targeted revision: “The second shot is a skyline. Show me two causeway shots from the available candidates, but keep the narration.” Pick by what the image shows, not just its label. Have the assistant apply your choice and export the revised cut; a new voice or paid generation is a separate decision.
+
 ## Create the project
 
 ```bash
@@ -35,7 +41,7 @@ Answer every question in the batch with one `hs chat answer` call, then wait aga
 hs plan confirm --estimate
 ```
 
-This shows the storyboard and what approving it would cost. `--estimate` changes nothing.
+This shows the available plan and its production estimate without approving anything. If it shows only a production brief, the detailed storyboard is not available yet. Ask for a change before approval if needed; review the updated plan and estimate before deciding.
 
 ## Approve the plan
 
@@ -43,8 +49,7 @@ This shows the storyboard and what approving it would cost. `--estimate` changes
 hs plan confirm
 ```
 
-**This spends credits and cannot be undone.** It starts production and prints what the approval
-cost. First production is charged by actual use and never exceeds the estimate.
+**This spends credits and cannot be undone.** It starts production. The amount shown at approval is an estimate. First production is charged by actual use and never exceeds the estimate.
 
 ## Follow production
 

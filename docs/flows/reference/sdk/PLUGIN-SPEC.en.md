@@ -13,7 +13,7 @@ This guide and field specification for plugin authors ships with `huasheng-flow-
 
 Write plugins in the Claude Code plugin format. The platform starts a Claude Code session for each project and loads the plugin’s agents, skills, hooks, and MCP servers. `settings.json` selects the main agent; the platform calls the model specified by `peanut.model` in `plugin.json` through its model gateway. The session history is saved with the project so users can resume the conversation another day.
 
-Write plugin MCP servers in the standard way with the official MCP SDK 2.x (`@modelcontextprotocol/server`): create your own `new McpServer`, call `registerTool` and `registerResource`, and start it with `serveStdio`. The platform speaks only MCP `2026-07-28`; servers written with 1.x `@modelcontextprotocol/sdk` cannot connect. To upgrade an existing plugin, see the [SDK 0.6 Migration Guide](./MIGRATION-0.6.md). `huasheng-flow-sdk` does not wrap the server; it provides only two things:
+Write plugin MCP servers in the standard way with the official MCP SDK 2.x (`@modelcontextprotocol/server`): create your own `new McpServer`, call `registerTool` and `registerResource`, and start it with `serveStdio`. The platform speaks only MCP `2026-07-28`; servers written with 1.x `@modelcontextprotocol/sdk` cannot connect. Before upgrading an existing plugin, run `hs flow upgrade --check`. `huasheng-flow-sdk` does not wrap the server; it provides only two things:
 
 | | Offers | Purpose |
 |---|---|---|

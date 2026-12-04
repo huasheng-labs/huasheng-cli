@@ -2,6 +2,8 @@
 
 [简体中文](cli.zh.md) · **English**
 
+To work in chat instead, [connect your assistant and try a read-only check](../connect.md#check-the-connection). In a terminal, use the commands below.
+
 Every `hs` command follows the same positional-object convention: **the object comes first as a
 plain argument**, then options. For example, `hs project show <pid>`, `hs clip edit 3 --text "..."`,
 `hs task wait <task>`. Run `hs use <pid>` once to record the current video, then leave
@@ -129,7 +131,7 @@ These commands work only on standard videos. A Flow video refuses them with `STA
 | `hs flow dev [--dir <flow-dir>]` | Run a Flow locally against the Huasheng website | |
 | `hs flow shell <session-id>` | Open a shell in a running dev session | |
 | `hs flow pack [--dir <flow-dir>]` | Build and validate the package | |
-| `hs flow upgrade [--dir <flow-dir>] [--check]` | Move a Flow to the SDK and Runtime this hs recommends | |
+| `hs flow upgrade [--dir <flow-dir>] [--check]` | Update the project’s SDK and Runtime; `--check` previews the update without changing files | |
 | `hs flow publish [--dir <flow-dir>] [--cover …]` | Publish a new version for review | **spends** |
 | `hs flow publish --resume` | Reconcile the saved submission or follow its review; does not repack, upload or submit a new version. MCP still classifies it as `hs_commit` | **spends** (publish command classification) |
 | `hs flow ls --mine [--state active\|deleted\|all]` | Your own Flows, including unpublished and deleted | |

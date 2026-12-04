@@ -2,7 +2,11 @@
 
 [简体中文](export-and-publish.zh.md) · **English**
 
-Export downloads the finished video to your computer. Publish posts it to Bilibili.
+An MP4 for review and a Bilibili submission are two different deliveries. Tell your assistant which one you want.
+
+> “Export the West Lake cut to my computer with the AI-generated mark. Give me the file path so I can check the closing shot. Prepare the standard video’s Bilibili post with the title ‘West Lake’ and the travel and hangzhou tags, but don’t submit it.”
+
+Expect the saved MP4 path and, separately, an upload-page link and a preview of the post fields. Watch the last cut and check the cover, title and tags. If you change a shot, export the revised video, not the old export task. If only the title changes, ask for a fresh post preview using the same export. Say “submit this version with these fields” only after reviewing both; asking for a link does not authorize submission. For a Flow, the upload page is where **you** complete the post.
 
 ## Download the video
 
@@ -52,7 +56,7 @@ are pre-filled from Bilibili's own suggestions; override only the ones you do no
 ## Post to Bilibili
 
 ```bash
-hs publish --submit --title "West Lake"
+hs publish --submit --title "West Lake" --tag "travel,hangzhou"
 ```
 
 **This is the only command that makes anything public.** It takes the same options as the

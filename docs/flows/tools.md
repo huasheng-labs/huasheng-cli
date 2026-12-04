@@ -29,6 +29,8 @@ const result = await tts({
 
 The `audio_url` expires in 7 days. Write it into the project file and snapshot as-is; the platform converts it to permanent storage when it receives the snapshot.
 
+To change how shot length is calculated, ask your coding agent: “Find where this Flow consumes `tts()` results. Using our installed SDK declarations, write a test with a stubbed 2400 ms narration. Don’t call the live service.” The resulting shot should last 2.4 seconds in the timeline, not 2400 seconds or an estimate based on word count. Keep the returned audio URL intact.
+
 ## Material search
 
 **SDK function:** `materialSearch()`

@@ -76,6 +76,8 @@ The page shows a failed clip. Retry by replacing it with the actual node.
 - Using plain `placeholder` nodes without `pending: true` → page never enters the editor.
 - Sending only audio or subtitles first → page stays in chat. The picture track needs at least one node with a `src` or one `pending` placeholder.
 
+For a two-shot fixture, ask the coding agent: “Use our installed SDK types to test the state after confirmation, then after only shot one has a picture. Stub the media result; don’t generate footage.” In the second snapshot the first picture should have a `src`, the second should still be pending, and the revision should not go backwards. Reading the same fixture twice must not start production.
+
 ## Subtitles: two separate things
 
 Captions in the video and the transcript on the left are independent:

@@ -13,9 +13,14 @@
 
 ---
 
-`hs` brings [Huasheng](https://www.huasheng.cn)'s video creation pipeline to the command line and
-inside AI clients. You describe a video; Huasheng writes, storyboards, narrates, finds footage and
-renders it.
+Use [Huasheng](https://www.huasheng.cn) in **Codex, Claude Code, or your terminal** to make a video, or build a reusable Flow that makes videos for others.
+
+| What do you want to deliver? | Do it yourself | Delegate to AI |
+|---|---|---|
+| An MP4 | [Make a video step by step](docs/videos/standard.md): review the storyboard, choose footage, approve and export | [Delegate a video](docs/videos/quickstart.md): give the audience, script and boundaries; ask for the finished cut |
+| A reusable Flow | [Start with a template](docs/flows/quickstart.md): edit the director instructions, preview locally and check the package | [Delegate development](docs/flows/quickstart.md#give-your-coding-agent-a-brief): specify inputs and outputs and ask for a project you can test |
+
+Both routes use the same hs. [Install and sign in](docs/install.md) to work directly; [connect Codex or Claude Code](docs/connect.md) only if you want an assistant to act for you.
 
 ## Install
 
@@ -89,9 +94,7 @@ hs flow dev
 ## Safety boundaries
 
 - The CLI and every AI client share one local credential; `hs` never receives your Bilibili password.
-- Approving a storyboard spends credits, and publishing goes public. So do changing the voice after
-  production and adding footage to the library, and those credits are not refunded. `hs` does what the
-  command says and reports the cost; whether you are asked first is up to you, your script, or your AI client.
+- Approving a standard storyboard spends credits. Changing the voice after production or adding a video to the material library can also cost credits. Exporting an MP4 is not the same as posting to Bilibili: ask the assistant to stop after export unless you want to submit it.
 - Scripts, narration recordings, and footage are uploaded to Huasheng for video creation; there is no
   separate telemetry channel or background updater. The only other connection is an hourly check of the
   latest release number on GitHub and npm, which sends nothing but the hs version and can be turned off

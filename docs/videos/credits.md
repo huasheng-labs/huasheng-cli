@@ -5,6 +5,12 @@
 Making a video costs credits. This page says what costs credits, how to see the price first, and which
 steps cannot be taken back.
 
+## Make the budget a decision
+
+> “The current cut sounds too formal. What would it cost to change the narrator on this produced standard video? Compare the quote with my remaining balance. Don’t change the voice yet.”
+
+Give the assistant the voice you want to price. Expect a balance and a quote for **re-recording every clip**, not just the line you disliked. If that is too much, keep the current voice. If it fits, approve that specific voice change on that project, then ask to hear the result and check the bill for the latest round. Undoing an edit does not refund it. For work without a quote, such as starting a Flow, “show me the price first” is not consent to run it and find out afterwards.
+
 ## What costs credits
 
 A command does what its verb says, including when that costs credits. It says what it cost. Nothing

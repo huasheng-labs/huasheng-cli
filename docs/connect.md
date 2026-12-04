@@ -5,6 +5,8 @@
 Install hs and run `hs auth login` first ([Install](install.md)). The client starts `hs mcp serve`
 itself whenever it needs Huasheng; you never keep that command running. The client and CLI share a sign-in when they run as the same user with the same hs credentials location.
 
+Choose one setup below for your client, open a new chat, then [check the connection](#check-the-connection) before starting a video.
+
 ## Plugin or MCP only
 
 | | Plugin | MCP only |
@@ -124,13 +126,23 @@ HTTP MCP servers cannot connect to it.
 
 1. Check that `huasheng` is configured: `claude mcp list`, `codex mcp list`, `/mcp` in Claude
    Code, or the client's MCP settings.
-2. Ask the assistant:
+2. In a new chat, ask for a read that needs your account:
 
-   > Call hs_help and tell me the hs_version it reports.
+   > Use Huasheng to check my credit balance and list my three most recent videos with their titles and project IDs. If I have none, say so. Don’t create or change anything.
 
-   It should match the version that `hs --version` prints in your terminal.
+   The assistant can do this with `hs_read` (`account` and `project ls --limit 3`). A balance and an empty list are a successful check for a new account. Seeing tools listed, or getting a version from `hs_help`, only verifies the local connection.
 3. If a tool reports `NO_CREDENTIAL`, ask the assistant to sign you in — it calls `hs_login` and
    gives you a link to approve in your browser — or run `hs auth login` in a terminal and ask again.
+
+## Choose your next task
+
+| If you want to… | Ask your assistant |
+|---|---|
+| [Make a standard video](videos/standard.md) | “Use my script to draft a storyboard. Show me the plan and its price; wait for my approval before production.” |
+| [Use a published Flow](videos/with-a-flow.md) | “Find a Flow for a narrated travel video. Show me the choices before creating a project.” |
+| [Export a finished video](videos/export-and-publish.md) | “Use the project ID I chose above. Check that it’s ready, then export an MP4 for me to review. Don’t post it.” |
+
+Keep the project ID (`pid`) and any task handle the assistant reports. After an interruption, give them to the next chat and ask what is already running before starting anything new. To build your own workflow rather than use one, see [Develop a Flow](flows/quickstart.md).
 
 ## What the agent can do
 
@@ -153,8 +165,7 @@ MCP Apps hosts can also show the model `hs_open_workbench`, `hs_preview_timeline
 
 ## Auto-approve reads only
 
-Letting `hs_read` run without asking saves a click on every status check and changes nothing. Keep
-`hs_write` and `hs_commit` on ask, or at least `hs_commit`.
+Letting `hs_read` run without asking saves a click on every status check without authorizing a project change. Reads can still show private account or project data. Keep `hs_write` and `hs_commit` on ask.
 
 - **Claude Code:** add the tool to `permissions.allow` in `~/.claude/settings.json`. With the MCP
   server added as `huasheng` the name is `mcp__huasheng__hs_read`; `/permissions` shows the exact

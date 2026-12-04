@@ -38,13 +38,9 @@ Build one when you make the same kind of video again and again, or want others t
 
 ## Three ways to use hs
 
-The commands are the same whichever way you reach them.
+**With an assistant:** [connect Codex or Claude Code](connect.md), then name the deliverable and the decision you want to keep. For one video, ask to see the storyboard and quote first. For a Flow, ask for a local preview where you can try a question. Review the finished cut in the first case; in the second, try a different input to see whether the workflow is reusable.
 
-| | You type commands | An AI client runs hs for you | A script runs hs |
-|---|---|---|---|
-| **Set up** | [Install](install.md) | [Install](install.md), then [connect the client](connect.md) | [Install](install.md) |
-| **Good for** | Exact control, one video at a time | Most people: describe what you want in plain words | Batches and CI |
-| **Output** | Readable text | The client reads `--json` | `--json` and [exit codes](reference/machine-interface.md) |
+**In a terminal:** follow the commands in the tutorials yourself. **In a batch:** use `--json` and the [machine interface](reference/machine-interface.md) to handle questions, failures and resumes. All three use your Huasheng account; switching interfaces does not require creating a new project.
 
 ## Where to go next
 

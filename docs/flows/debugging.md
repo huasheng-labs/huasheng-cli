@@ -79,6 +79,8 @@ When `notifyFlowProjectUpdated()` or the model's `notify_flow_project_updated` r
 
 Inspect the error message, fix the project file, and notify again. During dev, the terminal and browser Trace page show the reason. Implement `onSnapshotRejected` on the provider to log every rejection during development (see [Project snapshot](snapshot.md)).
 
+If you ask a coding agent for help, share the rejected field path and a minimal redacted fixture, not the full project or a signed media URL. For example: “Two transcript cues overlap. Trace their times to the writer, add a failing fixture, then fix that writer without regenerating media.” Check that the fixture now passes and that the next accepted snapshot shows both lines at the correct times; a clean build alone does not tell you that.
+
 **Credits are spent during dev**
 
 Creating a project and chatting with it in `hs flow dev` spends your account's credits. TTS, material search, image generation and other paid tools charge the same as cloud projects. Test with short scripts and small batches.

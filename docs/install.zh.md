@@ -2,7 +2,7 @@
 
 [English](install.md) · **简体中文**
 
-不管之后用哪个客户端，这一步只做一次。
+在运行助手的电脑上安装 hs，登录一次，再[连接 AI 客户端](connect.zh.md)。之后可以直接在对话里请助手做视频，不必逐条输入命令。
 
 ## 安装
 
@@ -20,7 +20,7 @@ curl -fsSL https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/ins
 irm https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.ps1 | iex
 ```
 
-安装脚本会下载对应平台的包，**校验 SHA256**，装到 `~/.hs/bin`，hs 的所有文件都在这个目录下。macOS 和 Linux 上，`~/.local/bin/hs` 会变成指向它的链接（如果那里已有文件，先移到 `~/.hs/backups`）；不会改 shell 配置。Windows 上，`~/.hs\bin` 会加进用户 PATH 和当前会话。不需要管理员权限。
+安装脚本会下载对应平台的包，**校验 SHA256**，装到 `~/.hs/bin`。macOS 和 Linux 上，`~/.local/bin/hs` 会变成指向它的链接（如果那里已有文件，先移到 `~/.hs/backups`）；不会改 shell 配置。Windows 上，`~/.hs\bin` 会加进用户 PATH 和当前会话。不需要管理员权限。
 
 **用 npm**，如果你本来就在 Node 生态里，或者只是想先试试：
 
@@ -44,7 +44,7 @@ npm 包是个小启动器；npm 会将对应平台的预编译程序作为可选
 hs auth login
 ```
 
-这会打开浏览器。在花生网站上登录，然后回到终端。hs 把会话存在 `~/.hs/credentials.json`（权限 600）。
+这会打开浏览器。在 B 站授权页确认登录，然后回到终端。hs 把会话存在 `~/.hs/credentials.json`（权限 600）。
 
 确认已登录：
 
@@ -52,36 +52,18 @@ hs auth login
 hs account
 ```
 
-这会打印你的账号、积分余额和权限。如果提示未登录，再跑一次 `hs auth login`。
+这会打印你的账号、积分余额和权限。如果提示未登录，再跑一次 `hs auth login`。核对账号后，到助手对话中[做一次只读连接检查](connect.zh.md#检查连接)。
 
 ## 更新
 
 ```bash
-hs upgrade
+hs upgrade --check   # 只查看已安装版本和最新发布版本，不安装
+hs upgrade           # 准备好后再更新
 ```
 
-`hs upgrade` 做什么取决于你怎么装的 hs：
+macOS / Linux 独立安装的 hs 会校验新程序后再替换；全局包管理器安装的 hs 通过原包管理器更新。如果 hs 打印了安装命令（例如通过 npx 或 Windows 安装脚本使用时），请按提示运行。
 
-| 安装方式 | `hs upgrade` 做什么 |
-| :--- | :--- |
-| `install.sh` 或下载的包（macOS、Linux） | 下载最新发布和它的 `SHA256SUMS`，校验，确认新文件能启动，然后替换 |
-| `npm`、`pnpm` 或 `bun` 全局安装 | 跑 `npm i -g @huasheng-labs/hs@latest`（或 pnpm / bun 的等价命令） |
-| `npx`，或项目的 `node_modules` | 打印你要在那里跑的命令 |
-| `install.ps1`（Windows） | 打印 PowerShell 安装命令让你自己跑 |
-
-任何一步失败，`hs upgrade` 报 `UPGRADE_FAILED`，当前的 hs 不变。如果 hs 在一个你没有写权限的目录里，用安装脚本重新装到用户可写的位置，不需要给整个 CLI 提权。
-
-升级之后：用 Ctrl-C 停掉正在跑的 `hs flow dev`，用新的 hs 重新启动，并在 AI 客户端里重连 hs 的 MCP 服务（[怎么做](connect.zh.md)）。
-
-升级 hs 永远不改你的工作流项目。要把项目迁到更新的 SDK 和运行时，见[升级工作流项目](flows/upgrading.zh.md)。
-
-### 从 0.6.x 升级
-
-0.6.2 检查的是旧发布仓库。要切换到新的发布渠道，请用本页的安装方式重新安装，不要依赖旧程序的更新检查。macOS / Linux 用 `command -v hs`，Windows 用 `(Get-Command hs).Source` 核对终端实际运行的程序。如果 AI 客户端使用了完整路径，也要更新配置并重新连接。
-
-### 什么时候 hs 会提示你升级
-
-跑完一条命令后 hs 会提到更新版本：`Update recommended: hs X is available ...`。读 stderr 的脚本和 agent 看到同一行，最多每 4 小时一次；`--json` 输出里有 `update: {latest, command}` 字段；通过 MCP 连接的 AI 客户端会在工具结果上收到一句提示，让助手告诉你并问你要不要升级。设 `HS_NO_UPDATE_CHECK=1` 可以关掉这个检查。
+更新后，重启正在运行的 `hs flow dev` 会话，并在 [AI 客户端中重连 MCP](connect.zh.md#保持最新)。更新 hs 不会改变[工作流项目的 SDK 或运行时](flows/upgrading.zh.md)。
 
 ## 卸载
 

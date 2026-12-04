@@ -49,6 +49,8 @@ stderr carries the reason.
 When a file exists but is not valid JSON, `getSnapshot` and the edit methods must error. Never treat
 it as an empty document and write back, or the whole project data is wiped.
 
+One useful coding-agent test request is: “Feed the provider a disposable project file containing truncated JSON. Exercise a read and an edit, then compare the original bytes. Never use a real project.” Both operations should report an error, and the damaged file must remain untouched. Returning a fresh empty timeline hides data loss instead of handling it.
+
 ## Model access
 
 `llm()` and the model gateway credentials work only inside the plugin process: an MCP server, the

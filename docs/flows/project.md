@@ -63,18 +63,11 @@ It is easy to confuse three different skills:
 
 They are separate. The first two help during development; the third ships with the Flow.
 
+Before changing the way the director asks for approval, give your coding agent a narrow task: “Follow `settings.json` to the active agent. Show me where approval is requested and which entry in `flow.pack.json` ships that instruction. Change the wording there, not in the generated bundle.” After packing, look for that agent file in the archive list. An edit confined to a developer skill will not reach users.
+
 ## SDK and Runtime versions
 
-`flow.runtime.json` pins the SDK and Runtime image versions:
-
-```json
-{
-  "sdk": "0.6.24",
-  "runtime": "0.6.24"
-}
-```
-
-hs installs these exact versions. The project keeps working even when newer versions are released. To upgrade, stop dev sessions and run `hs flow upgrade`. See [Upgrading](upgrading.md).
+`flow.runtime.json` records the project’s SDK and Runtime pins in `sdkVersion` and `runtimeVersion`. Updating hs does not change them. Run `hs flow upgrade --check` in the project directory to see the recommended versions before deciding whether to [upgrade the project](upgrading.md).
 
 ## The build step
 

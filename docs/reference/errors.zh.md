@@ -3,7 +3,7 @@
 [English](errors.md) · **简体中文**
 
 错误码是 `--json` 输出中 `error.code` 携带的值。退出码列在[机器接口](machine-interface.zh.md#退出码)。
-内置参考见 `hs help errors`。
+内置参考见 `hs help errors`。也可请 [MCP 助手](../connect.zh.md#助手能做什么)查看项目或任务。写入结果不明时，把原项目号或任务收据交给助手，只查状态，不要再次提交。
 
 ## 登录（退出码 8）
 

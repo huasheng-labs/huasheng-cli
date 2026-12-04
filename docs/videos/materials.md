@@ -5,6 +5,12 @@
 Add your own video and images to your material library, then offer them to any standard video.
 Huasheng reads what is in your footage so it can pick shots from it.
 
+## One shot now, or a library for later?
+
+> “The bridge appears four seconds into my aerial clip. Use that part for shot three of my standard video. You may upload that file for this shot, but don’t import my shoot folder or pay to analyse it.”
+
+Ask the assistant to pin the file at that start time, then show you shot three in context. If it opens mid-pan, ask to move the start a second later; no need to import the file into the library. For a series where Huasheng should *find* shots across many files, ask instead: “List the files you propose adding and estimate their analysis cost. Wait for me to approve that list and price.” After import, ask for the ready material IDs before offering them to a new project. Sharing files with a Flow is a third route: approve the specific attachments, not a library import.
+
 ## Your library
 
 ```bash
@@ -54,7 +60,7 @@ hs material rm 16966
 ```
 
 Folders are one level deep. `--to 0` moves footage back to the top level. `rmdir` only removes
-an empty folder and never deletes footage. `hs material rm` deletes footage for good; `mv` and
+an empty folder and never deletes footage. `hs material rm` deletes footage for good. Have the assistant show the exact IDs and wait for permission before deleting; `mv` and
 `rm` take up to 200 ids at once.
 
 ## Uploads and the library
@@ -75,7 +81,7 @@ library.
 | Image | png, jpg, jpeg | Up to 10 MB |
 
 A Flow video takes files differently: they are uploaded with the message, up to 2 GB each, and
-nothing is added to your library or billed. See [Videos with a Flow](with-a-flow.md).
+there is no library import or analysis fee for those attachments. The Flow’s work can still use credits. See [Videos with a Flow](with-a-flow.md).
 
 ## Use your footage for one clip
 

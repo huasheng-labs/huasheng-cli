@@ -4,12 +4,19 @@
 
 **Existing Flow? Read its own SDK first.** Check `sdkVersion` and `runtimeVersion` in `flow.runtime.json`. In `node_modules/huasheng-flow-sdk/`, read `docs/` and follow the package manifest's `types` entry. The released SDK uses `dist/index.d.ts`, `dist/project-snapshot.d.ts` and `dist/mt-project.d.ts`. Updating hs does not change your project.
 
+When asking a coding assistant to add a capability, request the installed SDK version, the declaration it will call, and the file it plans to change. For example, before adding narration, have it show where the voice and audio duration come from. A proposed signature is not evidence; check it against the installed declaration and type-check the implementation.
+
 ## Reference for new projects
 
-The [version and checksums](sdk/source.json) identify the exact archive selected by this hs and its source commit. The [English handbook](sdk/DEVELOPMENT.en.md) ([中文](sdk/DEVELOPMENT.md)), [plugin specification (中文)](sdk/PLUGIN-SPEC.md), [snapshot contract (中文)](sdk/PROJECT-SNAPSHOT.md) and [exported types](sdk/index.d.ts) are from that release, not the latest SDK working tree. An MCP-only client can read the English handbook via `hs_help` with `topic:"sdk"`.
+The [version and checksums](sdk/source.json) identify the SDK archive used by this hs. Choose the reference for your task:
 
-SDK 0.6.24 ships the handbook in both languages; its specification and snapshot contract ship in Chinese. For that same version, read the [English plugin specification](sdk/PLUGIN-SPEC.en.md) and [English snapshot contract](sdk/PROJECT-SNAPSHOT.en.md) here. These later translations are checked against the pinned originals; the [translation record](sdk/translations.json) is separate from the original archive inventory. For a different SDK, look for `PLUGIN-SPEC.en.md` and `PROJECT-SNAPSHOT.en.md` **in that version's docs**. Do not substitute a translation from a later release. The [snapshot guide](../snapshot.md) and [project guide](../project.md) introduce these contracts in English.
+| Task | Reference |
+|---|---|
+| Build and test a Flow | [Author handbook](sdk/DEVELOPMENT.en.md) · [中文](sdk/DEVELOPMENT.md) |
+| Implement plugin tools and resources | [Plugin specification](sdk/PLUGIN-SPEC.en.md) · [中文](sdk/PLUGIN-SPEC.md) |
+| Describe the video in the editor | [Snapshot contract](sdk/PROJECT-SNAPSHOT.en.md) · [中文](sdk/PROJECT-SNAPSHOT.md) |
+| Look up SDK function signatures | [Exported types](sdk/index.d.ts) |
 
-## Migration notes
+The English plugin and snapshot specifications are [translations](sdk/translations.json) of the pinned Chinese specifications. An MCP-only client can read the English handbook via `hs_help` with `topic:"sdk"`. For shorter examples, see the [snapshot guide](../snapshot.md) and [project guide](../project.md).
 
-Use `hs flow upgrade --check` in the Flow directory to see the steps between the current and proposed versions. The [0.6](sdk/MIGRATION-0.6.md), [0.5](sdk/MIGRATION-0.5.md) and [0.4](sdk/MIGRATION-0.4.md) notes here come from the archive or its recorded source commit; SDK 0.6.24 does not include them in its installed package. The corresponding English translations are available here: [0.6](sdk/MIGRATION-0.6.en.md), [0.5](sdk/MIGRATION-0.5.en.md) and [0.4](sdk/MIGRATION-0.4.en.md). See [upgrading a Flow](../upgrading.md) before changing the pin.
+To update a project, run `hs flow upgrade --check` in its directory to see the recommended SDK and Runtime. See [Upgrading a Flow project](../upgrading.md) for the next steps.

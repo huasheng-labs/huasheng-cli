@@ -3,7 +3,7 @@
 [简体中文](machine-interface.zh.md) · **English**
 
 This page covers stable use from scripts, CI, and batch jobs. For interactive use and
-command-by-command details, see the [Command reference](cli.md).
+command-by-command details, see the [Command reference](cli.md). For assistant calls, see [MCP tools, project IDs and job handles](../connect.md#what-the-agent-can-do); a connection-local `job_id` is not a CLI `task`.
 
 ## JSON output
 
@@ -145,8 +145,7 @@ With no visible change, `hs make` stops with `MAKE_STALLED` after `--stall-timeo
 1. Do not rely on a confirmation prompt. Commands marked "spends/publishes/deletes" in `hs help
    commands` can spend credits, go public or delete for good: check with the person **before**
    running them. Where supported, `--estimate` shows the price and changes nothing.
-2. `applied: false` means a clip operation is still running, not that it failed; run its
-   `next_command`.
+2. `applied: false` means a clip operation is still running, not that it failed; inspect its `next_command` before acting.
 3. `timed_out: true` from `hs wait` or `hs task wait <task>` means call it again.
 
 See `hs help json`, `hs help errors`, and `hs help batch` for additional examples.

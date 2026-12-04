@@ -63,18 +63,11 @@ my-flow/
 
 它们是独立的。前两个帮开发；第三个随工作流一起发布。
 
+想改导演请求确认时的措辞，可以给编程助手一个小任务：「从 `settings.json` 找到实际启用的 agent，指出请求确认的指令，以及 `flow.pack.json` 中打包该指令的条目。在指令源码中改措辞，不要改构建产物。」打包后在归档清单里找这份 agent 文件；只改开发用的 skill，用户看不到效果。
+
 ## SDK 和运行时版本
 
-`flow.runtime.json` 锁定 SDK 和运行时镜像版本：
-
-```json
-{
-  "sdk": "0.6.24",
-  "runtime": "0.6.24"
-}
-```
-
-hs 装这些精确版本。即使有新版本发布，项目也继续用锁定的版本工作。要升级，停掉 dev 会话，跑 `hs flow upgrade`。见[升级](upgrading.zh.md)。
+`flow.runtime.json` 中的 `sdkVersion` 和 `runtimeVersion` 分别记录项目锁定的 SDK 和运行时版本。更新 hs 不会改动它们。在项目目录里运行 `hs flow upgrade --check` 查看推荐版本，再决定是否[升级项目](upgrading.zh.md)。
 
 ## 构建步骤
 

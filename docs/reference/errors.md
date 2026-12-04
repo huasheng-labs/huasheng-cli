@@ -4,7 +4,7 @@
 
 Codes are what `error.code` carries in `--json` output. Exit codes are listed in
 [Machine interface](machine-interface.md#exit-codes). See `hs help errors` for the built-in
-reference.
+reference. An [MCP assistant](../connect.md#what-the-agent-can-do) can inspect the project or task for you. If a write’s outcome is unknown, give it the existing ID or receipt and ask for status, not another submission.
 
 ## Signing in (exit 8)
 

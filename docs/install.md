@@ -2,7 +2,7 @@
 
 [简体中文](install.zh.md) · **English**
 
-Do this once, regardless of which client you use later.
+Install hs on the computer where your assistant runs. Sign in once, then [connect your AI client](connect.md). After that you can ask for a video in chat; you do not need to enter each command yourself.
 
 ## Install
 
@@ -20,7 +20,7 @@ curl -fsSL https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/ins
 irm https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.ps1 | iex
 ```
 
-Either installer downloads the package for your platform, **verifies its SHA256**, and installs it into `~/.hs/bin`, where hs keeps all its files. On macOS and Linux, `~/.local/bin/hs` becomes a link to it (an existing file there is moved to `~/.hs/backups` first); shell profiles are not changed. On Windows, `~/.hs\bin` is added to your user PATH and the current session. No administrator rights are needed.
+Either installer downloads the package for your platform, **verifies its SHA256**, and installs it into `~/.hs/bin`. On macOS and Linux, `~/.local/bin/hs` becomes a link to it (an existing file there is moved to `~/.hs/backups` first); shell profiles are not changed. On Windows, `~/.hs\bin` is added to your user PATH and the current session. No administrator rights are needed.
 
 **With npm**, if you already live in the Node ecosystem or just want to try it first:
 
@@ -44,7 +44,7 @@ Download the package for your platform from the [releases page](https://github.c
 hs auth login
 ```
 
-This opens a browser window. Sign in on the Huasheng website and return to the terminal. hs stores your session in `~/.hs/credentials.json` (mode 600).
+This opens a browser window. Approve the Bilibili sign-in and return to the terminal. hs stores your session in `~/.hs/credentials.json` (mode 600).
 
 To check you are signed in:
 
@@ -52,40 +52,18 @@ To check you are signed in:
 hs account
 ```
 
-This prints your account, credits balance, and capabilities. If it says you are not signed in, run `hs auth login` again.
+This prints your account, credits balance, and capabilities. If it says you are not signed in, run `hs auth login` again. Once the account is right, [try the read-only connection check](connect.md#check-the-connection) in your assistant.
 
 ## Update
 
 ```bash
-hs upgrade
+hs upgrade --check   # compare installed and latest release versions without installing
+hs upgrade           # update when ready
 ```
 
-What `hs upgrade` does depends on how you installed hs:
+A standalone macOS or Linux install verifies the new binary before replacing it. A global package-manager install updates through its package manager. If hs prints an install command instead (for example, with npx or the Windows installer), run that command.
 
-| Installed with | What `hs upgrade` does |
-| :--- | :--- |
-| `install.sh` or a downloaded package (macOS, Linux) | Downloads the latest release and its `SHA256SUMS`, verifies the checksum, checks that the new file starts, then swaps it in |
-| `npm`, `pnpm` or `bun` global install | Runs `npm i -g @huasheng-labs/hs@latest` (or the pnpm / bun equivalent) |
-| `npx`, or a project's `node_modules` | Prints the command to run there |
-| `install.ps1` (Windows) | Prints the PowerShell install command for you to run |
-
-If any step fails, `hs upgrade` reports `UPGRADE_FAILED` and your current hs is unchanged. If hs lives in a directory you cannot write to, reinstall in a user-writable location with the install script instead of elevating the whole CLI.
-
-After upgrading: stop any running `hs flow dev` with Ctrl-C and start it again with the new hs, and reconnect the hs MCP server in your AI clients ([how](connect.md)).
-
-Upgrading hs never changes a Flow project. To move a project to a newer SDK and Runtime, see
-[Upgrading a Flow project](flows/upgrading.md).
-
-### Upgrading from 0.6.x
-
-Version 0.6.2 checks the previous release repository. To move to the new distribution, use an install method above instead of relying on the old binary’s update check. Use `command -v hs` on macOS/Linux or `(Get-Command hs).Source` on Windows to verify which copy your terminal starts. If an AI client uses a full path, update its configuration and reconnect.
-
-### When hs tells you to upgrade
-
-hs mentions a newer release after a command: `Update recommended: hs X is available ...`. Scripts and
-agents reading stderr see the same line at most once every 4 hours; `--json` output carries an
-`update: {latest, command}` field; an AI client over MCP gets a note asking the assistant to tell you
-and offer to update. Set `HS_NO_UPDATE_CHECK=1` to turn the check off.
+After updating, restart any running `hs flow dev` sessions and [reconnect MCP in your AI client](connect.md#keep-it-current). Updating hs does not change [a Flow project's SDK or Runtime](flows/upgrading.md).
 
 ## Uninstall
 
