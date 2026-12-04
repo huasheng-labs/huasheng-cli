@@ -1,0 +1,14 @@
+{
+  "name": "huasheng",
+  "version": "0.7.0",
+  "description": "Develop, test and publish Huasheng Flows, and create or edit videos through hs MCP. Requires an installed hs CLI and browser sign-in.",
+  "author": {
+    "name": "Huasheng"
+  },
+  "homepage": "https://www.huasheng.cn",
+  "keywords": [
+    "video",
+    "huasheng",
+    "bilibili"
+  ]
+}

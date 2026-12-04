@@ -1,0 +1,15 @@
+{
+  "name": "huasheng",
+  "description": "Huasheng Flow development and video creation from your assistant.",
+  "owner": {
+    "name": "Huasheng"
+  },
+  "plugins": [
+    {
+      "name": "huasheng",
+      "source": "./",
+      "description": "Develop, test and publish Huasheng Flows, and create or edit videos through hs MCP. Requires an installed hs CLI and browser sign-in.",
+      "version": "0.7.0"
+    }
+  ]
+}
