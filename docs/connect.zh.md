@@ -1,8 +1,8 @@
 # 连接 AI 客户端
 
-[English](connect.md) · **简体中文**
+[English](connect.en.md) · **简体中文**
 
-先安装 hs 并运行 `hs auth login`（见[安装](install.zh.md)）。客户端会在需要花生功能时自行启动
+先安装 hs 并运行 `hs auth login`（见[安装](install.md)）。客户端会在需要花生功能时自行启动
 `hs mcp serve`，你不需要一直保持这个命令运行。客户端与命令行使用同一用户及同一 hs 凭据目录时共用登录态。
 
 按下面的说明为客户端选择一种接入方式，开一个新对话，先[检查连接](#检查连接)，再开始做视频。
@@ -134,11 +134,11 @@ code --add-mcp '{"name":"huasheng","type":"stdio","command":"hs","args":["mcp","
 
 | 你想做什么 | 可以这样对助手说 |
 |---|---|
-| [制作标准版视频](videos/standard.zh.md) | “用我的文稿拟一份分镜方案。先让我看方案和报价，等我同意再开始制作。” |
-| [用已发布的工作流做视频](videos/with-a-flow.zh.md) | “帮我找适合做旅行解说视频的工作流。先让我选，不要创建项目。” |
-| [导出成片](videos/export-and-publish.zh.md) | “用我刚才选的项目号。先确认视频已就绪，再导出 MP4 给我试看。不要投稿。” |
+| [制作标准版视频](videos/standard.md) | “用我的文稿拟一份分镜方案。先让我看方案和报价，等我同意再开始制作。” |
+| [用已发布的工作流做视频](videos/with-a-flow.md) | “帮我找适合做旅行解说视频的工作流。先让我选，不要创建项目。” |
+| [导出成片](videos/export-and-publish.md) | “用我刚才选的项目号。先确认视频已就绪，再导出 MP4 给我试看。不要投稿。” |
 
-记下助手返回的项目号（`pid`）和任务句柄。对话中断后，把它们交给新对话，先查哪些任务还在运行，不要重新开始。如果你想自己开发工作流，而不是用现成的，见[开发工作流](flows/quickstart.zh.md)。
+记下助手返回的项目号（`pid`）和任务句柄。对话中断后，把它们交给新对话，先查哪些任务还在运行，不要重新开始。如果你想自己开发工作流，而不是用现成的，见[开发工作流](flows/quickstart.md)。
 
 ## 助手能做什么
 
@@ -199,4 +199,4 @@ codex plugin remove huasheng@huasheng
 codex plugin add huasheng@huasheng
 ```
 
-`hs upgrade` 见[安装](install.zh.md)，凭据存储与网络边界见[安全](security.zh.md)。
+`hs upgrade` 见[安装](install.md)，凭据存储与网络边界见[安全](security.md)。

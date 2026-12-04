@@ -1,6 +1,6 @@
 # 你自己的素材
 
-[English](materials.md) · **简体中文**
+[English](materials.en.md) · **简体中文**
 
 把自己的视频和图片加进素材库，之后就能提供给任何一个标准版视频。花生会读取素材里有什么，以便从中挑选画面。
 
@@ -65,7 +65,7 @@ hs material ls --uploads
 | 视频 | mp4、mov、mkv、webm | 最大 5 GB，至少 3 秒，最长 2 小时 |
 | 图片 | png、jpg、jpeg | 最大 10 MB |
 
-工作流（Flow）视频收文件的方式不同：文件随消息上传，每个最大 2 GB，不进素材库，也不收附件分析费；工作流本身运行仍可能花积分。见[用工作流做视频](with-a-flow.zh.md)。
+工作流（Flow）视频收文件的方式不同：文件随消息上传，每个最大 2 GB，不进素材库，也不收附件分析费；工作流本身运行仍可能花积分。见[用工作流做视频](with-a-flow.md)。
 
 ## 给一个分镜用你的素材
 
@@ -81,7 +81,7 @@ hs clip pick 3 --file ./aerial.mp4 --start 4
 
 | 你想做的事 | 去哪读 |
 |---|---|
-| 一步步做标准版视频 | [标准版视频](standard.zh.md) |
-| 给工作流视频发文件 | [用工作流做视频](with-a-flow.zh.md) |
-| 下载或发布成片 | [导出与发布](export-and-publish.zh.md) |
-| 知道什么花积分 | [积分](credits.zh.md) |
+| 一步步做标准版视频 | [标准版视频](standard.md) |
+| 给工作流视频发文件 | [用工作流做视频](with-a-flow.md) |
+| 下载或发布成片 | [导出与发布](export-and-publish.md) |
+| 知道什么花积分 | [积分](credits.md) |

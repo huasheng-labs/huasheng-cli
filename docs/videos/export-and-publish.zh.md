@@ -1,6 +1,6 @@
 # 导出与发布
 
-[English](export-and-publish.md) · **简体中文**
+[English](export-and-publish.en.md) · **简体中文**
 
 拿到 MP4 审片和向 B 站投稿是两件事。先告诉助手你要哪一种交付。
 
@@ -70,7 +70,7 @@ hs publish --ai-label on
 
 | 你想做的事 | 去哪读 |
 |---|---|
-| 一步步做标准版视频 | [标准版视频](standard.zh.md) |
-| 用一个已发布的工作流做视频 | [用工作流做视频](with-a-flow.zh.md) |
-| 上传自己的画面 | [素材](materials.zh.md) |
-| 知道什么花积分 | [积分](credits.zh.md) |
+| 一步步做标准版视频 | [标准版视频](standard.md) |
+| 用一个已发布的工作流做视频 | [用工作流做视频](with-a-flow.md) |
+| 上传自己的画面 | [素材](materials.md) |
+| 知道什么花积分 | [积分](credits.md) |

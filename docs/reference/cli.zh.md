@@ -1,8 +1,8 @@
 # 命令参考
 
-[English](cli.md) · **简体中文**
+[English](cli.en.md) · **简体中文**
 
-想直接在对话里操作？先[连接助手并做一次只读检查](../connect.zh.md#检查连接)。在终端操作则可查阅下方命令。
+想直接在对话里操作？先[连接助手并做一次只读检查](../connect.md#检查连接)。在终端操作则可查阅下方命令。
 
 所有 `hs` 命令都遵循同样的位置对象约定：**对象作为普通参数写在最前面**，然后才是选项。例如
 `hs project show <pid>`、`hs clip edit 3 --text "..."`、`hs task wait <task>`。
@@ -157,5 +157,5 @@
 | `hs mcp serve` | 作为 MCP 服务运行，让 AI 客户端使用花生 | |
 | `hs help [<command>\|<guide>]` | 内置参考手册 | |
 
-MCP 服务设置见[连接 AI 客户端](../connect.zh.md)，`--json`、退出码和任务自动化见
-[机器接口](machine-interface.zh.md)。
+MCP 服务设置见[连接 AI 客户端](../connect.md)，`--json`、退出码和任务自动化见
+[机器接口](machine-interface.md)。

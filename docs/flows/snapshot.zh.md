@@ -1,6 +1,6 @@
 # 项目快照
 
-[English](snapshot.md) · **简体中文**
+[English](snapshot.en.md) · **简体中文**
 
 项目快照是 `getSnapshot()` 返回的东西：视频时间线和展示元数据。平台调它来显示预览、时间轴和文稿，以及导出视频。这页讲快照约定、渐进出片和常见模式。
 
@@ -146,7 +146,7 @@ const provider: FlowProjectProvider = {
 
 | 你想做的事 | 去哪读 |
 |---|---|
-| 理解项目布局 | [项目结构](project.zh.md) |
-| 加 agent 能调的工具 | [工具](tools.zh.md) |
-| 找出为什么某处失败了 | [调试](debugging.zh.md) |
-| 发布工作流 | [发布](publishing.zh.md) |
+| 理解项目布局 | [项目结构](project.md) |
+| 加 agent 能调的工具 | [工具](tools.md) |
+| 找出为什么某处失败了 | [调试](debugging.md) |
+| 发布工作流 | [发布](publishing.md) |

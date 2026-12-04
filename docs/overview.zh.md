@@ -1,6 +1,6 @@
 # hs 能做什么
 
-[English](overview.md) · **简体中文**
+[English](overview.en.md) · **简体中文**
 
 hs 把[花生](https://www.huasheng.cn)的视频创作能力搬到了命令行，也搬进了 AI 客户端。你说要一个什么视频，花生负责写稿、分镜、配音、找画面、渲染成片。你可以一步步跟着做，也可以让一条命令跑到头。
 
@@ -21,7 +21,7 @@ hs 把[花生](https://www.huasheng.cn)的视频创作能力搬到了命令行�
 
 - **想要一个普通视频，并且能控制每个镜头** → 标准版。
 - **已经有一个发布的工作流，正好做你要的那类视频**（某种风格、某种格式、某个系列）→ 用那个工作流。`hs flow ls` 可以浏览。
-- **想在开始制作前先看报价** → 走[标准版的分步路径](videos/standard.zh.md)。一键制作的 `make` 会替你确认方案。
+- **想在开始制作前先看报价** → 走[标准版的分步路径](videos/standard.md)。一键制作的 `make` 会替你确认方案。
 
 两条路都能导出成片。要投到 B 站，标准版可以用 `hs publish --submit` 提交；工作流视频则运行 `hs publish`，在它返回的上传页面完成投稿。
 
@@ -33,18 +33,18 @@ hs 把[花生](https://www.huasheng.cn)的视频创作能力搬到了命令行�
 
 ## 三种使用方式
 
-**在助手里创作**：[接好 Codex 或 Claude Code](connect.zh.md) 后，告诉它要交付的东西和你想保留的决定。要的是一条视频，就说「先给我看方案和报价」；要的是工作流，就说「先让我在预览页试一个问题」。前者验收的是成片，后者验收的是下一次换个输入还能不能用。
+**在助手里创作**：[接好 Codex 或 Claude Code](connect.md) 后，告诉它要交付的东西和你想保留的决定。要的是一条视频，就说「先给我看方案和报价」；要的是工作流，就说「先让我在预览页试一个问题」。前者验收的是成片，后者验收的是下一次换个输入还能不能用。
 
-**自己操作**：照教程里的终端命令逐步跑。**批量制作**：用 `--json` 读取结构化结果，按[机器接口约定](reference/machine-interface.zh.md)处理提问、失败和续跑。三种方式都使用同一个花生账号；切换入口不等于需要重建项目。
+**自己操作**：照教程里的终端命令逐步跑。**批量制作**：用 `--json` 读取结构化结果，按[机器接口约定](reference/machine-interface.md)处理提问、失败和续跑。三种方式都使用同一个花生账号；切换入口不等于需要重建项目。
 
 ## 接下来读什么
 
 | 你想做的事 | 去哪读 |
 |---|---|
-| 装 hs 并登录 | [安装](install.zh.md) |
-| 在 Claude、Codex、Cursor 或其他 AI 客户端里用 hs | [接入 AI 客户端](connect.zh.md) |
-| 用一条命令做第一个视频 | [做视频：快速开始](videos/quickstart.zh.md) |
-| 一步步做标准版视频 | [标准版视频](videos/standard.zh.md) |
-| 用一个已发布的工作流做视频 | [用工作流做视频](videos/with-a-flow.zh.md) |
-| 开发和发布自己的工作流 | [工作流：快速开始](flows/quickstart.zh.md) |
-| 查一条命令 | [命令参考](reference/cli.zh.md) |
+| 装 hs 并登录 | [安装](install.md) |
+| 在 Claude、Codex、Cursor 或其他 AI 客户端里用 hs | [接入 AI 客户端](connect.md) |
+| 用一条命令做第一个视频 | [做视频：快速开始](videos/quickstart.md) |
+| 一步步做标准版视频 | [标准版视频](videos/standard.md) |
+| 用一个已发布的工作流做视频 | [用工作流做视频](videos/with-a-flow.md) |
+| 开发和发布自己的工作流 | [工作流：快速开始](flows/quickstart.md) |
+| 查一条命令 | [命令参考](reference/cli.md) |

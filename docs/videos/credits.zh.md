@@ -1,6 +1,6 @@
 # 积分
 
-[English](credits.md) · **简体中文**
+[English](credits.en.md) · **简体中文**
 
 做视频花积分。这页讲什么花积分、怎么先看价格、哪些步骤不能撤回。
 
@@ -64,6 +64,6 @@ hs account bill --run latest  # 一个视频上一轮工作花了多少
 
 | 你想做的事 | 去哪读 |
 |---|---|
-| 做视频，确认前先看价格 | [标准版视频](standard.zh.md) |
-| 加自己的画面 | [素材](materials.zh.md) |
-| 查一条命令 | [命令参考](../reference/cli.zh.md) |
+| 做视频，确认前先看价格 | [标准版视频](standard.md) |
+| 加自己的画面 | [素材](materials.md) |
+| 查一条命令 | [命令参考](../reference/cli.md) |

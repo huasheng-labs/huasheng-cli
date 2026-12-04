@@ -1,6 +1,6 @@
 # 发布
 
-[English](publishing.md) · **简体中文**
+[English](publishing.en.md) · **简体中文**
 
 发布让工作流在花生上可用，别人能用它。这页讲命令、审核状态、版本和更新。
 
@@ -107,7 +107,7 @@ hs flow rm <flow-id>
 
 | 你想做的事 | 去哪读 |
 |---|---|
-| 理解项目布局 | [项目结构](project.zh.md) |
-| 显示进度和结果 | [项目快照](snapshot.zh.md) |
-| 加 agent 能调的工具 | [工具](tools.zh.md) |
-| 找出为什么某处失败了 | [调试](debugging.zh.md) |
+| 理解项目布局 | [项目结构](project.md) |
+| 显示进度和结果 | [项目快照](snapshot.md) |
+| 加 agent 能调的工具 | [工具](tools.md) |
+| 找出为什么某处失败了 | [调试](debugging.md) |

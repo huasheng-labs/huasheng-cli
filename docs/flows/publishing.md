@@ -1,30 +1,30 @@
-# Publishing
+# 发布
 
-[简体中文](publishing.zh.md) · **English**
+[English](publishing.en.md) · **简体中文**
 
-Publishing makes a Flow available on Huasheng for others to use. This page describes the commands, review states, versioning and updates.
+发布让工作流在花生上可用，别人能用它。这页讲命令、审核状态、版本和更新。
 
-## Pack and check
+## 打包和检查
 
-Before publishing, stop dev sessions and pack:
+发布前，停掉 dev 会话并打包：
 
 ```bash
 hs flow pack
 ```
 
-`pack` prints its checks and the package contents. Make sure no credentials, user data, project data or private footage is included. It also checks that `DESCRIPTION.md` exists and is not still the template.
+`pack` 打印检查结果和包内容。确保没有凭据、用户数据、项目数据或私有素材进去。它也检查 `DESCRIPTION.md` 存在且不再是模板。
 
-Ask the coding agent for a release review, not a release: “Read the complete `hs flow pack --json` file list and findings. Match the MCP entrypoints to files in the archive. Flag private media, credentials or test project data by path, without printing their contents. Stop before publishing.” Review its list of suspect paths and warnings yourself. A clean package is not a listed Flow.
+可以让编程助手做发布前检查，但不要把检查当成发布授权：「读 `hs flow pack --json` 的完整文件清单和检查结果，把 MCP 入口逐一对应到包里的文件。标出疑似私有素材、凭据或测试项目数据的路径，不要打印内容。到这里就停，不要发布。」自己复核它列出的可疑路径和警告；打包检查通过不等于工作流已上架。
 
-## Publish
+## 发布
 
 ```bash
 hs flow publish --cover ./cover.png --name "Science in a minute" --summary "A one-minute narrated explainer from your script"
 ```
 
-The first publication needs `--cover` (an image file or URL), `--name` and `--summary`. `publish` packs again and does not take the pack ZIP as an argument. It sends `DESCRIPTION.md` as the Flow's detail page (description and usage sections).
+第一次发布需要 `--cover`（图片文件或地址）、`--name` 和 `--summary`。`publish` 会再打包一次，不接受打包好的 ZIP 参数。它把 `DESCRIPTION.md` 作为工作流的详情页（描述和使用方法）发出去。
 
-Publishing returns a Flow ID and version information:
+发布返回工作流 ID 和版本信息：
 
 ```json
 {
@@ -36,56 +36,56 @@ Publishing returns a Flow ID and version information:
 }
 ```
 
-## Review states
+## 审核状态
 
-| `stage` | What it means |
+| `stage` | 什么意思 |
 |---|---|
-| `reviewing` | Machine review is checking the package |
-| `staged` | Passed review; waiting for an operator to list it on the website |
-| `listed` | Live on the Huasheng website; users can create projects with it |
-| `rejected` | Review rejected the version; `review_reason` says why |
+| `reviewing` | 机器审核正在检查包 |
+| `staged` | 通过审核；等运营上架到网站 |
+| `listed` | 在花生网站上线；用户能用它创建项目 |
+| `rejected` | 审核拒绝了这个版本；`review_reason` 说为什么 |
 
-If `publish` returns `reviewing`, run this later to check progress:
+如果 `publish` 返回 `reviewing`，稍后跑这个检查进度：
 
 ```bash
 hs flow publish --resume
 ```
 
-Check the result:
+检查结果：
 
 ```bash
 hs flow show <flow-id>
 hs flow ls --mine
 ```
 
-`ls --mine` shows your Flows with their current state: "In review", "Awaiting listing", "Live", etc.
+`ls --mine` 显示你的工作流和它们当前状态：「审核中」、「等待上架」、「已上线」等。
 
-## Using the published Flow
+## 使用已发布的工作流
 
-Until an operator lists it, nobody can create videos with it, including you. `hs make --flow <flow-id>` and `hs project create --flow <flow-id>` stop with `FLOW_NOT_LISTED`. Keep testing with `hs flow dev` until it is listed.
+运营上架之前，谁都不能用它创建视频，包括你。`hs make --flow <flow-id>` 和 `hs project create --flow <flow-id>` 会停在 `FLOW_NOT_LISTED`。上架前继续用 `hs flow dev` 测试。
 
-Once listed, users can find it with `hs flow ls` and make videos with:
+上架后，用户能用 `hs flow ls` 找到它，用它做视频：
 
 ```bash
 hs make --flow <flow-id> --script @brief.txt --out ./video.mp4
 ```
 
-## Versioning
+## 版本
 
-Publishing again from the same directory adds a new version:
+从同一个目录再次发布会加新版本：
 
 ```bash
-# Fix a bug, change business logic
+# 修了个 bug，改了业务逻辑
 hs flow publish
 ```
 
-The Flow keeps its ID. The new version goes through review again. While it is reviewing, the previous live version stays live. Once the new version passes, it replaces the old one.
+工作流保持同一个 ID。新版本再走一次审核。审核期间，之前的线上版本继续线上。新版本通过后，替换旧版本。
 
-Each version has its own `version_code` (1, 2, 3...). Users' existing projects keep running the version they were created with; new projects get the latest live version.
+每个版本有自己的 `version_code`（1、2、3...）。用户的现有项目继续跑创建时的版本；新项目拿最新线上版本。
 
-## Edit display fields
+## 编辑展示字段
 
-Change the summary, name, cover or other display fields without changing code:
+不改代码，只改摘要、名称、封面或其他展示字段：
 
 ```bash
 hs flow edit <flow-id> --summary "New summary text"
@@ -93,21 +93,21 @@ hs flow edit <flow-id> --cover ./new-cover.png
 hs flow edit <flow-id> --description DESCRIPTION.md
 ```
 
-Display changes are published as a content-only version that goes through review. The Flow keeps its current display until the change passes.
+展示改动作为纯内容版本发布，走审核。工作流保持当前展示，直到改动通过。
 
-## Delete
+## 删除
 
 ```bash
 hs flow rm <flow-id>
 ```
 
-Deletes the Flow permanently. This cannot be undone. Users' existing projects keep working, but no new projects can be created. Do not use this to take a Flow down temporarily.
+永久删除工作流。这不能撤销。用户的现有项目继续工作，但不能创建新项目。不要用它临时下架工作流。
 
-## Where to go next
+## 接下来读什么
 
-| You want to | Read |
+| 你想做的事 | 去哪读 |
 |---|---|
-| Understand the project layout | [The project](project.md) |
-| Show progress and the result | [Project snapshot](snapshot.md) |
-| Add tools the agent can call | [Tools](tools.md) |
-| Find out why something failed | [Debugging](debugging.md) |
+| 理解项目布局 | [项目结构](project.md) |
+| 显示进度和结果 | [项目快照](snapshot.md) |
+| 加 agent 能调的工具 | [工具](tools.md) |
+| 找出为什么某处失败了 | [调试](debugging.md) |

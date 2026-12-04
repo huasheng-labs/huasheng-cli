@@ -1,12 +1,12 @@
-# Install, sign in, update, uninstall
+# 安装、登录、更新、卸载
 
-[简体中文](install.zh.md) · **English**
+[English](install.en.md) · **简体中文**
 
-Install hs on the computer where your assistant runs. Sign in once, then [connect your AI client](connect.md). After that you can ask for a video in chat; you do not need to enter each command yourself.
+在运行助手的电脑上安装 hs，登录一次，再[连接 AI 客户端](connect.md)。之后可以直接在对话里请助手做视频，不必逐条输入命令。
 
-## Install
+## 安装
 
-Pick whichever suits you — all three give you the same binary.
+三种方式任选，得到的是同一个程序。
 
 **macOS / Linux**
 
@@ -14,63 +14,63 @@ Pick whichever suits you — all three give you the same binary.
 curl -fsSL https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.sh | sh
 ```
 
-**Windows**, in PowerShell:
+**Windows**，在 PowerShell 里：
 
 ```powershell
 irm https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.ps1 | iex
 ```
 
-Either installer downloads the package for your platform, **verifies its SHA256**, and installs it into `~/.hs/bin`. On macOS and Linux, `~/.local/bin/hs` becomes a link to it (an existing file there is moved to `~/.hs/backups` first); shell profiles are not changed. On Windows, `~/.hs\bin` is added to your user PATH and the current session. No administrator rights are needed.
+安装脚本会下载对应平台的包，**校验 SHA256**，装到 `~/.hs/bin`。macOS 和 Linux 上，`~/.local/bin/hs` 会变成指向它的链接（如果那里已有文件，先移到 `~/.hs/backups`）；不会改 shell 配置。Windows 上，`~/.hs\bin` 会加进用户 PATH 和当前会话。不需要管理员权限。
 
-**With npm**, if you already live in the Node ecosystem or just want to try it first:
+**用 npm**，如果你本来就在 Node 生态里，或者只是想先试试：
 
 ```bash
 npx @huasheng-labs/hs --help
-npm install -g @huasheng-labs/hs    # the command is still `hs`
+npm install -g @huasheng-labs/hs    # 命令还是 `hs`
 ```
 
-The npm package is a small launcher; npm fetches the binary for your platform as an optional dependency. No post-install script downloads a second copy or compiles it on your computer.
+npm 包是个小启动器；npm 会将对应平台的预编译程序作为可选依赖下载。安装脚本不需要再下载一份程序，也不会在本机编译。
 
 <details>
-<summary>Manual download instead of the installer</summary>
+<summary>不用安装脚本，手动下载</summary>
 
-Download the package for your platform from the [releases page](https://github.com/huasheng-labs/huasheng-cli/releases/latest), verify its SHA256 against `SHA256SUMS` in the same release, and extract it somewhere on your PATH.
+从[发布页](https://github.com/huasheng-labs/huasheng-cli/releases/latest)下载对应平台的包，用同一发布里的 `SHA256SUMS` 校验，解压到 PATH 上的某个位置。
 
 </details>
 
-## Sign in
+## 登录
 
 ```bash
 hs auth login
 ```
 
-This opens a browser window. Approve the Bilibili sign-in and return to the terminal. hs stores your session in `~/.hs/credentials.json` (mode 600).
+这会打开浏览器。在 B 站授权页确认登录，然后回到终端。hs 把会话存在 `~/.hs/credentials.json`（权限 600）。
 
-To check you are signed in:
+确认已登录：
 
 ```bash
 hs account
 ```
 
-This prints your account, credits balance, and capabilities. If it says you are not signed in, run `hs auth login` again. Once the account is right, [try the read-only connection check](connect.md#check-the-connection) in your assistant.
+这会打印你的账号、积分余额和权限。如果提示未登录，再跑一次 `hs auth login`。核对账号后，到助手对话中[做一次只读连接检查](connect.md#检查连接)。
 
-## Update
+## 更新
 
 ```bash
-hs upgrade --check   # compare installed and latest release versions without installing
-hs upgrade           # update when ready
+hs upgrade --check   # 只查看已安装版本和最新发布版本，不安装
+hs upgrade           # 准备好后再更新
 ```
 
-A standalone macOS or Linux install verifies the new binary before replacing it. A global package-manager install updates through its package manager. If hs prints an install command instead (for example, with npx or the Windows installer), run that command.
+macOS / Linux 独立安装的 hs 会校验新程序后再替换；全局包管理器安装的 hs 通过原包管理器更新。如果 hs 打印了安装命令（例如通过 npx 或 Windows 安装脚本使用时），请按提示运行。
 
-After updating, restart any running `hs flow dev` sessions and [reconnect MCP in your AI client](connect.md#keep-it-current). Updating hs does not change [a Flow project's SDK or Runtime](flows/upgrading.md).
+更新后，重启正在运行的 `hs flow dev` 会话，并在 [AI 客户端中重连 MCP](connect.md#保持最新)。更新 hs 不会改变[工作流项目的 SDK 或运行时](flows/upgrading.md)。
 
-## Uninstall
+## 卸载
 
-Stop running hs sessions and disconnect your AI client first. **Uninstalling the command does not require deleting your projects or signing out.**
+先停止正在运行的 hs 会话，并断开 AI 客户端连接。**卸载命令不需要删除项目，也不需要退出账号。**
 
-- **npm:** run `npm uninstall -g @huasheng-labs/hs` (or use the package manager that installed it).
-- **Installer, macOS/Linux:** use `command -v hs` to locate the command and `ls -l` to inspect it. For a default install, remove only the `~/.local/bin/hs` link after confirming it points to `~/.hs/bin/hs`, then remove that executable. If you set `HS_INSTALL_DIR`, remove the verified executable there instead.
-- **Installer, Windows:** use `(Get-Command hs).Source` to locate the executable. Remove that file and only its directory entry from your **user** Path if the installer added it. Reopen the terminal.
+- **npm 安装：**运行 `npm uninstall -g @huasheng-labs/hs`；如果用的是其他包管理器，用原来的包管理器卸载。
+- **macOS / Linux 安装脚本：**用 `command -v hs` 找到命令，用 `ls -l` 检查它。默认安装时，先确认 `~/.local/bin/hs` 是指向 `~/.hs/bin/hs` 的链接，再移除这个链接和对应的可执行文件。如果设置过 `HS_INSTALL_DIR`，只移除该目录里核对过的可执行文件。
+- **Windows 安装脚本：**用 `(Get-Command hs).Source` 找到可执行文件，删除该文件。如果安装脚本添加了**用户** Path，只移除对应的那一项，再重新打开终端。
 
-**Optional data cleanup:** inspect `HS_HOME` (default `~/.hs`) before removing anything there. It can contain sign-in credentials, local Flow project data, backups and cached runtimes. Back up any projects you want to keep. Removing the command alone leaves these files, your cloud projects and exported videos intact.
+**可选的数据清理：**先检查 `HS_HOME`（默认 `~/.hs`）里的内容。它可能包含登录凭据、本地工作流项目数据、备份和运行时缓存。请先备份要保留的项目。仅卸载命令不会删除这些文件、云端项目或已经导出的视频。

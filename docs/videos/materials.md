@@ -1,17 +1,16 @@
-# Your own footage
+# 你自己的素材
 
-[简体中文](materials.zh.md) · **English**
+[English](materials.en.md) · **简体中文**
 
-Add your own video and images to your material library, then offer them to any standard video.
-Huasheng reads what is in your footage so it can pick shots from it.
+把自己的视频和图片加进素材库，之后就能提供给任何一个标准版视频。花生会读取素材里有什么，以便从中挑选画面。
 
-## One shot now, or a library for later?
+## 只换这一个镜头，还是留给以后选用？
 
-> “The bridge appears four seconds into my aerial clip. Use that part for shot three of my standard video. You may upload that file for this shot, but don’t import my shoot folder or pay to analyse it.”
+> 「我的航拍视频第 4 秒出现桥，把这段用在标准版视频的第 3 个镜头。可以为这个镜头上传这个文件，但不要导入整次拍摄的文件夹，也不要花积分分析。」
 
-Ask the assistant to pin the file at that start time, then show you shot three in context. If it opens mid-pan, ask to move the start a second later; no need to import the file into the library. For a series where Huasheng should *find* shots across many files, ask instead: “List the files you propose adding and estimate their analysis cost. Wait for me to approve that list and price.” After import, ask for the ready material IDs before offering them to a new project. Sharing files with a Flow is a third route: approve the specific attachments, not a library import.
+让助手按起点换上画面，再连着前后镜头看一遍。如果开头还在摇镜头，可以把起点再往后移一秒，不用先入素材库。如果要做系列视频，希望花生以后能从许多文件里**自动挑镜头**，可以改问：「列出准备入库的文件和分析报价，等我同意这份清单和价格再加。」入库后先看哪些素材 ID 已就绪，再提供给新项目。发给工作流又是另一条路：同意的是发送指定附件，不是导入素材库。
 
-## Your library
+## 你的素材库
 
 ```bash
 hs material ls
@@ -19,12 +18,9 @@ hs material ls --folder 862
 hs material ls --status ready
 ```
 
-`--folder <id>` lists one folder. `--status ready|analysing|uploaded|failed` filters by state.
-`--sort created` (the default) or `--sort updated` orders newest first; `--oldest` reverses it.
-Only footage that has finished being read can be used in a video, and `hs material ls` shows
-when it is ready.
+`--folder <id>` 只列一个文件夹。`--status ready|analysing|uploaded|failed` 按状态过滤。`--sort created`（默认）或 `--sort updated` 按新到旧排序；`--oldest` 反过来。只有读取完成的素材才能用进视频，`hs material ls` 会显示它什么时候就绪。
 
-## Add footage
+## 添加素材
 
 ```bash
 hs material add ./clips/*.mp4 --estimate
@@ -32,24 +28,17 @@ hs material add ./aerial.mp4 --folder 862
 hs material add https://example.com/a.mp4 --name "aerial shot"
 ```
 
-`hs material add` takes files on this computer, public addresses (no login needed), or ids from
-`hs material ls --uploads`. `--name` sets what it is called; without it hs uses the file name.
-`--folder <id>` puts it in a folder.
+`hs material add` 接受本机文件、公开地址（无需登录即可下载），或 `hs material ls --uploads` 里的 id。`--name` 设置名称，不填就用文件名。`--folder <id>` 放进一个文件夹。
 
-Adding video costs credits: Huasheng reads it, charged by the second. Images are read for free.
-`--estimate` prices the same files and adds nothing. hs prints what each file cost as it goes,
-and `hs material ls` shows what each one cost. If an upload breaks, nothing is added and nothing
-is charged; run the same command again.
+添加视频要花积分：花生读取它，按秒计费。图片免费读取。`--estimate` 给同样的文件报价，什么都不添加。hs 边添加边打印每个文件花了多少，`hs material ls` 也会显示每个的花费。上传中断时什么都不会添加，也不扣费；再跑一次同样的命令即可。
 
 ```bash
 hs material add ./aerial.mp4 --with-caption @aerial.caption.json
 ```
 
-`--with-caption` imports one file with your own description of what it shows. Huasheng stores
-that instead of reading the file, so there is no analysis fee. `hs account` says whether this
-site supports it; `hs help material` lists the required keys.
+`--with-caption` 导入一个文件，并附上你自己对画面内容的描述。花生直接保存这段描述，不再读取文件，所以没有分析费。`hs account` 会告诉你当前站点是否支持；`hs help material` 列出必填的键。
 
-## Organize in folders
+## 用文件夹整理
 
 ```bash
 hs material mkdir "travel footage"
@@ -59,31 +48,26 @@ hs material rmdir 862
 hs material rm 16966
 ```
 
-Folders are one level deep. `--to 0` moves footage back to the top level. `rmdir` only removes
-an empty folder and never deletes footage. `hs material rm` deletes footage for good. Have the assistant show the exact IDs and wait for permission before deleting; `mv` and
-`rm` take up to 200 ids at once.
+文件夹只有一层。`--to 0` 把素材移回顶层。`rmdir` 只删除空文件夹，从不删素材。`hs material rm` 会永久删除素材。请助手列出确切的素材 ID，等你同意再删；`mv` 和 `rm` 一次最多 200 个 id。
 
-## Uploads and the library
+## 上传文件与素材库
 
 ```bash
 hs material ls --uploads
 ```
 
-`--uploads` is a different set: files you sent while editing a video. Huasheng never read them,
-so it cannot pick them for you. `hs material add <id>` with one of those ids reads it into your
-library.
+`--uploads` 是另一组文件：你在编辑视频时发送的文件。花生从没读取过它们，所以不会替你选用。对其中一个 id 运行 `hs material add <id>`，就会把它读进素材库。
 
-## Formats and limits
+## 格式和限制
 
-| Kind | Formats | Limits |
+| 类型 | 格式 | 限制 |
 |---|---|---|
-| Video | mp4, mov, mkv, webm | Up to 5 GB, at least 3 seconds, at most 2 hours |
-| Image | png, jpg, jpeg | Up to 10 MB |
+| 视频 | mp4、mov、mkv、webm | 最大 5 GB，至少 3 秒，最长 2 小时 |
+| 图片 | png、jpg、jpeg | 最大 10 MB |
 
-A Flow video takes files differently: they are uploaded with the message, up to 2 GB each, and
-there is no library import or analysis fee for those attachments. The Flow’s work can still use credits. See [Videos with a Flow](with-a-flow.md).
+工作流（Flow）视频收文件的方式不同：文件随消息上传，每个最大 2 GB，不进素材库，也不收附件分析费；工作流本身运行仍可能花积分。见[用工作流做视频](with-a-flow.md)。
 
-## Use your footage for one clip
+## 给一个分镜用你的素材
 
 ```bash
 hs clip candidates 3
@@ -91,17 +75,13 @@ hs clip pick 3 --candidate 2
 hs clip pick 3 --file ./aerial.mp4 --start 4
 ```
 
-Offering footage with `--material` or `--folder` when you create a video does not force Huasheng
-to use it. To pin one piece to one clip of a standard video, use `hs clip pick`. `--candidate`
-takes one of the options `hs clip candidates` lists; `--file` uses your own mp4, mov, jpg or png,
-a public address, or a material id. Picking your own file is free; `--start` sets where in the
-file the clip begins.
+创建视频时用 `--material` 或 `--folder` 提供的素材，花生不一定会用。要把某段素材固定到标准版视频的某个分镜，用 `hs clip pick`。`--candidate` 选 `hs clip candidates` 列出的某个选项；`--file` 用你自己的 mp4、mov、jpg 或 png，也可以是公开地址或素材 id。用自己的文件替换是免费的；`--start` 设置从文件的哪一秒开始。
 
-## Where to go next
+## 接下来读什么
 
-| You want to | Read |
+| 你想做的事 | 去哪读 |
 |---|---|
-| Make a standard video step by step | [Standard videos](standard.md) |
-| Send files to a Flow video | [Videos with a Flow](with-a-flow.md) |
-| Download or publish the finished video | [Export and publish](export-and-publish.md) |
-| Know what costs credits | [Credits](credits.md) |
+| 一步步做标准版视频 | [标准版视频](standard.md) |
+| 给工作流视频发文件 | [用工作流做视频](with-a-flow.md) |
+| 下载或发布成片 | [导出与发布](export-and-publish.md) |
+| 知道什么花积分 | [积分](credits.md) |

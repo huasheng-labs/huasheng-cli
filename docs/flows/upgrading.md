@@ -1,23 +1,23 @@
-# Upgrading a Flow project
+# 升级工作流项目
 
-[简体中文](upgrading.zh.md) · **English**
+[English](upgrading.en.md) · **简体中文**
 
-Updating [hs](../install.md#update) does not update your Flow. In the Flow directory, check the SDK and Runtime versions your project uses against those recommended by your installed hs:
+更新 [hs](../install.md#更新) 不会改变工作流项目。在工程目录运行以下命令，对比项目锁定的 SDK 和运行时版本与本机 hs 推荐的版本：
 
 ```bash
 hs flow upgrade --check
 ```
 
-This starts no engine and changes no project files. The report tells you whether the project is up to date and flags changes that may require code edits. Add `--json` for scripts.
+检查不会启动引擎，也不会改动项目文件。结果会说明项目是否需要更新，并标出可能需要改代码的变更。脚本可加 `--json` 读取结果。
 
-Give the check report to your coding agent before changing versions: “Compare the current and target pins. For each reported migration, locate an affected call in our source, or explain why it does not apply. Propose a regression check; do not change dependencies yet.” Expect file locations and behaviors to retest, not just two version numbers. After upgrading, verify any changed signatures against the newly installed SDK declarations.
+改版本前可以把检查结果交给编程助手：「对比当前版本和目标版本。逐项核对迁移说明，找出项目中受影响的调用；不适用的说明原因。为受影响的行为给出回归检查，先不要改依赖。」你要看到的是具体代码位置和需要重试的行为，而不只是两个版本号。完成升级后，用新装的 SDK 类型声明核对变更的签名。
 
-If you want the update, save your work and stop every `hs flow dev` session for this project. Then run:
+如果决定更新，先保存手头的改动，停掉该项目的所有 `hs flow dev` 会话，再运行：
 
 ```bash
 hs flow upgrade
 ```
 
-hs installs dependencies, type-checks, builds and loads the plugin in a temporary copy. It updates the project files only after validation succeeds. If validation fails, fix the reported issue and retry.
+hs 会在临时副本里安装依赖、做类型检查、构建并加载插件，全部通过后才更新项目文件。如果验证失败，按报错修正后重试。
 
-Run `hs flow dev` and test the Flow on the page. Stop the session, then run `hs flow pack` to verify the package. A local upgrade does not publish anything; [publish a new Flow version](publishing.md) when you are ready.
+运行 `hs flow dev`，在页面上测试工作流。停止会话后，运行 `hs flow pack` 检查打包结果。本地升级不会自动发布；准备好后再[发布工作流新版本](publishing.md)。

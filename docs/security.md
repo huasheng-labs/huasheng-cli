@@ -1,51 +1,47 @@
-# Sign-in, privacy, and system requirements
+# 登录、隐私与系统要求
 
-[简体中文](security.zh.md) · **English**
+**简体中文** · [English](security.en.md)
 
-For installation and usage paths, see the [main README](../README.md).
+本页说明 `hs` 如何登录、在本地保存什么以及会连接哪些服务。安装与使用入口见
+[主 README](../README.md)。
 
-## Sign-in and local files
+## 登录与本地文件
 
-`hs auth login` opens Bilibili's authorization page. Passwords, SMS codes, and risk checks stay in
-the browser; `hs` never receives your password. On a machine without a browser, `hs auth login
---no-browser` lets you approve on another device and paste back the address the browser lands on.
-Paste the callback address only into your waiting terminal, never into a chat. With [a connected assistant](connect.md#check-the-connection), approve its sign-in link in your own browser; never send it a password, cookie or credentials file.
+`hs auth login` 会打开 B 站授权页。密码、短信和风控验证码都只在网页中处理,`hs` 不接触密码。
+授权完成后浏览器回到本机 `127.0.0.1` 回调端口。没有浏览器的机器上用 `hs auth login --no-browser`:
+在别的设备上授权，再把回调地址粘到等待登录的终端，不要粘到对话里。如果[已连接助手](connect.md#检查连接)，自行在浏览器打开它提供的登录链接并授权，不要把密码、cookie 或凭据文件发给助手。
 
-| File | Contents | Notes |
+| 文件 | 内容 | 说明 |
 | :--- | :--- | :--- |
-| `~/.hs/credentials.json` | Sign-in credentials (mode `0600`) | Shared by CLI and MCP clients using this credentials path; removed by `hs auth logout` |
-| `~/.hs/device.json` | A random-looking device id sent with sign-in, renewal and sign-out (mode `0600`) | Kept so the id stays the same when a container is rebuilt |
-| `~/.hs/state.json` | Current pid and resume state | Contains no credentials; survives `hs auth logout` |
-| `~/.hs/state.json.workflow.sqlite` | Per-project recovery records for `hs make` and answers (which submission is pending or accepted, repair counts) | Contains no credentials; prevents duplicate submissions after a restart |
-| `~/.hs/state.json.requests.sqlite` | Request diagnostics: method, path, pid, run id, status and error codes, timing | Never stores request bodies, cookies or headers; keeps the latest 100,000 events; `HS_DIAGNOSTICS=0` turns it off. Stays on this machine |
+| `~/.hs/credentials.json` | 登录凭据(权限 `0600`) | 使用同一凭据路径的 CLI 与 MCP 客户端共用;`hs auth logout` 会删除 |
+| `~/.hs/device.json` | 登录、续期、退登时上报的设备标识(权限 `0600`) | 保存下来,容器重建后标识不变 |
+| `~/.hs/state.json` | 当前 pid、`hs make` 续跑参数 | 不含凭据;退出登录不会删除 |
+| `~/.hs/state.json.workflow.sqlite` | 各项目的恢复记录(`hs make` 与回答:哪次提交待确认/已收下、修复次数) | 不含凭据;用来在重启后避免重复提交 |
+| `~/.hs/state.json.requests.sqlite` | 请求诊断:方法、路径、pid、run id、状态码与错误码、耗时 | 从不记录请求正文、cookie 与请求头;只保留最近 10 万条;`HS_DIAGNOSTICS=0` 关闭。只留在本机 |
 
-Use `HS_CREDENTIALS_FILE` and `HS_STATE_FILE` to change these paths in CI or containers.
+CI 或容器中可以用 `HS_CREDENTIALS_FILE` / `HS_STATE_FILE` 更改位置。
 
-## Network and observable metadata
+## 网络与可观测信息
 
-`hs` uses Huasheng for video work and Bilibili for sign-in and video submission. It has no separate telemetry channel. At most once an hour, the CLI or the assistant’s MCP server checks the latest release number on GitHub (`api.github.com`, `github.com`) and the npm registry (`registry.npmjs.org`, `registry.npmmirror.com`). Its `User-Agent` identifies the hs version. The check can notify you of an update but never installs one.
-
-For a standalone macOS/Linux install, `hs upgrade` selects the highest GitHub release that has both the package and `SHA256SUMS`, and verifies the binary before replacing hs. Other [installation methods](install.md#update) use the package manager or print a command.
-
-The checksum only protects against a broken or incomplete download. `SHA256SUMS` comes from the same
-place as the package: with `HS_BASE_URL` pointing at a mirror, that mirror supplies both, so a
-tampered mirror can serve a matching package and checksum. Releases are not signed yet; only point
-`HS_BASE_URL` at a mirror you trust.
-`HS_NO_UPDATE_CHECK=1` disables the check.
-Normal requests include version, CLI/MCP mode, platform, and command name in `User-Agent`; they do
-not include scripts, titles, pids, filenames, or footage contents. It looks like this:
+`hs` 使用花生服务制作视频，通过 B 站接口登录和投稿，没有独立遥测通道。版本检查的网络请求如下：
+每小时至多一次,跑命令、或 AI 客户端运行 `hs mcp serve` 期间,它向 GitHub(`api.github.com`、`github.com`)
+和 npm registry(`registry.npmjs.org`、`registry.npmmirror.com`)取最新版本号(`User-Agent` 里只带 hs 自己的版本),
+有新版本就提示一句。版本检查本身不安装更新。macOS / Linux 独立安装的 `hs upgrade` 会在替换程序前校验 SHA256，选择 GitHub release 上**安装包与 `SHA256SUMS` 都已就位**的最高版本。其他[安装方式](install.md#更新)由包管理器更新，或提示你运行安装命令。
+校验和只防下载损坏或不完整:`SHA256SUMS` 与安装包同源 —— `HS_BASE_URL` 指向镜像时两者都由镜像提供,
+镜像被篡改就能给出互相匹配的包和校验和。release 目前没有签名,`HS_BASE_URL` 只指向你信得过的镜像。
+`HS_NO_UPDATE_CHECK=1` 关掉这个检查。正常请求的 `User-Agent` 会包含版本、CLI 或 MCP、平台和命令名,例如:
 
 ```text
-hs/<version> (cli; darwin-arm64; project create)
-hs/<version> (mcp; darwin-arm64; project create)
+hs/<版本号> (cli; darwin-arm64; project create)
+hs/<版本号> (mcp; darwin-arm64; project create)
 ```
 
-Before giving an assistant a script, recording or footage to upload, confirm which files it may send to Huasheng. Exporting an MP4 is not permission to post it to Bilibili. Get separate approval for a [public video submission](videos/export-and-publish.md) or [publishing a Flow](flows/publishing.md), and before spending credits or deleting a project. Client permission prompts are not guaranteed.
+其中不包含文稿、标题、pid、文件名或素材内容。让助手上传前，先确认哪些文稿、口播录音或素材可以发给花生。导出 MP4 不等于同意向 B 站投稿。[公开投稿视频](videos/export-and-publish.md)、[发布工作流](flows/publishing.md)、花积分或删除项目，都要另行取得同意，不能指望客户端一定会弹窗。
 
-`hs auth logout` removes the local credentials and attempts to revoke the session. If credentials leaked, secure your account through Bilibili’s account security settings as well.
+`hs auth logout` 删除本机凭据，并尝试撤销会话。凭据若已泄漏，还应到 B 站账号安全页保护账号。
 
-## Requirements
+## 系统要求
 
-- macOS 11 or later (Apple Silicon or Intel)
-- Linux with glibc 2.31 or later
-- Windows 10 or later, x64; Windows on ARM uses x64 emulation
+- macOS 11 及以上(Apple Silicon / Intel)
+- Linux glibc 2.31 及以上
+- Windows 10 及以上,x64;Windows on ARM 通过 x64 模拟层运行

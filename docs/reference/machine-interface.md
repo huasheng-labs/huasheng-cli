@@ -1,26 +1,25 @@
-# Machine interface
+# 机器接口
 
-[简体中文](machine-interface.zh.md) · **English**
+[English](machine-interface.en.md) · **简体中文**
 
-This page covers stable use from scripts, CI, and batch jobs. For interactive use and
-command-by-command details, see the [Command reference](cli.md). For assistant calls, see [MCP tools, project IDs and job handles](../connect.md#what-the-agent-can-do); a connection-local `job_id` is not a CLI `task`.
+本页面讲的是从脚本、CI 和批量作业稳定使用 hs。交互使用和逐条命令详情见[命令参考](cli.md)。助手调用另见 [MCP 工具、项目号与作业句柄](../connect.md#助手能做什么)；仅对当前连接有效的 `job_id` 不是 CLI 的 `task`。
 
-## JSON output
+## JSON 输出
 
-Use `--json` on commands that support it. Ordinary queries return one JSON document on stdout (possibly pretty-printed), not one record per line. For example:
+在支持的命令上使用 `--json`。常规查询在 stdout 输出一个 JSON 文档（可能跨多行），不是每行一条记录。例如：
 
 ```console
 $ hs project show --json
 {"pid": 123456789012345, "state": "READY", ...}
 ```
 
-**Commands with different output formats:**
+**以下命令的输出方式不同：**
 
-- `hs chat watch --json` writes newline-delimited JSON (NDJSON) events while following a run. An already-idle Flow can return a snapshot instead.
-- `hs flow dev --json` writes `hs.flow.ready` to stdout and stays in the foreground. `hs flow shell <session-id>` does not support `--json`.
-- `hs auth login --no-browser --json` first writes one `hs.login_url` event (`url`, `port`) to stdout, waits for browser approval, then prints a separate login result. Read the event before parsing the final document. If the remote browser cannot reach the callback, paste the complete redirected address into the waiting terminal, or privately finish with `hs auth login --code '<callback address>'`. Do not log or share the code.
+- `hs chat watch --json` 跟踪运行时逐行输出事件（NDJSON）；工作流会话已经空闲时可能直接返回一个状态对象。
+- `hs flow dev --json` 在 stdout 输出 `hs.flow.ready` 并保持前台运行。`hs flow shell <session-id>` 不支持 `--json`。
+- `hs auth login --no-browser --json` 先在 stdout 输出一行 `hs.login_url`（含 `url` 和 `port`），等待用户在浏览器授权，再输出最终登录结果。应先读取事件，再单独解析最终文档。若远程浏览器无法打开回调地址，将完整地址粘贴回等待中的终端，或私下用 `hs auth login --code '<回调地址>'` 完成登录；不要记录或分享授权码。
 
-**CLI errors in JSON mode** normally end stderr with an error document (it may span lines). Read stdout and stderr separately:
+**JSON 模式的命令错误**通常在 stderr 末尾输出一个错误文档（可能跨多行）。stdout 和 stderr 应分别读取：
 
 ```json
 {
@@ -35,42 +34,41 @@ $ hs project show --json
 }
 ```
 
-- `suggested_action` is one of `login` · `topup` · `retry` · `null`
-- `next_command` appears only when there is a command you can actually run, pid filled in
-- `retry_after_ms` (`RATE_LIMITED`, `DAILY_LIMIT`, `RUN_CONCURRENCY_LIMIT`, and a retryable
-  `PLAN_CONTINUATION_UNCERTAIN`) says how long before trying again helps
-- Usage errors (unknown command, subcommand or option) are JSON too, with code `UNKNOWN_COMMAND` or
-  `INVALID_INPUT` and exit code `2`
-- `update: {latest, command}` is added to JSON objects (success and error) when a newer `hs` is
-  known locally
+- `suggested_action` 是 `login` · `topup` · `retry` · `null` 之一
+- `next_command` 只在真有一条能照抄的命令时出现，pid 已填好
+- `retry_after_ms`（`RATE_LIMITED`、`DAILY_LIMIT`、`RUN_CONCURRENCY_LIMIT` 和可重试的
+  `PLAN_CONTINUATION_UNCERTAIN`）说多久后再试才有意义
+- 用法错误（未知的命令、子命令或选项）也是 JSON，code 为 `UNKNOWN_COMMAND` 或 `INVALID_INPUT`，
+  退出码为 `2`
+- 本地已知有新版本时，JSON 对象（成功和错误）会附加 `update: {latest, command}`
 
-`--json` output is never colored, even when standard error is a terminal.
+`--json` 输出永不着色，即使标准错误是终端。
 
-## Exit codes
+## 退出码
 
-Anything other than `0` is a failure, so `!= 0` checks keep working.
+除 `0` 外的任何值都是失败，所以 `!= 0` 检查仍然有效。
 
-| Code | Meaning |
+| 码 | 含义 |
 |---|---|
-| `0` | success (including `hs help`) |
-| `1` | the command failed (see `error.code`) |
-| `2` | usage error: no such command, subcommand or option — nothing was run |
-| `4` | `hs make` only: the video or its export failed, or anything not listed below |
-| `5` | remote commands: `--deadline` reached; `wait`: deadline before a state was obtained (`DEADLINE_EXCEEDED`); also make safety limits, stalls or no free task slot; inspect, then resume |
-| `6` | out of credits, needs a membership, or today's limit is used up: `INSUFFICIENT_POINTS`, `VIP_REQUIRED`, `DAILY_LIMIT` (`error.retry_at` says when it resets) |
-| `7` | a change may or may not have happened (`WRITE_OUTCOME_UNKNOWN`, `CREATE_OUTCOME_UNKNOWN`, `*_UNCERTAIN` that are not retryable): check state before retrying |
-| `8` | a person has to sign in: `NO_CREDENTIAL`, `CREDENTIAL_EXPIRED`, `NOT_LOGGED_IN`, `CSRF_FAILED` |
-| `9` | `ACCOUNT_RESTRICTED`: Huasheng has restricted this account; retrying will not help |
-| `75` | temporary: `RATE_LIMITED`, `NETWORK_ERROR`, `RUN_CONCURRENCY_LIMIT`, `STREAM_IDLE`, `STREAM_INTERRUPTED`, `DOWNLOAD_TIMEOUT`, `CLIP_BUSY`, `CALL_BUDGET_EXHAUSTED` (not sent), a retryable `HTTP_ERROR`, `NOT_LOGGED_IN` after hs renewed the session, and `*_UNCERTAIN` with both `retryable:true` and `suggested_action: retry` — prefer the supplied resume command; otherwise retry the failed operation later (after `retry_after_ms` when given) |
-| `130` | Ctrl-C stopped local waiting (`INTERRUPTED`); the server task was not cancelled |
-| `143` | SIGTERM stopped local waiting (`INTERRUPTED`); the server task was not cancelled |
+| `0` | 成功（包括 `hs help`）|
+| `1` | 命令失败（见 `error.code`）|
+| `2` | 用法错误：没有这个命令、子命令或选项 — 什么都没运行 |
+| `4` | 仅 `hs make`：视频或其导出失败，或下面未列出的任何情况 |
+| `5` | 远程命令：达到 `--deadline`；`wait`：在获得状态前达到截止时间（`DEADLINE_EXCEEDED`）；也包括 make 安全上限、停滞或无空闲任务槽；检查后再恢复 |
+| `6` | 积分不足、需要会员资格、或今日额度已用尽：`INSUFFICIENT_POINTS`、`VIP_REQUIRED`、`DAILY_LIMIT`（`error.retry_at` 说何时重置）|
+| `7` | 变更可能已发生也可能未发生（`WRITE_OUTCOME_UNKNOWN`、`CREATE_OUTCOME_UNKNOWN`、不可重试的 `*_UNCERTAIN`）：在重试前检查状态 |
+| `8` | 需要人登录：`NO_CREDENTIAL`、`CREDENTIAL_EXPIRED`、`NOT_LOGGED_IN`、`CSRF_FAILED` |
+| `9` | `ACCOUNT_RESTRICTED`：花生已限制此账号；重试无用 |
+| `75` | 临时性：`RATE_LIMITED`、`NETWORK_ERROR`、`RUN_CONCURRENCY_LIMIT`、`STREAM_IDLE`、`STREAM_INTERRUPTED`、`DOWNLOAD_TIMEOUT`、`CLIP_BUSY`、`CALL_BUDGET_EXHAUSTED`（未发出）、可重试的 `HTTP_ERROR`、hs 续期会话后的 `NOT_LOGGED_IN`、以及同时带 `retryable:true` 和 `suggested_action: retry` 的 `*_UNCERTAIN` — 优先使用提供的续跑命令，否则稍后重试失败的操作（给出 `retry_after_ms` 时在那之后）|
+| `130` | Ctrl-C 停止本地等待（`INTERRUPTED`）；花生上的任务未取消 |
+| `143` | SIGTERM 停止本地等待（`INTERRUPTED`）；花生上的任务未取消 |
 
-`retryable: true` on other codes (for example `UPLOAD_FAILED` or `URL_UNREACHABLE`) means trying
-again may help, but its exit code stays `1` (`4` in `hs make`).
+其他码上的 `retryable: true`（例如 `UPLOAD_FAILED` 或 `URL_UNREACHABLE`）意味着再试可能有用，
+但其退出码仍是 `1`（`hs make` 里是 `4`）。
 
-## Error object shape
+## 错误对象形状
 
-Every error on standard error carries:
+标准错误上的每个错误都携带：
 
 ```typescript
 {
@@ -78,32 +76,31 @@ Every error on standard error carries:
   message: string;
   retryable: boolean;
   suggested_action: "login" | "topup" | "retry" | null;
-  next_command?: string;        // The complete command to continue; pid filled in; absent when none
-  retry_after_ms?: number;       // How long before trying again helps (RATE_LIMITED, DAILY_LIMIT, etc.)
-  request?: Record<string, unknown>; // optional diagnostics; no guaranteed keys
+  next_command?: string;        // 照抄就能继续的完整命令，pid 已填好；没有就不出现这个键
+  retry_after_ms?: number;       // RATE_LIMITED / DAILY_LIMIT / RUN_CONCURRENCY_LIMIT 时多久后再试有意义
+  request?: Record<string, unknown>; // 可选诊断信息，不保证固定字段
 }
 ```
 
-`request` is for internal diagnostics and may be absent; scripts should not depend on it.
+`request` 用于内部诊断，可能缺失；脚本不应依赖它。
 
-## Tasks and resuming
+## 任务与恢复
 
-When a command returns a `task` field, it is a string
-that names that work, such as `export:<task_id>`, `video:<run_id>`, `run:<run_id>`, `op:<id>` or
-`flow:<task_id>`. Pass it unchanged to `hs task wait <task>` or `hs task stop <task>`.
+返回结果中的 `task` 字段标识花生上的任务，
+例如 `export:<task_id>`、`video:<run_id>`、`run:<run_id>`、`op:<id>` 或 `flow:<task_id>`。
+原样传给 `hs task wait <task>` 或 `hs task stop <task>`。
 
 ```bash
 hs task wait export:<task_id> --deadline 60 --json
 hs task stop run:<run_id>
 ```
 
-`hs task wait <task>` only reads. A task still running at the deadline is a normal result
-(`timed_out: true`, `still_running: true`, exit 0). `needs_action: true` means waiting longer will
-not help: review its `next_command` before acting.
+`hs task wait <task>` 只读取。任务在截止时间仍在运行是正常结果（`timed_out: true`、
+`still_running: true`、退出 0）。`needs_action: true` 意味着继续等待无用：先检查其 `next_command` 再操作。
 
-## Running many videos
+## 并行运行多个视频
 
-One driver can run many videos in parallel, naming each with `--pid`:
+一个驱动程序可以并行运行多个视频，用 `--pid` 为每个命名：
 
 ```bash
 export HS_PID_REQUIRED=1
@@ -111,41 +108,41 @@ hs project create --script @a.txt --json
 hs wait --pid 123456789012345 --deadline 60 --json
 ```
 
-- Set `HS_PID_REQUIRED=1`. Without it a missing `--pid` falls back to the video remembered by
-  `hs use`, which in a batch quietly aims the command at the wrong video.
-- hs coordinates requests for the same account. They can still fail when quotas or the wait budget are exhausted. `HS_RATE_LIMIT_WAIT` caps the wait (default 900 seconds).
-- Today's new-video allowance (`DAILY_LIMIT`) and the credit balance are shared by every video.
+- 设置 `HS_PID_REQUIRED=1`。没有它，缺失的 `--pid` 会回退到 `hs use` 记住的视频，这在批处理中
+  会悄悄把命令指向错误的视频。
+- hs 会协调同一账号的请求。额度或等待时间耗尽仍可能失败。`HS_RATE_LIMIT_WAIT` 限制等待时间（默认 900 秒）。
+- 今日新视频额度（`DAILY_LIMIT`）和积分余额被每个视频共享。
 
-See `hs help batch` for the complete guide.
+完整指南见 `hs help batch`。
 
-## Environment variables
+## 环境变量
 
-| Variable | Meaning |
+| 变量 | 含义 |
 | :--- | :--- |
-| `HS_CREDENTIALS_FILE=<path>` | Where your sign-in is saved. Default `~/.hs/credentials.json` |
-| `HS_STATE_FILE=<path>` | Where `hs use` keeps its pid. Default `~/.hs/state.json` |
-| `HS_PID_REQUIRED=1` | Ignore the remembered pid: project-scoped commands need an explicit video ID |
-| `HS_PROGRESS=1` | Emit versioned `hs.progress` JSON events on stderr: make progress, and waits over 5s for the account's allowance in any command |
-| `HS_RATE_LIMIT_WAIT=<secs>` | How long a command waits for the account's allowance. Default 900; `0` fails at once with `RATE_LIMITED` |
-| `NO_COLOR=1` or `--no-color` | Plain text. Already the case when output is not a terminal |
+| `HS_CREDENTIALS_FILE=<path>` | 登录态保存位置。默认 `~/.hs/credentials.json` |
+| `HS_STATE_FILE=<path>` | `hs use` 保存 pid 的位置。默认 `~/.hs/state.json` |
+| `HS_PID_REQUIRED=1` | 忽略记住的 pid：针对项目的命令必须显式指定项目号 |
+| `HS_PROGRESS=1` | 在 stderr 上发出带版本的 `hs.progress` JSON 事件：make 进度，以及任何命令中等待账号额度超过 5 秒的情况 |
+| `HS_RATE_LIMIT_WAIT=<secs>` | 命令等待账号额度的时长。默认 900；`0` 立即失败并返回 `RATE_LIMITED` |
+| `NO_COLOR=1` 或 `--no-color` | 纯文本。输出不是终端时已经如此 |
 
-See `hs help env` for the complete list.
+完整列表见 `hs help env`。
 
-## `hs make` guarantees
+## `hs make` 的约定
 
-- When a **new** video is created or recovered, `hs make --json` emits `hs.created` on **stderr**, with `pid` and `resume`, independent of `HS_PROGRESS=1`. Resuming with an existing `--pid` does not create it again. Without `--json`, the creation notice is human-readable, not a JSON event.
-- If export begins and stderr emits `hs.export_started`, save the newer `resume`: follow that export task rather than remaking the video or submitting another export. Standalone `hs export --no-wait --json` instead returns the task receipt as the final result on **stdout**.
-- In JSON mode stdout contains the final result or is empty. For an early failure inspect stderr for `error` and any `pid` and `resume`. Once you have a pid, do not repeat the original creation command. If creation is uncertain and you have no pid, inspect `hs project ls` first.
-- Exit `5` does not always mean a timeout. For `FLOW_INPUT_REQUIRED`, act on `error.next_command` to answer the question or handle the card **before** running `resume`. For a deadline, stall, lack of task slots or safety cap, inspect the project and limits before deciding to resume.
+- 新建或找回视频时，`hs make --json` 在 **stderr** 输出一行 `hs.created`，含 `pid` 和 `resume`，无需设置 `HS_PROGRESS=1`。已有 `--pid` 的续跑不会再次创建。未加 `--json` 时是给人看的提示，不是 JSON 事件。
+- 如果在导出阶段收到 `hs.export_started`，保存最新的 `resume`：用现有导出任务续跑，不要重新制作视频或再提交导出。`hs export --no-wait --json` 则把任务收据作为最终结果写入 **stdout**。
+- `--json` 模式下，stdout 是最终结果或为空；早期错误查看 stderr 的 `error` 及存在时的 `pid`、`resume`。如果有 `pid`，不要重跑创建命令。若创建结果不明且没有 `pid`，先检查 `hs project ls`。
+- 退出码 `5` 不只代表超时。`FLOW_INPUT_REQUIRED` 要先根据 `error.next_command` 回答工作流问题或处理卡片，再执行 `resume`。截止时间、停滞、无空闲任务槽或安全上限则应先检查项目和额度，再决定是否续跑。
 
-With no visible change, `hs make` stops with `MAKE_STALLED` after `--stall-timeout` (default 1800 seconds; 0 disables this check). Live progress can extend that window, but never beyond 3× `--stall-timeout` since the last visible change. This is distinct from the total `--deadline`.
+没有可见变化时，`hs make` 会在 `--stall-timeout` 后以 `MAKE_STALLED` 停下（默认 1800 秒，0 表示关闭这项检查）。实时进度可以延长这段等待，但最多到上次可见变化后的 3× `--stall-timeout`。这和限制总时长的 `--deadline` 是两件事。
 
-## Control-flow rules
+## 控制流规则
 
-1. Do not rely on a confirmation prompt. Commands marked "spends/publishes/deletes" in `hs help
-   commands` can spend credits, go public or delete for good: check with the person **before**
-   running them. Where supported, `--estimate` shows the price and changes nothing.
-2. `applied: false` means a clip operation is still running, not that it failed; inspect its `next_command` before acting.
-3. `timed_out: true` from `hs wait` or `hs task wait <task>` means call it again.
+1. 不要依赖确认弹窗。`hs help commands` 中标记为「花费/发布/删除」的命令可能
+   花费积分、公开发布或永久删除：**在运行它们之前**与人确认。在支持报价的命令上，`--estimate` 显示价格
+   且不改变任何东西。
+2. `applied: false` 意味着分镜操作仍在运行，不是失败了；先检查其 `next_command` 再操作。
+3. `hs wait` 或 `hs task wait <task>` 的 `timed_out: true` 意味着再调用一次。
 
-See `hs help json`, `hs help errors`, and `hs help batch` for additional examples.
+更多示例见 `hs help json`、`hs help errors` 和 `hs help batch`。

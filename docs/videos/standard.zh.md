@@ -1,6 +1,6 @@
 # 一步步做标准版视频
 
-[English](standard.md) · **简体中文**
+[English](standard.en.md) · **简体中文**
 
 标准版编辑器会给你一份分镜表，让你在扣费前先看；确认之后可以逐镜修改。这页讲从想法到成片的每一步。
 
@@ -129,8 +129,8 @@ hs history goto 2
 
 | 你想做的事 | 去哪读 |
 |---|---|
-| 用一个已发布的工作流做视频 | [用工作流做视频](with-a-flow.zh.md) |
-| 上传自己的画面 | [素材](materials.zh.md) |
-| 导出或发布视频 | [导出与发布](export-and-publish.zh.md) |
-| 知道什么花积分 | [积分](credits.zh.md) |
-| 用一条命令做视频 | [快速开始](quickstart.zh.md) |
+| 用一个已发布的工作流做视频 | [用工作流做视频](with-a-flow.md) |
+| 上传自己的画面 | [素材](materials.md) |
+| 导出或发布视频 | [导出与发布](export-and-publish.md) |
+| 知道什么花积分 | [积分](credits.md) |
+| 用一条命令做视频 | [快速开始](quickstart.md) |

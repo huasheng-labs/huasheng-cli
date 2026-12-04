@@ -1,81 +1,81 @@
-# Tools
+# 工具
 
-[简体中文](tools.zh.md) · **English**
+[English](tools.en.md) · **简体中文**
 
-The Flow SDK provides functions for production: narration, footage search, image and video generation, and file upload. The model also has corresponding official gateway tools. This page describes what is available, how to use them, and media URL rules.
+工作流 SDK 提供生产能力函数：配音、素材检索、图片和视频生成、文件上传。模型也有对应的官方网关工具。这页讲有什么可用、怎么用、以及媒体地址规则。
 
-## TTS and narration
+## TTS 和配音
 
-**SDK functions:** `tts()`, `listVoices()`
+**SDK 函数：** `tts()`、`listVoices()`
 
-**Model tools:** `tts`, `list_voices`
+**模型工具：** `tts`、`list_voices`
 
-Both call the same platform service. Use SDK functions in plugin code (`src/flow.ts`); the model calls tools directly.
+两者调同一个平台服务。插件代码（`src/flow.ts`）里用 SDK 函数；模型直接调工具。
 
 ```ts
 import { tts, listVoices } from 'huasheng-flow-sdk'
 
-// Get narration with subtitles
+// 拿配音和字幕
 const result = await tts({
   text: 'When lightning strikes...',
   voice_id: 'BV123',
   voice_type: 0,
   subtitle: true,
 })
-// result.audio_url (expires in 7 days)
+// result.audio_url (7 天后过期)
 // result.duration_ms
-// result.srt (subtitle string when subtitle: true)
+// result.srt (subtitle: true 时返回字幕字符串)
 ```
 
-The `audio_url` expires in 7 days. Write it into the project file and snapshot as-is; the platform converts it to permanent storage when it receives the snapshot.
+`audio_url` 7 天后过期。原样写进项目文件和快照；平台收到快照时转成永久存储。
 
-To change how shot length is calculated, ask your coding agent: “Find where this Flow consumes `tts()` results. Using our installed SDK declarations, write a test with a stubbed 2400 ms narration. Don’t call the live service.” The resulting shot should last 2.4 seconds in the timeline, not 2400 seconds or an estimate based on word count. Keep the returned audio URL intact.
+要改分镜时长，可以让编程助手从配音结果入手：「找到工作流处理 `tts()` 结果的地方。对照项目已安装的 SDK 声明，模拟一段 2400 毫秒的配音写个测试，不调用线上服务。」对应分镜在时间线上应该长 2.4 秒，而不是 2400 秒，也不是按字数估出来的时长。返回的音频地址应原样保留。
 
-## Material search
+## 素材检索
 
-**SDK function:** `materialSearch()`
+**SDK 函数：** `materialSearch()`
 
-**Model tool:** `material_search`
+**模型工具：** `material_search`
 
-Searches for footage by description. The `recall_material_source` flag controls what to search:
+按画面描述检索素材。`recall_material_source` 标志控制检索范围：
 
-| Flag | Searches |
+| 标志 | 检索什么 |
 |---|---|
-| `0` (default) | Cloud materials only (same as `search_footage`) |
-| `1` | User's own uploaded materials only |
-| `2` | Both user's materials and cloud materials |
+| `0`（默认） | 只检索云端素材（和 `search_footage` 一样） |
+| `1` | 只检索用户自己上传的素材 |
+| `2` | 检索用户素材和云端素材 |
 
-Results include `is_my_upload` to distinguish sources:
+结果带 `is_my_upload` 来区分来源：
 
 ```ts
 import { materialSearch } from 'huasheng-flow-sdk'
 
 const result = await materialSearch({
-  query: 'city night skyline',
+  query: '城市夜景天际线',
   duration_ms: 3500,
-  recall_material_source: 2,  // Search both
+  recall_material_source: 2,  // 两边都查
 })
 
 for (const clip of result.candidates) {
-  // clip.video_url: permanent if from cloud, 24h temporary if is_my_upload
-  // clip.is_my_upload: true for user's materials, false for cloud
+  // clip.video_url: 云端的是永久地址，is_my_upload 的是 24 小时临时地址
+  // clip.is_my_upload: 用户素材为 true，云端素材为 false
   // clip.duration_ms, clip.cover_url, clip.description
 }
 ```
 
-**URL expiry:**
-- Cloud materials (`is_my_upload: false` or absent): permanent URLs
-- User's uploaded materials (`is_my_upload: true`): temporary URLs, expire in 24 hours
+**地址有效期：**
+- 云端素材（`is_my_upload: false` 或没写）：永久地址
+- 用户上传素材（`is_my_upload: true`）：临时地址，24 小时后过期
 
-Submit temporary URLs in a snapshot before they expire; the platform stores them permanently.
+临时地址要在过期前提交进快照；平台会永久存储它们。
 
-## Image and video generation
+## 图片和视频生成
 
-**SDK functions:** `imageGeneration()`, `videoGeneration()`
+**SDK 函数：** `imageGeneration()`、`videoGeneration()`
 
-**Model tools:** `image_generation`, `video_generation`
+**模型工具：** `image_generation`、`video_generation`
 
-Generate images or videos from prompts. Both return URLs you can use directly:
+用提示词生成图片或视频。两者都返回能直接用的地址：
 
 ```ts
 import { imageGeneration } from 'huasheng-flow-sdk'
@@ -87,15 +87,15 @@ const result = await imageGeneration({
 // result.image_url
 ```
 
-The returned URLs follow the same rules: write them into the snapshot before they expire, and the platform stores them.
+返回的地址遵循同样规则：在过期前写进快照，平台会存储。
 
-## Check the balance first
+## 先查余额
 
-**SDK function:** `getPointBalance()`
+**SDK 函数：** `getPointBalance()`
 
-**Model tool:** `get_point_balance`
+**模型工具：** `get_point_balance`
 
-A Flow that dispatches many sub-agents or calls paid tools in bulk can spend all of a user's credits in minutes. Before starting batch work, check the balance:
+派很多子 agent 或批量调付费工具的工作流，能在几分钟内花光用户的积分。开始批量工作前，先查余额：
 
 ```ts
 import { getPointBalance } from 'huasheng-flow-sdk'
@@ -104,19 +104,19 @@ const { total_remain, package_remain, single_remain } = await getPointBalance({}
 
 const estimatedCost = agentCount * costPerAgent
 if (total_remain < estimatedCost) {
-  // Tell the user first; let them choose a smaller scope or top up
+  // 先告诉用户；让他们选小一点的范围或充值
 }
 ```
 
-Compare against `total_remain` (usable credits after expired and excluding frozen). The call is read-only and costs nothing.
+用 `total_remain` 比较（扣除过期和冻结后的可用积分）。调用只读、不花积分。
 
-## Upload local files
+## 上传本地文件
 
-**SDK function:** `ossUploadPresign()`
+**SDK 函数：** `ossUploadPresign()`
 
-**Model tool:** `oss_upload_presign`
+**模型工具：** `oss_upload_presign`
 
-Files you generate in the sandbox (recordings, composites) must be uploaded before you can use them in the snapshot:
+沙箱里生成的文件（录制、合成）要上传后才能用进快照：
 
 ```ts
 import { ossUploadPresign } from 'huasheng-flow-sdk'
@@ -124,48 +124,48 @@ import { ossUploadPresign } from 'huasheng-flow-sdk'
 const result = await ossUploadPresign({
   file_path: '/workspace/projects/2233/output.mp4',
 })
-// result.url: permanent BOSS URL
+// result.url: 永久 BOSS 地址
 ```
 
-Write the returned `url` into the project file and snapshot. Local paths only work in `hs flow dev` preview; cloud projects need uploaded URLs.
+把返回的 `url` 写进项目文件和快照。本地路径只在 `hs flow dev` 预览里能用；云端项目需要上传后的地址。
 
-## Record HTML animations
+## 录制 HTML 动画
 
-**Command:** `html-to-video`
+**命令：** `html-to-video`
 
-Records an HTML page to video in the sandbox. Use it for animated clips with text, graphics or scripts:
+在沙箱里把 HTML 页面录成视频。用它做带文字、图形或脚本的动画分镜：
 
 ```bash
 html-to-video ./slides --width 1920 --height 1080 --duration-ms 8000
 ```
 
-The command outputs JSON to stdout with `video_url` (webm with transparency). Pass `--out <path>` to download it locally. Record the page at the composition size; animations play for the specified duration.
+命令往 stdout 输出 JSON，带 `video_url`（webm，带透明通道）。传 `--out <path>` 可以下载到本地。按成片尺寸录制页面；动画播放指定时长。
 
-The page must load in about 10 seconds. Relative paths work (images, fonts, scripts); the directory becomes the site root. After recording, place the video in the timeline with a `video` node. See `html-to-video --help` for full options.
+页面要在约 10 秒内加载完。相对路径能用（图片、字体、脚本）；目录成为站点根。录完后，用 `video` 节点把视频放进时间线。见 `html-to-video --help` 完整选项。
 
-## Media URL rules
+## 媒体地址规则
 
-**Write URLs returned by platform tools as-is.** Do not modify, re-upload, or strip query parameters.
+**原样使用平台工具返回的地址。** 不要改、不要重新上传、不要去掉查询参数。
 
-| URL type | Expiry | What to do |
+| 地址类型 | 有效期 | 怎么做 |
 |---|---|---|
-| Cloud material URLs | Permanent | Use directly |
-| TTS `audio_url` | 7 days | Submit in snapshot before expiry; platform stores it |
-| User material URLs (`is_my_upload: true`) | 24 hours | Submit in snapshot before expiry; platform stores it |
-| Generated images/videos | Varies | Submit in snapshot before expiry; platform stores it |
-| Uploaded files (`oss_upload_presign`) | Permanent | Use directly |
+| 云端素材地址 | 永久 | 直接用 |
+| TTS `audio_url` | 7 天 | 在过期前提交进快照；平台会存储 |
+| 用户素材地址（`is_my_upload: true`） | 24 小时 | 在过期前提交进快照；平台会存储 |
+| 生成的图片/视频 | 不定 | 在过期前提交进快照；平台会存储 |
+| 上传的文件（`oss_upload_presign`） | 永久 | 直接用 |
 
-When the platform receives a snapshot with temporary URLs, it downloads and converts them to permanent storage. After that, the project file can keep using the original URLs; the platform knows they map to stored files.
+平台收到带临时地址的快照时，会下载并转成永久存储。之后，项目文件能继续用原地址；平台知道它们映射到存储的文件。
 
-If the plugin needs the file contents itself after expiry, download it to the project directory while valid, or call the tool again for a new URL.
+如果插件自己过期后还需要文件内容，在有效期内下载到项目目录，或重新调工具拿新地址。
 
-**Never put API keys or credentials in code.** The Runtime supplies authentication for all platform tools and SDK functions.
+**绝不在代码里放 API 密钥或凭据。** 运行时给所有平台工具和 SDK 函数提供身份验证。
 
-## Where to go next
+## 接下来读什么
 
-| You want to | Read |
+| 你想做的事 | 去哪读 |
 |---|---|
-| Understand the project layout | [The project](project.md) |
-| Show progress and the result | [Project snapshot](snapshot.md) |
-| Find out why something failed | [Debugging](debugging.md) |
-| Publish the Flow | [Publishing](publishing.md) |
+| 理解项目布局 | [项目结构](project.md) |
+| 显示进度和结果 | [项目快照](snapshot.md) |
+| 找出为什么某处失败了 | [调试](debugging.md) |
+| 发布工作流 | [发布](publishing.md) |

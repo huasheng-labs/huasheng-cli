@@ -1,6 +1,6 @@
 # 最佳实践
 
-[English](best-practices.md) · **简体中文**
+[English](best-practices.en.md) · **简体中文**
 
 SDK 手册推荐的做法，按你遇到它们的顺序。
 
@@ -64,6 +64,6 @@ export async function budgetWarning(count: number, perAgent: number): Promise<st
 
 | 你想做的事 | 去哪读 |
 | --- | --- |
-| 理解快照契约 | [项目快照](snapshot.zh.md) |
-| 写工具 | [工具](tools.zh.md) |
-| 发布 | [发布](publishing.zh.md) |
+| 理解快照契约 | [项目快照](snapshot.md) |
+| 写工具 | [工具](tools.md) |
+| 发布 | [发布](publishing.md) |

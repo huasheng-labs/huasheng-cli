@@ -1,6 +1,6 @@
 # 工作流项目结构
 
-[English](project.md) · **简体中文**
+[English](project.en.md) · **简体中文**
 
 工作流项目是一个目录，包含 TypeScript 源码、agent 指令、构建配置和依赖版本锁定。这页讲文件布局、每个文件做什么、它们怎么配合工作。
 
@@ -67,7 +67,7 @@ my-flow/
 
 ## SDK 和运行时版本
 
-`flow.runtime.json` 中的 `sdkVersion` 和 `runtimeVersion` 分别记录项目锁定的 SDK 和运行时版本。更新 hs 不会改动它们。在项目目录里运行 `hs flow upgrade --check` 查看推荐版本，再决定是否[升级项目](upgrading.zh.md)。
+`flow.runtime.json` 中的 `sdkVersion` 和 `runtimeVersion` 分别记录项目锁定的 SDK 和运行时版本。更新 hs 不会改动它们。在项目目录里运行 `hs flow upgrade --check` 查看推荐版本，再决定是否[升级项目](upgrading.md)。
 
 ## 构建步骤
 
@@ -108,7 +108,7 @@ bun add --lockfile-only <package>  # 只更新 package.json 和 bun.lock
 
 | 你想做的事 | 去哪读 |
 |---|---|
-| 在网页里显示进度和结果 | [项目快照](snapshot.zh.md) |
-| 加 agent 能调的工具 | [工具](tools.zh.md) |
-| 找出为什么某处失败了 | [调试](debugging.zh.md) |
-| 发布工作流 | [发布](publishing.zh.md) |
+| 在网页里显示进度和结果 | [项目快照](snapshot.md) |
+| 加 agent 能调的工具 | [工具](tools.md) |
+| 找出为什么某处失败了 | [调试](debugging.md) |
+| 发布工作流 | [发布](publishing.md) |

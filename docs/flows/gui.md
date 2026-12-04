@@ -1,23 +1,23 @@
-# Let a user confirm a plan with a card
+# 用卡片让用户确认方案
 
-[简体中文](gui.zh.md) · **English**
+[English](gui.en.md) · **简体中文**
 
-Use an MCP Apps card when the user needs to choose or change something in the conversation. A card is not a project snapshot: the card collects a decision; the [snapshot](snapshot.md) tells the editor what to preview and export. The default starter’s `src/storyboard-card.ts` has a working storyboard approval card. For a smaller example, see the [title card](reference/examples/title-card.ts).
+用户需要在对话中选择或修改内容时，可以用 MCP Apps 卡片。卡片不是项目快照：卡片用来收集决定，[快照](snapshot.md)告诉编辑器要预览和导出什么。默认模板的 `src/storyboard-card.ts` 就是一张能运行的分镜确认卡。也可以从更小的[标题卡示例](reference/examples/title-card.ts)读起。
 
-## Connect the tool to the card
+## 把工具连到卡片
 
-1. Register the card HTML as a `ui://` resource with MIME type `text/html;profile=mcp-app`. Set the tool’s `_meta.ui.resourceUri` to that same URI.
-2. Return a short `content` message for the model and `structuredContent` with the plan ID and the data the card displays. Each invocation opens a new card, so an older card must not assume it represents the current plan.
-3. For a button such as **Confirm**, register an action on the same server with `_meta.ui.visibility: ['app']`. On click, use `app.callServerTool` with the plan ID and decision. Validate the ID and reject a stale or already-decided plan before writing project data. Offer an equivalent model-facing action for users who reply in chat instead.
+1. 把卡片 HTML 注册为 `ui://` 资源，MIME 类型设为 `text/html;profile=mcp-app`。工具的 `_meta.ui.resourceUri` 指向同一个 URI。
+2. 用 `content` 给模型一句简短的说明，用 `structuredContent` 给卡片方案 ID 和展示数据。每次调用都产生一张新卡片，历史卡片不能假设自己展示的是最新方案。
+3. 以「确认」按钮为例：在同一个服务上注册操作，设置 `_meta.ui.visibility: ['app']`。用户点击时，通过 `app.callServerTool` 传入方案 ID 和决定。写入项目数据前检查 ID；方案已过期或已处理时，拒绝重复操作。给模型提供一个效果相同的操作，方便不点卡片、直接回复的用户。
 
-## Keep the decision after reload
+## 刷新后保留决定
 
-Write the decision to the project, not an iframe variable or browser storage. Read it back on user interaction; do not query on every mount, since reopening a conversation can mount many historical cards. After saving an edit that changes the preview, notify the host as described in [Flow concepts](concepts.md).
+把决定写入项目，不要只放在 iframe 变量或浏览器存储里。等用户交互时再按需读取，不要每次挂载就查询：重新打开对话可能一次挂载多张历史卡片。如果这次编辑改变了预览，保存后按[工作流概念](concepts.md)里的方式通知页面刷新。
 
-A card’s tool call defaults to a 60-second client timeout. Set an explicit timeout and forward progress for longer actions; a card cannot extend the platform’s 10-minute ceiling. See [Platform rules](platform-rules.md) for the separate limits on GUI methods and tools provided by cards.
+卡片调用工具时，客户端默认等待 60 秒。较慢的操作要显式设置超时并转发进度；即使在卡片里延长等待，平台的上限仍是 10 分钟。GUI 方法和卡片对外提供的工具有不同的时限，见[平台规则](platform-rules.md)。
 
-When adapting the starter card, ask the coding agent: “Use the existing storyboard card to add a **Request changes** decision. Show how the button and a chat reply reach the same saved plan. Neither path should approve that plan or start narration.” Try both paths with a draft: you should be able to revise it, and an old card must not overwrite the revision.
+改模板卡片时，可以把需求说具体：「在现有分镜卡上加一个『需要修改』选项。指出点按钮和直接在对话里回复分别怎样更新同一份已保存方案。两种方式都不能把方案记为已确认，也不能开始配音。」用一份草稿分别试两种操作：你应该还能修改方案，旧卡片不能覆盖改后的版本。
 
-## Test it in the browser
+## 在浏览器里验收
 
-In `hs flow dev`, confirm once, reload, then open an older card. The saved decision should survive reload, and clicking the old card must not apply it again. Repeat using a chat reply instead of clicking. Passing a type check or packaging the Flow does not test any of these interactions.
+运行 `hs flow dev`，确认一次方案，刷新页面，再打开旧卡片。刷新后应该仍能看到已保存的决定，点击旧卡片不能再次应用它。再走一遍不点按钮、直接在对话里回复的路径。类型检查和打包通过，都不能代替这三项交互验证。

@@ -1,6 +1,6 @@
 # 调试
 
-[English](debugging.md) · **简体中文**
+[English](debugging.en.md) · **简体中文**
 
 工作流表现不符合预期时，dev shell、日志和错误消息能帮你找到原因。这页讲调试工具和常见错误。
 
@@ -77,7 +77,7 @@ log.error('加载项目文件失败', { error: err.message })
 | `presentation.chapter.chapters` 没升序 | 「chapters must be ascending and within duration」 |
 | `presentation.scripts.cues` 重叠或 `start >= end` | 「cues must not overlap」 |
 
-检查错误消息，改项目文件，再通知一次。dev 期间，终端和浏览器 Trace 页会显示原因。在 provider 上实现 `onSnapshotRejected` 来记录开发时的每次拒收（见[项目快照](snapshot.zh.md)）。
+检查错误消息，改项目文件，再通知一次。dev 期间，终端和浏览器 Trace 页会显示原因。在 provider 上实现 `onSnapshotRejected` 来记录开发时的每次拒收（见[项目快照](snapshot.md)）。
 
 请编程助手排查时，给它被拒的字段路径和最小脱敏样例，不要贴整个项目或带签名的媒体链接。例如：「两条文稿时间重叠。找到写入时间的代码，先用样例复现，再修写入逻辑，不要重新生成素材。」确认样例通过，并在下一次被采纳的快照里核对两句文稿出现的时间；仅仅构建成功不能说明问题已经解决。
 
@@ -89,7 +89,7 @@ log.error('加载项目文件失败', { error: err.message })
 
 | 你想做的事 | 去哪读 |
 |---|---|
-| 理解项目布局 | [项目结构](project.zh.md) |
-| 显示进度和结果 | [项目快照](snapshot.zh.md) |
-| 加 agent 能调的工具 | [工具](tools.zh.md) |
-| 发布工作流 | [发布](publishing.zh.md) |
+| 理解项目布局 | [项目结构](project.md) |
+| 显示进度和结果 | [项目快照](snapshot.md) |
+| 加 agent 能调的工具 | [工具](tools.md) |
+| 发布工作流 | [发布](publishing.md) |

@@ -1,6 +1,6 @@
 # 用工作流做视频
 
-[English](with-a-flow.md) · **简体中文**
+[English](with-a-flow.en.md) · **简体中文**
 
 已发布的工作流（Flow）是一个可复用的视频创作流程：它有自己的 agent 和工具，跑在花生上。工作流视频的工作方式和网页的 Pro 版一样，是对话而不是分镜表。
 
@@ -73,8 +73,8 @@ hs make --flow 123 --script "A short video about space" --out ./video.mp4
 
 | 你想做的事 | 去哪读 |
 |---|---|
-| 控制分镜表和每个镜头 | [标准版视频](standard.zh.md) |
-| 下载或发布成片 | [导出与发布](export-and-publish.zh.md) |
-| 上传自己的画面作为附件 | [素材](materials.zh.md) |
-| 开发和发布自己的工作流 | [工作流：快速开始](../flows/quickstart.zh.md) |
-| 知道什么花积分 | [积分](credits.zh.md) |
+| 控制分镜表和每个镜头 | [标准版视频](standard.md) |
+| 下载或发布成片 | [导出与发布](export-and-publish.md) |
+| 上传自己的画面作为附件 | [素材](materials.md) |
+| 开发和发布自己的工作流 | [工作流：快速开始](../flows/quickstart.md) |
+| 知道什么花积分 | [积分](credits.md) |

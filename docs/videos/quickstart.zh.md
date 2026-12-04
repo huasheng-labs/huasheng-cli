@@ -1,10 +1,10 @@
 # 做第一个视频
 
-[English](quickstart.md) · **简体中文**
+[English](quickstart.en.md) · **简体中文**
 
 跟已连接 hs 的 AI 助手说清楚：给谁看、希望观众记住什么、最后要拿到什么。不用先挑命令。
 
-**自己做：**沿着[标准版分步教程](standard.zh.md)自己跑命令；若已决定跳过人工审稿，也可以直接运行下面的 `make`。**交给助手：**要逐步审稿看下面的对话；只要成片，用后面的整单委托。
+**自己做：**沿着[标准版分步教程](standard.md)自己跑命令；若已决定跳过人工审稿，也可以直接运行下面的 `make`。**交给助手：**要逐步审稿看下面的对话；只要成片，用后面的整单委托。
 
 ## 从一句需求到第一版成片
 
@@ -57,7 +57,7 @@ hs make --pid 123456789012345 --mode auto                   # 从停的地方继
 hs make --flow 123 --script "A short video about space" --out ./video.mp4
 ```
 
-`hs make` 会创建视频并跟进生产，但它从不替工作流回答它自己的问题或卡片。工作流提问时，`make` 会以 `FLOW_INPUT_REQUIRED` 停下，并打印回答它的命令。见[用工作流做视频](with-a-flow.zh.md)。
+`hs make` 会创建视频并跟进生产，但它从不替工作流回答它自己的问题或卡片。工作流提问时，`make` 会以 `FLOW_INPUT_REQUIRED` 停下，并打印回答它的命令。见[用工作流做视频](with-a-flow.md)。
 
 ## 花之前先看
 
@@ -72,8 +72,8 @@ hs material add ./clip.mp4 --estimate
 
 | 你想做的事 | 去哪读 |
 |---|---|
-| 自己控制分镜表和每个镜头 | [标准版视频](standard.zh.md) |
-| 跟工作流对话，而不是让 `make` 代劳 | [用工作流做视频](with-a-flow.zh.md) |
-| 上传自己的画面 | [素材](materials.zh.md) |
-| 导出或发布成片 | [导出与发布](export-and-publish.zh.md) |
-| 知道什么花积分 | [积分](credits.zh.md) |
+| 自己控制分镜表和每个镜头 | [标准版视频](standard.md) |
+| 跟工作流对话，而不是让 `make` 代劳 | [用工作流做视频](with-a-flow.md) |
+| 上传自己的画面 | [素材](materials.md) |
+| 导出或发布成片 | [导出与发布](export-and-publish.md) |
+| 知道什么花积分 | [积分](credits.md) |

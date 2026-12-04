@@ -1,65 +1,62 @@
-# Make a standard video step by step
+# 一步步做标准版视频
 
-[简体中文](standard.zh.md) · **English**
+[English](standard.en.md) · **简体中文**
 
-The standard editor gives you a storyboard to review before anything is charged, then lets you
-edit each clip. This page walks through every step, from an idea to a finished video.
+标准版编辑器会给你一份分镜表，让你在扣费前先看；确认之后可以逐镜修改。这页讲从想法到成片的每一步。
 
-## Direct the cut, not the commands
+## 先跟助手说想怎么剪
 
-> “Make a vertical West Lake walking guide for first-time visitors. Use three scenes: lake, causeway, bridge. Keep place names on screen long enough to read. Bring me the storyboard and estimate; don’t start production yet.”
+> 「给第一次游西湖的人做一条竖屏步行指南，分三个场景：湖面、长堤、桥。地名要留够时间让人看清。先把分镜和报价给我，不要开工。」
 
-Ask the assistant to show each scene beside its proposed narration. Check that the second scene actually explains where to walk. Approve production only when the plan and its quoted price work for you. After production, try a targeted revision: “The second shot is a skyline. Show me two causeway shots from the available candidates, but keep the narration.” Pick by what the image shows, not just its label. Have the assistant apply your choice and export the revised cut; a new voice or paid generation is a separate decision.
+让助手把每一幕和对应旁白并排列出来。第二幕有没有说清楚该往哪走？方案和报价都合适，再同意制作。成片后只改有问题的地方：「第二个镜头是天际线。现有备选里有没有长堤的画面？挑两个给我看，旁白不变。」看图选，不要只看名字。让助手换上你选的画面，再导出新版；换音色或付费生成画面要另外决定。
 
-## Create the project
+## 创建项目
 
 ```bash
 hs project create --script "Three little-known facts about Hangzhou's West Lake"
 hs use 123456789012345
 ```
 
-Give it one sentence and it asks you a few questions. Give it a full script and it plans
-directly. `hs use` remembers the project id so you can drop `--pid` from later commands.
+给一句话，它会问你几个问题。给完整文稿，它直接开始规划。`hs use` 记住项目 id，之后的命令可以不写 `--pid`。
 
 ```bash
-hs project create --audio ./narration.m4a    # your recording is the narration
+hs project create --audio ./narration.m4a    # 你的录音就是配音
 ```
 
-## Answer questions
+## 回答问题
 
 ```bash
 hs wait
 hs chat answer "Keep it light and fast"
 ```
 
-`hs wait` returns when Huasheng needs you: a question, the storyboard, completion, or a failure.
-Answer every question in the batch with one `hs chat answer` call, then wait again.
+`hs wait` 在花生需要你的时候返回：一个问题、分镜表、完成，或失败。一个 `hs chat answer` 调用回答一批里的每个问题，然后再 wait。
 
-## Read the plan and its price
+## 看方案和报价
 
 ```bash
 hs plan confirm --estimate
 ```
 
-This shows the available plan and its production estimate without approving anything. If it shows only a production brief, the detailed storyboard is not available yet. Ask for a change before approval if needed; review the updated plan and estimate before deciding.
+这会显示当前方案和制作报价，不会确认方案。如果只看到制作简报，说明还没有详细分镜。需要调整就先提出修改，再看更新后的方案和报价，最后决定是否开工。
 
-## Approve the plan
+## 确认方案
 
 ```bash
 hs plan confirm
 ```
 
-**This spends credits and cannot be undone.** It starts production. The amount shown at approval is an estimate. First production is charged by actual use and never exceeds the estimate.
+**这会花积分，并且不能撤销。** 它会启动制作。确认时显示的是预估积分。首次生产按实际使用计费，不会超过报价。
 
-## Follow production
+## 跟着生产进度
 
 ```bash
 hs wait
 ```
 
-Huasheng renders clip by clip. Wait until it finishes, or edit clips that are already done.
+花生逐镜渲染。等到完成，或者修改已经做好的镜头。
 
-## Edit clips
+## 编辑分镜
 
 ```bash
 hs clip ls
@@ -67,23 +64,22 @@ hs clip show 3
 hs clip edit 3 --text "New narration for this clip"
 ```
 
-Reword the narration, split or merge clips. Whether the voice and footage update automatically
-depends on the video's `auto-dub` and `sync` settings (`hs style`).
+改文案、拆分或合并镜头。配音和画面是否自动更新取决于视频的 `auto-dub` 和 `sync` 设置（`hs style`）。
 
 ```bash
 hs clip candidates 3
 hs clip pick 3 --candidate 2
 ```
 
-Swap the footage for one clip. `candidates` shows other options; `pick` applies one of them.
+换一个镜头的画面。`candidates` 显示其他选项；`pick` 应用其中一个。
 
 ```bash
 hs clip pick 3 --file ./my-footage.mp4
 ```
 
-Use your own footage for a clip instead. Free.
+用自己的画面替代这个镜头。免费。
 
-## Set the look and sound
+## 设置外观和声音
 
 ```bash
 hs style
@@ -92,10 +88,9 @@ hs style voice 磁性男音
 hs style bgm off
 ```
 
-Aspect ratio, voice, pace, subtitles and music. Changing the voice after production re-records
-every clip and costs credits per character; `hs style voice <id> --estimate` quotes it first.
+画幅、音色、语速、字幕和音乐。开始生产之后换音色会把每个分镜重新配音，按字数扣积分；`hs style voice <id> --estimate` 先报价。
 
-## Motion graphics
+## 动效
 
 ```bash
 hs mg ls
@@ -103,11 +98,9 @@ hs mg show 12345
 hs mg hide 12345
 ```
 
-List, show or hide animations. `hs mg add --clip 3 "a bar chart"` and `hs mg edit 12345 "make
-the title larger"` ask Huasheng to add or change one; they are requests in the conversation, so
-follow them with `hs wait`.
+列出、显示或隐藏动画。`hs mg add --clip 3 "a bar chart"` 和 `hs mg edit 12345 "make the title larger"` 让花生添加或修改一个；它们是对话里的请求，所以之后跟 `hs wait`。
 
-## Undo and history
+## 撤销和历史
 
 ```bash
 hs history ls
@@ -115,30 +108,29 @@ hs history undo
 hs history goto 2
 ```
 
-`undo` and `redo` step through individual edits. `goto` jumps to just after one of your
-instructions. Checkpoints appear once the video has been produced.
+`undo` 和 `redo` 一次走一步编辑。`goto` 跳到你的某条指令之后。生产完成后出现检查点。
 
-## Project states
+## 项目状态
 
-| State | What it means | What to do |
+| 状态 | 意思 | 做什么 |
 |---|---|---|
-| `QUEUED` | Waiting in line | `hs fast on --estimate` shows priority cost; `hs fast on` takes it |
-| `PLANNING` | Huasheng is thinking or working | Wait |
-| `PAUSED` | It asked you something | `hs chat answer "…"` |
-| `PLAN_READY` | Storyboard ready; nothing charged yet | `hs plan confirm --estimate`, then `hs plan confirm` |
-| `PRODUCING` | Rendering clip by clip | Wait, or edit clips already done |
-| `READY` | Finished | `hs export` or `hs publish` |
-| `FAILED` | Something went wrong | `hs project show` explains why in `reason` |
-| `UNSUPPORTED` | The video was not made with Huasheng's AI workflow, or hs cannot tell what it is | Open it on the Huasheng website; if hs cannot tell, update hs |
+| `QUEUED` | 排队等待 | `hs fast on --estimate` 显示优先费用；`hs fast on` 切换 |
+| `PLANNING` | 花生在思考或工作 | 等待 |
+| `PAUSED` | 它问了你一个问题 | `hs chat answer "…"` |
+| `PLAN_READY` | 分镜表准备好；还没扣费 | `hs plan confirm --estimate`，然后 `hs plan confirm` |
+| `PRODUCING` | 逐镜渲染中 | 等待，或编辑已经做好的镜头 |
+| `READY` | 完成 | `hs export` 或 `hs publish` |
+| `FAILED` | 出错了 | `hs project show` 在 `reason` 里解释原因 |
+| `UNSUPPORTED` | 这个视频不是花生 AI 做的，或 hs 判断不出它是什么 | 去花生网站上打开；如果是判断不出，先升级 hs |
 
-`hs wait` stops at `PAUSED`, `PLAN_READY`, `READY`, and `FAILED`.
+`hs wait` 在 `PAUSED`、`PLAN_READY`、`READY` 和 `FAILED` 时停止。
 
-## Where to go next
+## 接下来读什么
 
-| You want to | Read |
+| 你想做的事 | 去哪读 |
 |---|---|
-| Make a video with a published Flow | [Videos with a Flow](with-a-flow.md) |
-| Upload your own footage | [Materials](materials.md) |
-| Download or publish the video | [Export and publish](export-and-publish.md) |
-| Know what costs credits | [Credits](credits.md) |
-| Make a video in one command | [Quick start](quickstart.md) |
+| 用一个已发布的工作流做视频 | [用工作流做视频](with-a-flow.md) |
+| 上传自己的画面 | [素材](materials.md) |
+| 导出或发布视频 | [导出与发布](export-and-publish.md) |
+| 知道什么花积分 | [积分](credits.md) |
+| 用一条命令做视频 | [快速开始](quickstart.md) |

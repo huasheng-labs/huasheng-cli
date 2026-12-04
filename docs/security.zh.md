@@ -1,15 +1,15 @@
 # 登录、隐私与系统要求
 
-**简体中文** · [English](security.md)
+**简体中文** · [English](security.en.md)
 
 本页说明 `hs` 如何登录、在本地保存什么以及会连接哪些服务。安装与使用入口见
-[主 README](../README.zh.md)。
+[主 README](../README.md)。
 
 ## 登录与本地文件
 
 `hs auth login` 会打开 B 站授权页。密码、短信和风控验证码都只在网页中处理,`hs` 不接触密码。
 授权完成后浏览器回到本机 `127.0.0.1` 回调端口。没有浏览器的机器上用 `hs auth login --no-browser`:
-在别的设备上授权，再把回调地址粘到等待登录的终端，不要粘到对话里。如果[已连接助手](connect.zh.md#检查连接)，自行在浏览器打开它提供的登录链接并授权，不要把密码、cookie 或凭据文件发给助手。
+在别的设备上授权，再把回调地址粘到等待登录的终端，不要粘到对话里。如果[已连接助手](connect.md#检查连接)，自行在浏览器打开它提供的登录链接并授权，不要把密码、cookie 或凭据文件发给助手。
 
 | 文件 | 内容 | 说明 |
 | :--- | :--- | :--- |
@@ -26,7 +26,7 @@ CI 或容器中可以用 `HS_CREDENTIALS_FILE` / `HS_STATE_FILE` 更改位置。
 `hs` 使用花生服务制作视频，通过 B 站接口登录和投稿，没有独立遥测通道。版本检查的网络请求如下：
 每小时至多一次,跑命令、或 AI 客户端运行 `hs mcp serve` 期间,它向 GitHub(`api.github.com`、`github.com`)
 和 npm registry(`registry.npmjs.org`、`registry.npmmirror.com`)取最新版本号(`User-Agent` 里只带 hs 自己的版本),
-有新版本就提示一句。版本检查本身不安装更新。macOS / Linux 独立安装的 `hs upgrade` 会在替换程序前校验 SHA256，选择 GitHub release 上**安装包与 `SHA256SUMS` 都已就位**的最高版本。其他[安装方式](install.zh.md#更新)由包管理器更新，或提示你运行安装命令。
+有新版本就提示一句。版本检查本身不安装更新。macOS / Linux 独立安装的 `hs upgrade` 会在替换程序前校验 SHA256，选择 GitHub release 上**安装包与 `SHA256SUMS` 都已就位**的最高版本。其他[安装方式](install.md#更新)由包管理器更新，或提示你运行安装命令。
 校验和只防下载损坏或不完整:`SHA256SUMS` 与安装包同源 —— `HS_BASE_URL` 指向镜像时两者都由镜像提供,
 镜像被篡改就能给出互相匹配的包和校验和。release 目前没有签名,`HS_BASE_URL` 只指向你信得过的镜像。
 `HS_NO_UPDATE_CHECK=1` 关掉这个检查。正常请求的 `User-Agent` 会包含版本、CLI 或 MCP、平台和命令名,例如:
@@ -36,7 +36,7 @@ hs/<版本号> (cli; darwin-arm64; project create)
 hs/<版本号> (mcp; darwin-arm64; project create)
 ```
 
-其中不包含文稿、标题、pid、文件名或素材内容。让助手上传前，先确认哪些文稿、口播录音或素材可以发给花生。导出 MP4 不等于同意向 B 站投稿。[公开投稿视频](videos/export-and-publish.zh.md)、[发布工作流](flows/publishing.zh.md)、花积分或删除项目，都要另行取得同意，不能指望客户端一定会弹窗。
+其中不包含文稿、标题、pid、文件名或素材内容。让助手上传前，先确认哪些文稿、口播录音或素材可以发给花生。导出 MP4 不等于同意向 B 站投稿。[公开投稿视频](videos/export-and-publish.md)、[发布工作流](flows/publishing.md)、花积分或删除项目，都要另行取得同意，不能指望客户端一定会弹窗。
 
 `hs auth logout` 删除本机凭据，并尝试撤销会话。凭据若已泄漏，还应到 B 站账号安全页保护账号。
 

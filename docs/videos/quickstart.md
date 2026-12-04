@@ -1,90 +1,79 @@
-# Make your first video
+# 做第一个视频
 
-[简体中文](quickstart.zh.md) · **English**
+[English](quickstart.en.md) · **简体中文**
 
-Tell an AI assistant connected to hs who the video is for, what viewers should take away, and what you want back. You do not need to choose commands first.
+跟已连接 hs 的 AI 助手说清楚：给谁看、希望观众记住什么、最后要拿到什么。不用先挑命令。
 
-**Hands-on:** follow the [standard editor walkthrough](standard.md), or run `make` below if you want to skip manual review. **With an assistant:** use the conversation below for review-first production, or the full brief in the one-command section for hands-off delivery.
+**自己做：**沿着[标准版分步教程](standard.md)自己跑命令；若已决定跳过人工审稿，也可以直接运行下面的 `make`。**交给助手：**要逐步审稿看下面的对话；只要成片，用后面的整单委托。
 
-## A first cut, in conversation
+## 从一句需求到第一版成片
 
-**You:** “Make a 30-second vertical video in English for elementary students: why can we see our breath in winter? Start with a child breathing out on a cold morning and use an everyday comparison. I want to review the shots and price before production. No uploads or posting.”
+**你：**「给小学生做一条 30 秒的英文竖屏视频：为什么冬天能看见自己呼出的气？从孩子在冷天哈气开始，再拿生活里的现象打个比方。开工前我要看分镜和报价，不上传素材，也不投稿。」
 
-**Assistant:** “Use a **standard video** for that: I can bring you the storyboard and its production estimate before approving it. A **published Flow** is better if you want a particular creator’s format. It may ask its own questions or show cards, but it has no standard storyboard quote and can spend credits as it works. Shall I start the standard draft?”
+**助手：**「建议用**标准版**：我可以先把分镜和制作报价拿给你看。如果想沿用某位创作者的固定形式，可以选**已发布的工作流（Flow）**。它可能有自己的问题或卡片，没有标准版的分镜报价，运行中就可能花积分。先建标准版草案吗？」
 
-**You:** “Yes, draft only. Use a cold window as the comparison. Don’t call the cloud smoke.”
+**你：**「好，先做草案。用冷玻璃窗打比方，别把白气说成烟。」
 
-The assistant creates one standard project in English, keeps its ID, and waits. It can answer questions covered by your brief; it brings other choices back to you. Ask to see the **plan and current estimate**. Some projects show only a production brief before confirmation. If so, the assistant should say which details aren’t available and stop, not invent shots or approve the plan. When the storyboard includes shots, the exchange might look like this:
+助手只建一个英文标准版项目，记下项目 ID，等待规划结果。需求里已说清楚的问题可以直接答；拿不准的选项留给你。请助手给你看**实际方案和当前报价**。有些项目在确认前只有制作简报；这时助手应该说明还看不到哪些细节，然后停下来，不要编造镜头或代为确认。如果方案里已经有分镜，对话可能是这样：
 
-**Assistant:** “Shot 1: a child breathes out — ‘Why does my breath look like a cloud?’ Shot 2: a close-up of droplets — ‘As warm breath cools, some of its water vapor turns into tiny drops.’ Shot 3: a fogged window — ‘You can see drops on cold glass, too.’ The current estimate is [credits from the quote]. Should I start production?”
+**助手：**「第一镜是孩子哈气：‘为什么我呼出的气像一团云？’第二镜是水滴特写：‘呼出的暖气遇冷，一部分水蒸气变成了小水滴。’第三镜是起雾的窗户：‘冷玻璃上也能看到水滴。’这是旁白大意，这版的制作报价是［实际报价］积分。开始制作吗？」
 
-**You:** “Yes, approve this plan at the estimate you showed me. When it’s ready, export the MP4 for review; don’t publish.”
+**你：**「同意按刚才的报价制作这一版。完成后导出 MP4 给我看，不投稿。」
 
-Watch the file. If the close-up looks like smoke, ask: “Show me alternatives for shot two that actually show droplets. Leave the opening and narration alone.” Choose the replacement, then request a fresh export. You’re still editing the same project.
+看完文件，如果水滴特写看起来像烟，可以说：「给第二个镜头找几个真能看见水滴的备选画面，开头和旁白别动。」选定替换画面后，再请助手导出一版，不用另建项目。
 
-## One command: delegate the decisions too
+## 一条命令：连选择也一起委托
 
-Choose this only if you explicitly want the assistant to answer standard questions **and approve paid production without showing you the storyboard first**. It is not the draft-only route above.
+只有当你明确愿意让助手**代答标准版问题、跳过人工看分镜并同意付费制作**时，才选这一条。它不是上面「先做草案」的做法。
 
-> **Hands-off brief:** “Use the standard editor to make a 30-second vertical video in English explaining visible winter breath to elementary students. Choose the script, shots, narration and footage. For this video I authorize `make` to approve the plan and spend credits without a shot-by-shot review. Return the MP4 path, project ID and actual cost. Don't upload my files or post the video. If production fails, inspect the existing project rather than starting another paid run.”
+> **整单委托示例：**「用标准版做一条 30 秒英文竖屏科普片，给小学生解释冬天呼气为什么看得见。文案、分镜、配音和选画面由你决定。我同意这一次用 `make` 自动确认方案并消耗积分，不用逐镜问我。完成后把 MP4 路径、项目号和实际花费给我。不要上传我的本地文件，也不要投稿。如果制作失败，先查原项目，不要另开一条收费任务。」
 
-To run the equivalent task yourself:
+想自己执行同类任务，用终端：
 
 ```bash
 hs make --script "Why can we see our breath in winter? A 30-second vertical explainer for elementary students" --locale en-US --out ./out.mp4
 ```
 
-`hs make` runs the whole workflow for you: it answers the agent's questions, approves the storyboard,
-waits through production, and downloads the finished file.
+`hs make` 替你跑完整个流程：回答 agent 的问题，确认分镜表，等制作完成，下载成片。
 
 ```bash
-hs make --script @script.txt --out ./video.mp4              # a script from a file
-hs make --audio ./narration.m4a --out ./video.mp4           # your recording is the narration
-hs make --script "Song dynasty tea whisking" --mode mg      # motion graphics, not footage
-hs make --pid 123456789012345 --mode auto                   # resume where it stopped
+hs make --script @script.txt --out ./video.mp4              # 文稿来自文件
+hs make --audio ./narration.m4a --out ./video.mp4           # 你的录音就是配音
+hs make --script "Song dynasty tea whisking" --mode mg      # 动画，不用实拍画面
+hs make --pid 123456789012345 --mode auto                   # 从停的地方继续
 ```
 
-`--mode` picks how the video is built: `clip` cuts from footage, `mg` adds motion graphics, and
-`auto` (the default) lets Huasheng decide.
+`--mode` 决定怎么造视频：`clip` 从实拍画面里剪，`mg` 加动画，`auto`（默认）让花生决定。
 
-**`hs make` approves the storyboard for you, and that spends credits.** That is what "one command"
-means; the approval estimate is not a receipt for the whole run. Check the bill for actual spend. To read the storyboard and its price before anything is
-charged, use the step-by-step path below. If `make` stops anywhere, it prints the exact command that
-continues from that point. Copy that line rather than re-running your original one, which would
-start a second video.
+**`hs make` 会替你确认分镜表，这会花积分。** 这就是「一条命令」的意思；确认方案时的预估不等于整次制作的实付金额，实际花费请看账单。如果想在扣费前先看分镜表和报价，走下面的分步路径。如果 `make` 在某处停了，它会打印从那里继续的命令。复制那一行，别重跑原来的命令，那会开第二个视频。
 
-Optional project language: use `--locale en-US` or `--locale zh-CN` with `hs project create` or a
-new `hs make --script "..."` or `hs make --audio <file>` request. `en-US` makes an English video;
-omit it for Chinese. `hs make --pid <pid>` resumes in the video's own language and does not accept
-`--locale`.
+可选的项目语言：在 `hs project create` 或一个新的 `hs make --script "..."` / `hs make --audio <file>` 请求上用 `--locale en-US` 或 `--locale zh-CN`。`en-US` 做英文视频；不填就是中文。`hs make --pid <pid>` 用视频自己的语言继续，不接受 `--locale`。
 
-## With a Flow
+## 用工作流
 
-If a published Flow makes the kind of video you want, name it and let it handle the rest:
+如果一个已发布的工作流正好做你要的那类视频，点名让它来处理：
 
 ```bash
 hs make --flow 123 --script "A short video about space" --out ./video.mp4
 ```
 
-`hs make` creates the video and follows production, but it never answers a Flow's own questions or
-cards. When the Flow asks something, `make` stops with `FLOW_INPUT_REQUIRED` and prints the command
-that answers it. See [videos with a Flow](with-a-flow.md).
+`hs make` 会创建视频并跟进生产，但它从不替工作流回答它自己的问题或卡片。工作流提问时，`make` 会以 `FLOW_INPUT_REQUIRED` 停下，并打印回答它的命令。见[用工作流做视频](with-a-flow.md)。
 
-## Before it spends anything
+## 花之前先看
 
-To see a price without starting production, use the step-by-step path. These commands support `--estimate`; `hs make` itself does not:
+想只看报价、不开始制作，请走分步路径。下面两条命令支持 `--estimate`；`hs make` 本身不支持：
 
 ```bash
 hs plan confirm --pid <pid> --estimate
 hs material add ./clip.mp4 --estimate
 ```
 
-## Where to go next
+## 接下来读什么
 
-| You want to | Read |
+| 你想做的事 | 去哪读 |
 |---|---|
-| Control the storyboard and each clip yourself | [Standard videos](standard.md) |
-| Talk to a Flow instead of letting `make` drive it | [Videos with a Flow](with-a-flow.md) |
-| Upload your own footage | [Materials](materials.md) |
-| Export or publish the finished video | [Export and publish](export-and-publish.md) |
-| Know what costs credits | [Credits](credits.md) |
+| 自己控制分镜表和每个镜头 | [标准版视频](standard.md) |
+| 跟工作流对话，而不是让 `make` 代劳 | [用工作流做视频](with-a-flow.md) |
+| 上传自己的画面 | [素材](materials.md) |
+| 导出或发布成片 | [导出与发布](export-and-publish.md) |
+| 知道什么花积分 | [积分](credits.md) |

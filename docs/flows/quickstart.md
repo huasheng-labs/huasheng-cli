@@ -1,25 +1,22 @@
-# Build your first Flow
+# 做第一个工作流
 
-[简体中文](quickstart.zh.md) · **English**
+[English](quickstart.en.md) · **简体中文**
 
-A Flow is a program: its own agent, tools and editor integration, running on Huasheng. This page gets
-a starter running locally. Everything after that — the project layout, the SDK, publishing — is in
-the pages linked at the bottom.
+工作流是一个程序：它有自己的 agent、工具和编辑器集成，跑在花生上。这页让一个起始模板在本地跑起来。后面的事——项目布局、SDK、发布——在页底的链接里。
 
-**Hands-on:** create the starter, put the three-sentence, three-shot, approval-before-narration rule in the active director instructions, then follow the preview and packaging checks below. No coding assistant is required.
+**自己开发：**从创建模板开始，在当前导演指令中写入“三句话、三个分镜、确认后配音”的规则，再按本页的预览和打包步骤检查。全程不需要编程助手。
 
-**Delegate the whole build:** [connect your assistant](../connect.md), choose a writable workspace and say: “Create `science-video` here; if it already exists, inspect it without overwriting it. Adapt the starter to the science brief below, type-check and pack it. Return the project path, check results and preview instructions. Don't spend credits on a trial run or publish without my approval.” Include the development brief below. You don't need to run the initialization commands first.
+**整单委托：**先[连接助手](../connect.md)，选一个允许它写入的工作目录，然后告诉它：「请在这个目录新建 `science-video`（如已存在先检查，不要覆盖）。按下面的科普需求改模板，自己做类型检查和打包；交回工程路径、检查结果和预览方法。没有我的授权，不消耗积分试制，也不发布。」接着把下方开发需求一并交给它，不必自己先跑初始化命令。
 
-## What you need
+## 需要什么
 
-- hs, installed and signed in ([install](../install.md))
-- Desktop Google Chrome. Other browsers are not supported for local development.
-- macOS 13 or later, or Windows x64 with WSL 2. Intel Macs are supported, but full local Flow
-  development has not yet been verified on Intel hardware.
+- hs，装好并登录（[安装](../install.md)）
+- 桌面版 Google Chrome。本地开发不支持其他浏览器。
+- macOS 13 或更新版本，或 Windows x64 带 WSL 2。支持 Intel Mac，但完整的本地工作流开发尚未在 Intel 硬件上验证过。
 
-## Create the starter
+## 创建起始项目
 
-In the macOS terminal or Windows PowerShell, go to the directory where you want the source:
+在 macOS 终端或 Windows PowerShell 里，进入想放源码的目录：
 
 ```bash
 hs version
@@ -28,53 +25,53 @@ hs flow init science-video
 cd science-video
 ```
 
-`init` creates a narrated-video starter and installs its dependencies. Preview it unchanged, edit it by hand, or try the following change with a coding agent.
+`init` 创建带配音的视频起始模板并安装依赖。你可以直接预览原版、自己动手改，也可以先让编程助手做下面这个小改动。
 
-## Give your coding agent a brief
+## 把开发需求交给编程助手
 
-Open `science-video` in your coding agent. Paste this there, **not** into the Huasheng video chat:
+在编程助手里打开 `science-video` 目录。把下面的话发给它，**不是**发到花生网页的视频对话里：
 
 ```text
-Adapt this starter for short science explainers. When I give you a science question and ask you to write the script, draft exactly three sentences: an observation, its explanation, and an everyday example. Put each sentence in its own shot on the storyboard card. If I supply a finished script instead, keep it verbatim. Wait for approval before producing audio or pictures.
+把这个模板改成制作科普短片的工作流。当用户提出科普问题并请你写稿时，只写三句话，依次是观察到的现象、原因和生活中的例子。用分镜卡展示草稿，一句话一个分镜。如果用户给的是现成文案，就保留原文。等用户确认后再制作配音和画面。
 
-Read settings.json and edit the active director instructions in both languages. Reuse the existing card and tools. For SDK questions check flow.runtime.json and the docs and type declarations under node_modules/huasheng-flow-sdk/, not a newer version online. Show me the files you changed and how to check the result. Do not start a paid run, upgrade, or publish.
+读 settings.json，找到当前使用的导演指令，中英文都改。复用现有卡片和工具。遇到 SDK 接口问题，以 flow.runtime.json 和项目 node_modules/huasheng-flow-sdk/ 下的文档、类型声明为准，不要照搬网上更新的版本。告诉我改了哪些文件、怎么验收。不要启动付费制作、升级或发布。
 ```
 
-Editing by hand? Make the same instruction change in `agents/director.md`. No new tool or dependency is needed.
+想自己写？在 `agents/director.md` 里做同样的指令调整即可，不需要新增工具或依赖。
 
-## Try the Flow in a local dev preview
+## 在本地开发页试用工作流
 
-From the starter directory, run:
+在模板目录运行：
 
 ```bash
 hs flow dev
 ```
 
-`dev` stays in the foreground and opens the Huasheng development page for a new project in your default Chrome profile. Allow local network access if Chrome asks. To use another profile, pass `--no-open` and open the printed Web URL yourself. Creating a project and chatting in dev spends account credits; use a short script.
+`dev` 在前台运行，用默认 Chrome 配置打开花生开发页，为这次预览创建项目。如果 Chrome 提示，请允许本地网络访问。要用另一个配置，传 `--no-open` 并自行打开终端打印的网址。开发时创建项目和对话都会消耗账号积分，先用短文案测试。
 
-Now give the **Flow running on the page** a video brief:
+现在，把下面的**视频需求发给网页上运行的工作流**：
 
 ```text
-Why do we see lightning before we hear thunder? Write the script for a short landscape video and let me approve it before production.
+为什么我们先看到闪电，后听到雷声？请写一段旁白，做成横屏短片。先让我确认文稿，再开始制作。
 ```
 
-With the change above, look for **three shots** on the card. Read them in order: what we observe, why it happens, and an everyday example. The Flow should wait here, without starting narration. If you choose to continue, approve the card: pending shots should appear in the editor, then fill with narration and pictures. Play the result and check the narration against the approved draft.
+改过的版本应该在卡片上显示**三个分镜**：先讲现象，再解释原因，最后举一个生活中的例子。工作流应在这里等你决定，不开始配音。想继续制作时再确认卡片：编辑器应先出现生成中的分镜，再逐镜补上配音和画面。播放预览，核对旁白是否与确认过的文稿一致。
 
-## Check your changes
+## 验证改动
 
-While dev is running, copy its printed `hs flow shell <session-id>` command into another terminal and run `bun run typecheck` in that shell. Edit the source on your computer, not in the shell. `dev` builds once and runs a frozen copy: after an edit, stop it with Ctrl-C and restart it before testing the new behavior.
+保持 dev 运行，把它打印的 `hs flow shell <session-id>` 完整命令复制到另一个终端，在这个 shell 里运行 `bun run typecheck`。改代码要在电脑上的源码目录改，不要改 shell 里的副本。`dev` 只构建一次，运行的是冻结副本；改完用 Ctrl-C 停掉再启动，才能验证新版行为。
 
-When finished, stop dev and run `hs flow pack` in the source directory. Inspect the file list and any findings. Packaging does not publish the Flow or prove that its storyboard works.
+最后停掉 dev，在源码目录运行 `hs flow pack`，检查文件清单和打包提示。打包不会发布工作流，也不能代替分镜卡的交互验收。
 
-The first start downloads a reusable local engine (several hundred MiB). Source stays in `science-video`; hs keeps its own data under `~/.hs`.
+首次启动会下载几百 MiB 的本地引擎，后续复用。源码留在 `science-video`；hs 自己的数据放在 `~/.hs` 下。
 
-## Where to go next
+## 接下来读什么
 
-| You want to | Read |
+| 你想做的事 | 去哪读 |
 |---|---|
-| Understand the project layout and what each file does | [The project](project.md) |
-| Show progress, subtitles and the result in the web page | [Project snapshot](snapshot.md) |
-| Add tools the agent can call | [Tools](tools.md) |
-| Find out why something failed | [Debugging](debugging.md) |
-| Publish the Flow so others can use it | [Publishing](publishing.md) |
-| Look up an SDK type or field | [SDK reference](reference/sdk.md) |
+| 理解项目布局，每个文件是干什么的 | [项目结构](project.md) |
+| 在网页里显示进度、字幕和结果 | [项目快照](snapshot.md) |
+| 加 agent 能调的工具 | [工具](tools.md) |
+| 找出为什么某处失败了 | [调试](debugging.md) |
+| 发布工作流，让别人能用 | [发布](publishing.md) |
+| 查一个 SDK 类型或字段 | [SDK 参考](reference/sdk.md) |

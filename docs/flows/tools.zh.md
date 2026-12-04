@@ -1,6 +1,6 @@
 # 工具
 
-[English](tools.md) · **简体中文**
+[English](tools.en.md) · **简体中文**
 
 工作流 SDK 提供生产能力函数：配音、素材检索、图片和视频生成、文件上传。模型也有对应的官方网关工具。这页讲有什么可用、怎么用、以及媒体地址规则。
 
@@ -165,7 +165,7 @@ html-to-video ./slides --width 1920 --height 1080 --duration-ms 8000
 
 | 你想做的事 | 去哪读 |
 |---|---|
-| 理解项目布局 | [项目结构](project.zh.md) |
-| 显示进度和结果 | [项目快照](snapshot.zh.md) |
-| 找出为什么某处失败了 | [调试](debugging.zh.md) |
-| 发布工作流 | [发布](publishing.zh.md) |
+| 理解项目布局 | [项目结构](project.md) |
+| 显示进度和结果 | [项目快照](snapshot.md) |
+| 找出为什么某处失败了 | [调试](debugging.md) |
+| 发布工作流 | [发布](publishing.md) |

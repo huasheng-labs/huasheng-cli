@@ -1,17 +1,17 @@
-# Upgrading
+# 升级
 
-[简体中文](upgrading.zh.md) · **English**
+[English](upgrading.en.md) · **简体中文**
 
-> “Check whether my assistant is using the latest hs. Tell me the installed and recommended versions; don’t install anything yet.”
+> “查一下助手现在用的是不是最新版 hs。告诉我当前版本和推荐版本，先不要安装。”
 
-The assistant can compare versions with `hs_read` (`upgrade --check`). If you approve installation, it uses `hs_commit` and follows the job. If hs returns a manual install command, run that command yourself. Reconnect the client and compare `hs_help`’s `hs_version` with `hs --version` in your terminal. A mismatch means the client is still running the old process or starts a different executable.
+助手可用 `hs_read`（`upgrade --check`）比较版本。你同意安装后，它才用 `hs_commit` 更新并跟进作业。如果 hs 返回手动安装命令，请自行运行。重连客户端，把 `hs_help` 返回的 `hs_version` 和终端的 `hs --version` 对照；不一致说明客户端还在用旧进程，或启动了另一份程序。
 
-Three things upgrade separately:
+三样东西分开升级：
 
-| What | How to upgrade |
+| 什么 | 怎么升级 |
 |---|---|
-| **hs itself** | Run `hs upgrade --check` to compare versions, then `hs upgrade` to [update hs](install.md#update) |
-| **Your AI client's plugin or MCP connection** | [Reconnect MCP or refresh the plugin](connect.md#keep-it-current) |
-| **A Flow project's SDK and Runtime** | In the Flow directory, run `hs flow upgrade --check` before [updating the project](flows/upgrading.md) |
+| **hs 本身** | 运行 `hs upgrade --check` 核对版本，再用 `hs upgrade` [更新 hs](install.md#更新) |
+| **你的 AI 客户端的插件或 MCP 连接** | [重连 MCP 或刷新插件](connect.md#保持最新) |
+| **工作流项目的 SDK 和运行时** | 在工程目录运行 `hs flow upgrade --check`，再决定是否[更新项目](flows/upgrading.md) |
 
-Upgrading hs never changes a Flow project. Each project keeps its pinned SDK and Runtime versions until you upgrade it.
+升级 hs 永远不会改工作流项目。每个项目保持锁定的 SDK 和运行时版本，直到你升级它。

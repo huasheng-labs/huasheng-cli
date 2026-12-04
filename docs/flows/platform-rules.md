@@ -1,66 +1,62 @@
-# Platform rules and limits
+# 平台规则与限制
 
-[简体中文](platform-rules.zh.md) · **English**
+[English](platform-rules.en.md) · **简体中文**
 
-What the platform enforces. Values below come from the SDK specification bundled with the hs plugin
-(`PLUGIN-SPEC.md`). When this page and the platform disagree, the platform wins — read the
-specification for the version your project pins.
+平台强制执行的规则。下面的数值来自 hs 插件里带的 SDK 规范（`PLUGIN-SPEC.md`）。本页与平台
+不一致时以平台为准——按你项目锁定的那个版本去读规范。
 
-## Timeouts
+## 超时
 
-| What | Limit |
+| 什么 | 上限 |
 | --- | --- |
-| A model tool call with no result and no progress | 5 minutes; each progress report restarts the clock |
-| One model tool call in total | 125 minutes |
-| A server that declares `timeout` in `.mcp.json` | That value, up to 125 minutes |
-| A GUI method | 20 seconds — the editor is waiting on it, so keep these fast |
-| A tool called from a card | 10 minutes |
-| A tool a card provides | 4 minutes 40 seconds |
-| A tool called from a hook | `hooks.json` `timeout`, default 60 seconds; progress does not extend it |
+| 一次模型工具调用，既没结果也没进度 | 5 分钟；每次上报进度重新计时 |
+| 一次模型工具调用，总共 | 125 分钟 |
+| 在 `.mcp.json` 里声明了 `timeout` 的 server | 该值，最多 125 分钟 |
+| GUI 方法 | 20 秒——编辑器在等结果，只做快的操作 |
+| 卡片调用的工具 | 10 分钟 |
+| 卡片提供的工具 | 4 分 40 秒 |
+| hook 调用的工具 | `hooks.json` 的 `timeout`，缺省 60 秒；进度不会延长它 |
 
-Anything slower than the GUI or card limit belongs in a model tool call, split across several calls
-if it is longer still. The platform keeps the sandbox alive while a tool call runs.
+比 GUI 或卡片上限更慢的操作应该做成模型调用的工具，更长就拆成几次调用。工具调用期间平台保持
+沙箱存活。
 
-## Package rules
+## 包的规则
 
-- The package may not contain symbolic links. The sandbox refuses them at unpack time; put what you
-  do not need in `flow.pack.json` `exclude`, or leave it out of `files`.
-- A package over 20 MiB needs a CLI and Runtime that support direct BOSS upload.
-- `.mcp.json` `command` and `args` must point at an entry that really exists in the package (the
-  template uses `bun ${CLAUDE_PLUGIN_ROOT}/dist/<name>.js`, built from `src/` by `flow.pack.json`
-  `build`). The platform does not build or watch sources.
+- 包里不能有符号链接。沙箱解压时拒绝；不需要的写进 `flow.pack.json` 的 `exclude`，或不放进
+  `files`。
+- 超过 20 MiB 的包需要支持 BOSS 直传的 CLI 和配套 Runtime。
+- `.mcp.json` 的 `command`/`args` 必须指向包里真实存在的入口（模板用
+  `bun ${CLAUDE_PLUGIN_ROOT}/dist/<name>.js`，由 `flow.pack.json` 的 `build` 从 `src/` 打出）。
+  平台不构建、不监听源码。
 
-## Error codes
+## 错误码
 
-- Codes `-400` through `-699` belong to the platform. A plugin's own codes use `-1000` and below.
-- If a plugin returns a code in the platform range, the platform rewrites it to `-500` and logs a
-  problem record. These codes are passed through with their own value and retryability:
-  `-400`, `-401`, `-403`, `-412`, `-422`, `-501`, `-502`, `-503`, `-504` and `-606`. `-404` is not among them: the web page hides the whole editing surface when it
-  sees `-404`, so a `-404` from `notifyFlowProjectUpdated()` becomes `-500`.
-- `-400` means the arguments do not match the method catalogue or exceed 256 KB. `-422` means the
-  snapshot produced by an edit was not accepted. `-504` means a platform timeout, and is retryable.
+- `-400` 到 `-699` 归平台。插件自己的码用 `-1000` 及以下。
+- 插件返回平台码段的码时，平台改成 `-500` 并记一条问题记录。这些码原样透传，保留原码和
+  retryable：`-400`、`-401`、`-403`、`-412`、`-422`、`-501`、`-502`、`-503`、`-504`、`-606`。`-404` 不在其中：前端见到 `-404` 会隐藏整个编辑能力，所以
+  `notifyFlowProjectUpdated()` 抛的 `-404` 转抛后是 `-500`。
+- `-400` 表示参数不合方法目录或超过 256 KB。`-422` 表示编辑后产生的快照未被采纳。`-504`
+  表示平台超时，可重试。
 
-## The snapshot must be type-correct
+## 快照必须类型正确
 
-`serveFlowProject` validates the snapshot before returning it. Known fields are checked for type and
-range; unknown fields pass. A snapshot that fails validation makes the read fail, and the process
-stderr carries the reason.
+`serveFlowProject` 在返回快照前自动校验。已知字段校验类型与取值；未知字段放过。校验不通过的
+快照会让读取直接失败，进程 stderr 会打一行原因。
 
-When a file exists but is not valid JSON, `getSnapshot` and the edit methods must error. Never treat
-it as an empty document and write back, or the whole project data is wiped.
+文件存在但不是合法 JSON 时，`getSnapshot` 和编辑方法必须报错。绝不能当成空文档写回去，否则
+整份项目数据被清空。
 
-One useful coding-agent test request is: “Feed the provider a disposable project file containing truncated JSON. Exercise a read and an edit, then compare the original bytes. Never use a real project.” Both operations should report an error, and the damaged file must remain untouched. Returning a fresh empty timeline hides data loss instead of handling it.
+可以给编程助手一个具体的异常测试：「新建一次性项目文件，写入截断的 JSON。分别测试读取和编辑，再逐字节比较文件。不要用真实项目。」两次操作都应报错，原文件应保持不变。返回一条全新的空时间线只会掩盖数据丢失。
 
-## Model access
+## 模型访问
 
-`llm()` and the model gateway credentials work only inside the plugin process: an MCP server, the
-project data server, or a hook. Calling them from the model's Bash is refused with `-403`. Write the
-judgement as a plugin tool instead.
+`llm()` 和模型网关凭据只能在插件进程里用：MCP server、项目数据 server，或 hook。在模型的
+Bash 里调会被拒绝（`-403`）。把那个判断写成插件工具。
 
-## Where to go next
+## 接下来读什么
 
-| You want to | Read |
-|---|---|
-| Follow the recommended patterns | [Best practices](best-practices.md) |
-| Look up a specific field | [SDK reference](reference/sdk.md) |
-| Publish | [Publishing](publishing.md) |
+| 你想做的事 | 去哪读 |
+| --- | --- |
+| 遵循推荐的做法 | [最佳实践](best-practices.md) |
+| 查一个具体字段 | [SDK 参考](reference/sdk.md) |
+| 发布 | [发布](publishing.md) |

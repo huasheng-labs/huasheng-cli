@@ -1,6 +1,6 @@
 # 平台规则与限制
 
-[English](platform-rules.md) · **简体中文**
+[English](platform-rules.en.md) · **简体中文**
 
 平台强制执行的规则。下面的数值来自 hs 插件里带的 SDK 规范（`PLUGIN-SPEC.md`）。本页与平台
 不一致时以平台为准——按你项目锁定的那个版本去读规范。
@@ -57,6 +57,6 @@ Bash 里调会被拒绝（`-403`）。把那个判断写成插件工具。
 
 | 你想做的事 | 去哪读 |
 | --- | --- |
-| 遵循推荐的做法 | [最佳实践](best-practices.zh.md) |
-| 查一个具体字段 | [SDK 参考](reference/sdk.zh.md) |
-| 发布 | [发布](publishing.zh.md) |
+| 遵循推荐的做法 | [最佳实践](best-practices.md) |
+| 查一个具体字段 | [SDK 参考](reference/sdk.md) |
+| 发布 | [发布](publishing.md) |

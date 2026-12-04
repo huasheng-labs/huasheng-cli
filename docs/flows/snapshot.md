@@ -1,12 +1,12 @@
-# Project snapshot
+# 项目快照
 
-[简体中文](snapshot.zh.md) · **English**
+[English](snapshot.en.md) · **简体中文**
 
-The project snapshot is what `getSnapshot()` returns: the video timeline and presentation metadata. The platform calls it to show the preview, timeline and transcript, and to export the video. This page describes the contract, progressive output and common patterns.
+项目快照是 `getSnapshot()` 返回的东西：视频时间线和展示元数据。平台调它来显示预览、时间轴和文稿，以及导出视频。这页讲快照约定、渐进出片和常见模式。
 
-## The snapshot contract
+## 快照约定
 
-`getSnapshot()` is a method on `FlowProjectProvider` in `src/provider.ts`:
+`getSnapshot()` 是 `src/provider.ts` 里 `FlowProjectProvider` 上的方法：
 
 ```ts
 import { serveFlowProject, type FlowProjectProvider } from 'huasheng-flow-sdk'
@@ -20,7 +20,7 @@ const provider: FlowProjectProvider = {
       timeline: toMt(doc),
       presentation: {
         chapter: { chapters: [12.5, 40] },
-        scripts: { cues: [{ start: 0, end: 2.4, text: 'First line' }] },
+        scripts: { cues: [{ start: 0, end: 2.4, text: '第一句' }] },
       },
     }
   },
@@ -29,23 +29,23 @@ const provider: FlowProjectProvider = {
 await serveFlowProject(provider)
 ```
 
-The snapshot has three fields:
+快照有三个字段：
 
-| Field | Type | Rule |
+| 字段 | 类型 | 规则 |
 |---|---|---|
-| `revision` | number | Nonnegative integer that never decreases. Increase it when the data changes |
-| `timeline` | MTProject | The video: determines preview and export. Required fields: `id`, `composition.size`, `composition.duration` |
-| `presentation` | object | Optional. Chapters (`chapters: number[]`, ascending cut points excluding 0 and the end) and transcript (`scripts.cues`, each `{start, end, text}` sorted and non-overlapping) |
+| `revision` | number | 非负整数，不会减小。数据变了就增加它 |
+| `timeline` | MTProject | 视频：决定预览和导出。必填字段：`id`、`composition.size`、`composition.duration` |
+| `presentation` | object | 可选。分段（`chapters: number[]`，升序切分点，不含 0 和片尾）和文稿（`scripts.cues`，每句 `{start, end, text}`，排序且不重叠） |
 
-Derive the snapshot from the project file on every call; do not keep a separate "published" copy. For a new project with no clips yet, return a valid empty timeline. `null` explicitly means there is no snapshot; the page stays in full-screen chat. On a read error, throw instead of returning `null`, so the platform keeps the last good snapshot.
+每次调用都从项目文件推导快照；不要单独存一份「已发布」副本。新项目还没有分镜时，返回一个合法的空时间线。`null` 明确表示没有快照；页面停在全屏对话。读错误时抛异常而不是返回 `null`，让平台保留上一版有效快照。
 
-## Progressive output
+## 渐进出片
 
-Show progress by sending a skeleton first, then replacing placeholders clip by clip. Users see the video forming, not waiting until everything finishes.
+通过先交骨架、再逐镜替换占位来显示进度。用户看到视频一点点成形，不用等全部完成。
 
-**Step 1: Confirm the storyboard, then immediately send a skeleton**
+**第 1 步：确认分镜后，立刻交骨架**
 
-As soon as the storyboard is confirmed, before narration or visuals, send a snapshot with one pending placeholder per clip:
+分镜一确定，配音和画面还没生成之前，交一版快照，每个分镜放一个生成中的占位：
 
 ```json
 {
@@ -55,47 +55,47 @@ As soon as the storyboard is confirmed, before narration or visuals, send a snap
 }
 ```
 
-Save the project file with these placeholders and call `notifyFlowProjectUpdated()`. The page enters the editor and shows "generating" for each clip.
+把这些占位存进项目文件，调 `notifyFlowProjectUpdated()`。页面进入编辑页，每个分镜显示「生成中」。
 
-**Step 2: Replace placeholders clip by clip**
+**第 2 步：逐镜替换占位**
 
-When narration finishes, replace the placeholder with an audio node and update durations. When a visual finishes, replace its placeholder with a `video` or `image` node with a `src`. Save and notify after each replacement.
+配音好了，把占位换成 audio 节点，更新时长。画面好了，把占位换成带 `src` 的 `video` 或 `image` 节点。每次替换后都保存并通知。
 
-**Step 3: Mark failures**
+**第 3 步：标记失败**
 
-If a clip fails, mark its placeholder:
+分镜失败时，标记占位：
 
 ```json
 { "type": "placeholder", "duration": 3, "userData": { "pending": false, "failed": true } }
 ```
 
-The page shows a failed clip. Retry by replacing it with the actual node.
+页面显示失败分镜。重试成功后换成真实节点。
 
-**Common mistakes:**
-- Waiting until everything finishes before the first notification → users see no progress.
-- Using plain `placeholder` nodes without `pending: true` → page never enters the editor.
-- Sending only audio or subtitles first → page stays in chat. The picture track needs at least one node with a `src` or one `pending` placeholder.
+**常见错误：**
+- 等全部完成才第一次通知 → 用户看不到进度。
+- 用不带 `pending: true` 的普通 `placeholder` 节点 → 页面不会进入编辑页。
+- 先交音频或字幕 → 页面还在对话页。画面轨至少要有一个带 `src` 的节点或一个 `pending` 占位。
 
-For a two-shot fixture, ask the coding agent: “Use our installed SDK types to test the state after confirmation, then after only shot one has a picture. Stub the media result; don’t generate footage.” In the second snapshot the first picture should have a `src`, the second should still be pending, and the revision should not go backwards. Reading the same fixture twice must not start production.
+可以让编程助手写一个双分镜用例：「按项目已安装的 SDK 类型，先测试刚确认时的状态，再测试只有第一镜有画面时的状态。用模拟的素材结果，不要真的生成画面。」第二份快照里，第一镜画面应该有 `src`，第二镜仍在生成中，版本号不能倒退。连续读取同一份数据两次也不应触发制作。
 
-## Subtitles: two separate things
+## 字幕：两件事是独立的
 
-Captions in the video and the transcript on the left are independent:
+视频里的字幕和左侧文稿是独立的：
 
-| Field | Affects | Does not affect | Required? |
+| 字段 | 影响哪里 | 不影响哪里 | 必填吗？ |
 |---|---|---|---|
-| `timeline.subtitles` | Video: burned into the preview and export | The transcript list on the left | Optional. The platform can burn captions for you; you decide whether to use it |
-| `presentation.scripts` | Transcript list on the left (read-only, click to seek) | Video: not shown in preview or export | Optional, but recommended |
+| `timeline.subtitles` | 视频：压进预览和导出里 | 左侧的文稿列表 | 可选。平台能帮你压字幕；你决定用不用 |
+| `presentation.scripts` | 左侧文稿列表（只读，点一句跳转） | 视频：预览和导出里不显示 | 可选，但建议给 |
 
-Pick one of three patterns:
+三种模式三选一：
 
-**Pattern 1: Captions already in frames**
+**模式 1：字幕已经在画面里**
 
-Your html clips have text, or you burned captions into the video yourself. Do NOT set `timeline.subtitles`, or the video gets two layers of captions. Still set `presentation.scripts` for the transcript.
+你的 html 分镜里有文字，或你自己把字幕烧进了视频。**不要设** `timeline.subtitles`，否则视频里出现两层字幕。照样设 `presentation.scripts`，给文稿列表。
 
-**Pattern 2: Let the platform burn captions**
+**模式 2：让平台压字幕**
 
-Set both `timeline.subtitles` (srt/vtt/ass file) and `presentation.scripts`, generated from the same timed sentences. Update both together when the user changes text.
+同时设 `timeline.subtitles`（srt/vtt/ass 文件）和 `presentation.scripts`，从同一份逐句时间戳生成。用户改字时一起改。
 
 ```json
 {
@@ -103,50 +103,50 @@ Set both `timeline.subtitles` (srt/vtt/ass file) and `presentation.scripts`, gen
   "presentation": {
     "scripts": {
       "cues": [
-        { "start": 0, "end": 3.5, "text": "First sentence." },
-        { "start": 3.5, "end": 7.2, "text": "Second sentence." }
+        { "start": 0, "end": 3.5, "text": "第一句。" },
+        { "start": 3.5, "end": 7.2, "text": "第二句。" }
       ]
     }
   }
 }
 ```
 
-**Pattern 3: No captions in the video**
+**模式 3：成片不要字幕**
 
-Leave out `timeline.subtitles`. `presentation.scripts` is still useful as a transcript.
+不设 `timeline.subtitles`。`presentation.scripts` 仍可以给，当文稿。
 
-## Validation and rejection
+## 校验与拒收
 
-The SDK validates the snapshot before returning it. Invalid snapshots are rejected; the page keeps the previous version. The reason is returned to the caller of `notifyFlowProjectUpdated()`.
+SDK 在返回快照前校验。不合格的快照被拒收；页面停在上一版。原因返回给 `notifyFlowProjectUpdated()` 的调用方。
 
-Common validation failures:
+常见校验失败：
 
-| Issue | Error |
+| 问题 | 错误 |
 |---|---|
-| Missing required fields (`id`, `composition.size`, `composition.duration`) | Field path and "is required" |
-| `revision` decreased | "revision must not decrease" |
-| Invalid URLs (not https, unreadable domain) | Node name and "invalid media URL" |
-| `presentation.chapter.chapters` not ascending or out of range | "chapters must be ascending and within duration" |
-| `presentation.scripts.cues` overlap or `start >= end` | "cues must not overlap" |
+| 缺必填字段（`id`、`composition.size`、`composition.duration`） | 字段路径和「is required」 |
+| `revision` 减小了 | 「revision must not decrease」 |
+| 地址不合法（不是 https、读不到的域名） | 节点名和「invalid media URL」 |
+| `presentation.chapter.chapters` 没升序或超出范围 | 「chapters must be ascending and within duration」 |
+| `presentation.scripts.cues` 重叠或 `start >= end` | 「cues must not overlap」 |
 
-Implement `onSnapshotRejected` on the provider to see rejections during development:
+在 provider 上实现 `onSnapshotRejected` 来看开发时的拒收：
 
 ```ts
 const provider: FlowProjectProvider = {
   async getSnapshot() { /* ... */ },
   async onSnapshotRejected(error, context) {
-    console.error('Snapshot rejected:', error.message, error.detail)
+    console.error('快照被拒：', error.message, error.detail)
   },
 }
 ```
 
-This callback is optional; it only logs the rejection. Fix the project file to make the next snapshot valid.
+这个回调是可选的；它只记录拒收。把项目文件改对，让下一版快照合法。
 
-## Where to go next
+## 接下来读什么
 
-| You want to | Read |
+| 你想做的事 | 去哪读 |
 |---|---|
-| Understand the project layout | [The project](project.md) |
-| Add tools the agent can call | [Tools](tools.md) |
-| Find out why something failed | [Debugging](debugging.md) |
-| Publish the Flow | [Publishing](publishing.md) |
+| 理解项目布局 | [项目结构](project.md) |
+| 加 agent 能调的工具 | [工具](tools.md) |
+| 找出为什么某处失败了 | [调试](debugging.md) |
+| 发布工作流 | [发布](publishing.md) |

@@ -1,64 +1,62 @@
-# Flow concepts
+# 工作流概念
 
-[简体中文](concepts.zh.md) · **English**
+[English](concepts.en.md) · **简体中文**
 
-A Flow is a reusable video creation program. It interprets user input, uses production tools,
-persists project state, and exposes the result for Huasheng to preview and export.
+工作流（Flow）是可复用的视频创作程序。它理解用户输入、使用生产工具、持久化项目状态，
+并把结果暴露给花生用于预览和导出。
 
-## What the SDK connects
+## SDK 连接的两个方向
 
-A Flow runs in a container and talks to Huasheng in both directions.
+工作流运行在容器里，与花生双向通信。
 
-| Direction | API | What it does |
+| 方向 | API | 做什么 |
 | --- | --- | --- |
-| Flow calls Huasheng | `tts`, `asr`, `materialSearch`, other generated functions | Production capabilities. The model also has the same official gateway tools |
-| Flow notifies Huasheng | `notifyFlowProjectUpdated()` | Ask the host to reread the snapshot after a persisted change |
-| Flow wakes the agent | `notifyAgent({ id, message })` | A plugin-owned background job has a result; when the agent is idle the host starts a turn so it continues |
-| Huasheng calls Flow | `FlowProjectProvider`, `serveFlowProject` | The project snapshot and the GUI operations you implement |
+| 工作流调花生 | `tts`、`asr`、`materialSearch`、其他生成的函数 | 生产能力。模型也有相同的官方网关工具 |
+| 工作流通知花生 | `notifyFlowProjectUpdated()` | 持久化变更后让主机重读快照 |
+| 工作流唤醒 agent | `notifyAgent({ id, message })` | 插件拥有的后台作业有结果；agent 空闲时主机会启动一轮让它继续 |
+| 花生调工作流 | `FlowProjectProvider`、`serveFlowProject` | 你实现的项目快照和 GUI 操作 |
 
-## The pieces you write
+## 你要写的文件
 
-| File | Purpose |
+| 文件 | 用途 |
 | --- | --- |
-| `.claude-plugin/plugin.json` | Identity, version, platform configuration |
-| `.mcp.json`, `settings.json` | Process entrypoints and main agent selection |
-| `agents/main.md` | Business steps, tools, completion criteria |
-| `skills/` | Business knowledge for the Flow's own runtime agent |
-| `src/project.ts` | Persistent data and timeline conversion |
-| `src/provider.ts` | Snapshot getter and GUI handlers |
-| `src/flow.ts` | Model-facing business tools |
-| `package.json`, `bun.lock`, `flow.runtime.json` | Dependency and execution version pins |
-| `flow.pack.json` | Your build and ZIP file selection |
+| `.claude-plugin/plugin.json` | 身份、版本、平台配置 |
+| `.mcp.json`、`settings.json` | 进程入口和主 agent 选择 |
+| `agents/main.md` | 业务步骤、工具、完成标准 |
+| `skills/` | 给工作流自己的运行时 agent 的业务知识 |
+| `src/project.ts` | 持久化数据和时间线转换 |
+| `src/provider.ts` | 快照 getter 和 GUI 处理器 |
+| `src/flow.ts` | 面向模型的业务工具 |
+| `package.json`、`bun.lock`、`flow.runtime.json` | 依赖和执行版本固定 |
+| `flow.pack.json` | 你的构建和 ZIP 文件选择 |
 
-Your project data file is yours to name and design; the platform only defines what
-`getSnapshot` returns (the starter uses `doc.json`). Model tools and the provider are separate
-processes: they share files, not module memory.
+项目数据文件你自己命名和设计；平台只定义 `getSnapshot` 返回什么（starter 用 `doc.json`）。
+模型工具和 provider 是独立进程：它们共享文件，不共享模块内存。
 
-To see that boundary in your own Flow, ask your coding agent: “Trace one storyboard confirmation from the button to the first pending shot. Name the handler, the file it writes, and the provider method the host reads. Don’t change anything.” Follow those locations in the source. The trace should cross a saved project file; an in-memory variable in the tool process cannot update the editor.
+想在自己的工作流里看清这条边界，可以问编程助手：「从点击分镜确认按钮开始，追到第一个生成中的分镜出现。指出处理函数、它写入的文件，以及平台随后读取的 provider 方法。先不要改代码。」按回答中的位置对照源码：这条路径中间应该有一次项目文件写入，仅修改工具进程里的内存变量不能更新编辑器。
 
-## The snapshot
+## 快照
 
-`getSnapshot` returns `{ revision, timeline, presentation? }`, not a bare timeline, and derives it
-from the current business files on every read. A getter must not run a model, synthesize audio or
-change data.
+`getSnapshot` 返回 `{ revision, timeline, presentation? }`，不是裸的时间线，并且每次读取
+都从当前业务文件推导出来。getter 不能跑模型、合成音频或改数据。
 
-`revision` is a nonnegative, nondecreasing integer; a lower value is rejected.
+`revision` 是非负、不递减的整数；更低的值会被拒绝。
 
-## Who refreshes the page
+## 谁刷新页面
 
-| Writer | How the page updates |
+| 写入者 | 页面怎么更新 |
 | --- | --- |
-| The model edits files directly | Built-in `notify_flow_project_updated` |
-| A Flow tool, hook or background task | Save, then `await notifyFlowProjectUpdated()` |
-| A GUI handler | Return successfully; the platform rereads |
-| Nothing explicit | The Runtime rereads before finishing the run |
+| 模型直接编辑文件 | 内置 `notify_flow_project_updated` |
+| 工作流工具、hook 或后台任务 | 保存，然后 `await notifyFlowProjectUpdated()` |
+| GUI 处理器 | 成功返回；平台自动重读 |
+| 没有显式通知 | 运行时在结束 run 前重读 |
 
-## Where to go next
+## 接下来读什么
 
-| You want to | Read |
-|---|---|
-| Build your first Flow | [Quickstart](quickstart.md) |
-| Understand the project layout | [The project](project.md) |
-| Expose a preview and export timeline | [Project snapshot](snapshot.md) |
-| Ask for a decision in a conversation | [Interactive cards](gui.md) |
-| Write tools the model can call | [Tools](tools.md) |
+| 你想做的事 | 去哪读 |
+| --- | --- |
+| 做第一个工作流 | [快速开始](quickstart.md) |
+| 了解工程结构 | [工作流工程](project.md) |
+| 提供预览和导出所需的时间线 | [项目快照](snapshot.md) |
+| 在对话里请用户做决定 | [交互卡片](gui.md) |
+| 写模型能调的工具 | [工具](tools.md) |

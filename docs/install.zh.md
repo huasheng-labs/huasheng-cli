@@ -1,8 +1,8 @@
 # 安装、登录、更新、卸载
 
-[English](install.md) · **简体中文**
+[English](install.en.md) · **简体中文**
 
-在运行助手的电脑上安装 hs，登录一次，再[连接 AI 客户端](connect.zh.md)。之后可以直接在对话里请助手做视频，不必逐条输入命令。
+在运行助手的电脑上安装 hs，登录一次，再[连接 AI 客户端](connect.md)。之后可以直接在对话里请助手做视频，不必逐条输入命令。
 
 ## 安装
 
@@ -52,7 +52,7 @@ hs auth login
 hs account
 ```
 
-这会打印你的账号、积分余额和权限。如果提示未登录，再跑一次 `hs auth login`。核对账号后，到助手对话中[做一次只读连接检查](connect.zh.md#检查连接)。
+这会打印你的账号、积分余额和权限。如果提示未登录，再跑一次 `hs auth login`。核对账号后，到助手对话中[做一次只读连接检查](connect.md#检查连接)。
 
 ## 更新
 
@@ -63,7 +63,7 @@ hs upgrade           # 准备好后再更新
 
 macOS / Linux 独立安装的 hs 会校验新程序后再替换；全局包管理器安装的 hs 通过原包管理器更新。如果 hs 打印了安装命令（例如通过 npx 或 Windows 安装脚本使用时），请按提示运行。
 
-更新后，重启正在运行的 `hs flow dev` 会话，并在 [AI 客户端中重连 MCP](connect.zh.md#保持最新)。更新 hs 不会改变[工作流项目的 SDK 或运行时](flows/upgrading.zh.md)。
+更新后，重启正在运行的 `hs flow dev` 会话，并在 [AI 客户端中重连 MCP](connect.md#保持最新)。更新 hs 不会改变[工作流项目的 SDK 或运行时](flows/upgrading.md)。
 
 ## 卸载
 

@@ -1,77 +1,77 @@
-# Flow project structure
+# 工作流项目结构
 
-[简体中文](project.zh.md) · **English**
+[English](project.en.md) · **简体中文**
 
-A Flow project is a directory with TypeScript source, agent instructions, build configuration and dependency pins. This page describes the files, what each does, and how they work together.
+工作流项目是一个目录，包含 TypeScript 源码、agent 指令、构建配置和依赖版本锁定。这页讲文件布局、每个文件做什么、它们怎么配合工作。
 
-## Directory layout
+## 目录布局
 
-After `hs flow init`, the project looks like this:
+`hs flow init` 之后，项目长这样：
 
 ```text
 my-flow/
-├── .claude-plugin/plugin.json   # Identity, version, platform settings
-├── .mcp.json                    # MCP server entry points
-├── settings.json                # Selects the main agent
-├── agents/                      # Agent instructions and completion criteria
-│   └── director.md              # Main agent (default starter)
-├── skills/                      # Knowledge for the Flow's runtime agent
-│   └── project-snapshot/        # Generated from SDK docs at init
-├── commands/                    # Optional Bash commands the agent can call
-├── hooks/                       # Optional lifecycle hooks
+├── .claude-plugin/plugin.json   # 身份、版本、平台设置
+├── .mcp.json                    # MCP 服务入口
+├── settings.json                # 选择主 agent
+├── agents/                      # Agent 指令和完成条件
+│   └── director.md              # 主 agent（默认模板）
+├── skills/                      # 工作流运行时 agent 的知识
+│   └── project-snapshot/        # 初始化时从 SDK 文档生成
+├── commands/                    # 可选的 Bash 命令，agent 能调用
+├── hooks/                       # 可选的生命周期钩子
 ├── src/
-│   ├── flow.ts                  # Business tools the model calls
-│   ├── provider.ts              # Project snapshot and GUI handlers
-│   └── project.ts               # Project file I/O and timeline conversion
-├── scripts/build.ts             # Bundles src/ into dist/ for the sandbox
-├── flow.pack.json               # Build command and package file selection
-├── flow.runtime.json            # SDK and Runtime version pins
-├── package.json                 # Dependencies
-├── bun.lock                     # Lockfile
-├── tsconfig.json                # TypeScript configuration
-├── .flow/                       # hs local state (do not commit)
-└── node_modules/                # Linux dependencies
+│   ├── flow.ts                  # 模型调用的业务工具
+│   ├── provider.ts              # 项目快照和 GUI 处理器
+│   └── project.ts               # 项目文件读写和时间线转换
+├── scripts/build.ts             # 把 src/ 打包到 dist/，供沙箱使用
+├── flow.pack.json               # 构建命令和打包文件选择
+├── flow.runtime.json            # SDK 和运行时版本锁定
+├── package.json                 # 依赖
+├── bun.lock                     # 锁文件
+├── tsconfig.json                # TypeScript 配置
+├── .flow/                       # hs 本地状态（不入库）
+└── node_modules/                # Linux 依赖
 ```
 
-The blank template uses `agents/main.md` instead of `director.md`. Both are starting points you change.
+空白模板用 `agents/main.md` 而不是 `director.md`。两者都是你要改的起点。
 
-## What each file does
+## 每个文件是做什么的
 
-| File | Purpose |
+| 文件 | 作用 |
 |---|---|
-| `.claude-plugin/plugin.json` | Flow identity (`id`, `name`, `version`), platform configuration (`peanut.sandbox` size) |
-| `.mcp.json` | MCP server declarations pointing at built `dist/*.js` |
-| `settings.json` | Selects the main agent file |
-| `agents/` | Business steps, tool usage, completion criteria. The model reads this at runtime |
-| `skills/` | Business knowledge for the Flow's runtime agent. Not the hs plugin's `flows` skill |
-| `src/flow.ts` | Model-facing tools declared with the MCP SDK |
-| `src/provider.ts` | Implements `FlowProjectProvider`: `getSnapshot()` and GUI handlers like `onProjectRename` |
-| `src/project.ts` | Reads and writes the project data file, converts it to `MTProject` |
-| `scripts/build.ts` | Bundles `src/*.ts` with dependencies into `dist/*.js` (the sandbox has no node_modules) |
-| `flow.pack.json` | Author build command and file selection for the ZIP |
-| `flow.runtime.json` | Pins the SDK and Runtime versions. Commit this file |
-| `package.json`, `bun.lock` | Dependencies. Commit both |
-| `.flow/` | hs local state (locks, upgrade staging, pack output). Do not commit |
+| `.claude-plugin/plugin.json` | 工作流身份（`id`、`name`、`version`）、平台配置（`peanut.sandbox` 规格） |
+| `.mcp.json` | MCP 服务声明，指向构建好的 `dist/*.js` |
+| `settings.json` | 选择主 agent 文件 |
+| `agents/` | 业务步骤、工具用法、完成条件。模型运行时读这个 |
+| `skills/` | 工作流运行时 agent 的业务知识。不是 hs 插件的 `flows` |
+| `src/flow.ts` | 用 MCP SDK 声明的模型侧工具 |
+| `src/provider.ts` | 实现 `FlowProjectProvider`：`getSnapshot()` 和 GUI 处理器如 `onProjectRename` |
+| `src/project.ts` | 读写项目数据文件，转换成 `MTProject` |
+| `scripts/build.ts` | 把 `src/*.ts` 和依赖打包到 `dist/*.js`（沙箱里没有 node_modules） |
+| `flow.pack.json` | 作者构建命令和 ZIP 文件选择 |
+| `flow.runtime.json` | 锁定 SDK 和运行时版本。这个文件要入库 |
+| `package.json`、`bun.lock` | 依赖。两个都要入库 |
+| `.flow/` | hs 本地状态（锁、升级暂存、打包输出）。不入库 |
 
-## Three kinds of skills
+## 三种 skills
 
-It is easy to confuse three different skills:
+三种不同的 skills 容易搞混：
 
-1. **The hs plugin's `flows` skill** teaches your coding agent how to build Flows.
-2. **The project's `.claude/skills/project-snapshot`** is generated at init from the SDK docs to help you while developing.
-3. **The Flow's `skills/` directory** teaches the Flow's own agent when it runs in production.
+1. **hs 插件的 `flows`** 教你的编程 agent 怎么做工作流。
+2. **项目的 `.claude/skills/project-snapshot`** 在初始化时从 SDK 文档生成，帮你开发时理解。
+3. **工作流的 `skills/` 目录** 教工作流自己的 agent 在生产时怎么做。
 
-They are separate. The first two help during development; the third ships with the Flow.
+它们是独立的。前两个帮开发；第三个随工作流一起发布。
 
-Before changing the way the director asks for approval, give your coding agent a narrow task: “Follow `settings.json` to the active agent. Show me where approval is requested and which entry in `flow.pack.json` ships that instruction. Change the wording there, not in the generated bundle.” After packing, look for that agent file in the archive list. An edit confined to a developer skill will not reach users.
+想改导演请求确认时的措辞，可以给编程助手一个小任务：「从 `settings.json` 找到实际启用的 agent，指出请求确认的指令，以及 `flow.pack.json` 中打包该指令的条目。在指令源码中改措辞，不要改构建产物。」打包后在归档清单里找这份 agent 文件；只改开发用的 skill，用户看不到效果。
 
-## SDK and Runtime versions
+## SDK 和运行时版本
 
-`flow.runtime.json` records the project’s SDK and Runtime pins in `sdkVersion` and `runtimeVersion`. Updating hs does not change them. Run `hs flow upgrade --check` in the project directory to see the recommended versions before deciding whether to [upgrade the project](upgrading.md).
+`flow.runtime.json` 中的 `sdkVersion` 和 `runtimeVersion` 分别记录项目锁定的 SDK 和运行时版本。更新 hs 不会改动它们。在项目目录里运行 `hs flow upgrade --check` 查看推荐版本，再决定是否[升级项目](upgrading.md)。
 
-## The build step
+## 构建步骤
 
-`flow.pack.json` declares the build command:
+`flow.pack.json` 声明构建命令：
 
 ```json
 {
@@ -80,35 +80,35 @@ Before changing the way the director asks for approval, give your coding agent a
 }
 ```
 
-hs runs `build` before dev starts and before pack. The build bundles `src/*.ts` with dependencies into `dist/*.js`, because the cloud sandbox has no node_modules. `files` selects what goes into the ZIP; the template ships built code, agents, skills and manifests, not source.
+hs 在 dev 启动前和打包前跑 `build`。构建把 `src/*.ts` 和依赖打包到 `dist/*.js`，因为云端沙箱里没有 node_modules。`files` 选择进 ZIP 的内容；模板打包构建好的代码、agents、skills 和清单文件，不打包源码。
 
-## dev does not watch files
+## dev 不监听文件
 
-`hs flow dev` runs the build once, freezes a copy of the plugin and runs that copy. After changing source, stop dev with Ctrl-C and start it again. It does not watch files or rebuild automatically.
+`hs flow dev` 跑一次构建，冻结一份插件副本，跑那份副本。改了源码后，用 Ctrl-C 停掉 dev，再重新启动。它不监听文件，也不自动重新构建。
 
-To add a dependency:
+加依赖：
 
 ```bash
-bun add --lockfile-only <package>  # Updates package.json and bun.lock only
+bun add --lockfile-only <package>  # 只更新 package.json 和 bun.lock
 ```
 
-Then restart dev; hs installs it for Linux. Changing only `package.json` without updating `bun.lock` stops dev with `FLOW_LOCK_OUTDATED`.
+然后重启 dev；hs 给 Linux 装这个包。只改 `package.json` 不更新 `bun.lock` 会让 dev 停在 `FLOW_LOCK_OUTDATED`。
 
-## Runtime directories
+## 运行时目录
 
-| Variable | What it points to |
+| 变量 | 指向什么 |
 |---|---|
-| `CLAUDE_PLUGIN_ROOT` | The plugin source, mounted at `/plugin` in the container |
-| `CLAUDE_PROJECT_DIR` | Project data directory (defaults to `~/.hs/projects/<uuid>` on the host) |
-| `FLOW_USER_DIR` | Shared user data directory (when Runtime provides it; empty means unavailable) |
+| `CLAUDE_PLUGIN_ROOT` | 插件源码，挂载到容器里的 `/plugin` |
+| `CLAUDE_PROJECT_DIR` | 项目数据目录（默认在宿主的 `~/.hs/projects/<uuid>`） |
+| `FLOW_USER_DIR` | 共享用户数据目录（运行时提供时；空值表示不可用） |
 
-Use these variables in code, never hardcoded paths. Tools and the provider are separate processes that share files, not memory.
+代码里用这些变量，不要硬编码路径。工具和 provider 是独立进程，共享文件，不共享内存。
 
-## Where to go next
+## 接下来读什么
 
-| You want to | Read |
+| 你想做的事 | 去哪读 |
 |---|---|
-| Show progress and the result in the web page | [Project snapshot](snapshot.md) |
-| Add tools the agent can call | [Tools](tools.md) |
-| Find out why something failed | [Debugging](debugging.md) |
-| Publish the Flow | [Publishing](publishing.md) |
+| 在网页里显示进度和结果 | [项目快照](snapshot.md) |
+| 加 agent 能调的工具 | [工具](tools.md) |
+| 找出为什么某处失败了 | [调试](debugging.md) |
+| 发布工作流 | [发布](publishing.md) |

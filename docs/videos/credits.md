@@ -1,73 +1,69 @@
-# Credits
+# 积分
 
-[简体中文](credits.zh.md) · **English**
+[English](credits.en.md) · **简体中文**
 
-Making a video costs credits. This page says what costs credits, how to see the price first, and which
-steps cannot be taken back.
+做视频花积分。这页讲什么花积分、怎么先看价格、哪些步骤不能撤回。
 
-## Make the budget a decision
+## 让报价帮你做选择
 
-> “The current cut sounds too formal. What would it cost to change the narrator on this produced standard video? Compare the quote with my remaining balance. Don’t change the voice yet.”
+> 「这版旁白太正式。这个标准版视频已经做好了，现在换音色要花多少？帮我和账户余额对一下，先不要换。」
 
-Give the assistant the voice you want to price. Expect a balance and a quote for **re-recording every clip**, not just the line you disliked. If that is too much, keep the current voice. If it fits, approve that specific voice change on that project, then ask to hear the result and check the bill for the latest round. Undoing an edit does not refund it. For work without a quote, such as starting a Flow, “show me the price first” is not consent to run it and find out afterwards.
+告诉助手你想给哪个音色询价。你应该看到余额，以及**所有镜头重新配音**的报价，不是只改你不喜欢的那一句。如果不划算，就保留原音色。合适的话，只同意给这个项目换成这个音色；听过结果，再核对最近一轮的账单。撤销修改不会退还积分。对启动工作流这类不能先报价的操作，「先看看多少钱」不等于同意先跑一遍再看账单。
 
-## What costs credits
+## 什么花积分
 
-A command does what its verb says, including when that costs credits. It says what it cost. Nothing
-asks "are you sure".
+命令做它的动词说的事，包括花积分。它会报花了多少。没有任何命令问「你确定吗」。
 
-These spend credits:
+这些花积分：
 
-| Command | What it charges for |
+| 命令 | 为什么花 |
 | :--- | :--- |
-| `hs plan confirm` | Approving the storyboard: production starts |
-| `hs make` | On a standard video, approves the storyboard on your behalf. Check the bill for the whole run; the approval is not a quote for every operation. A Flow video has no storyboard approval step. |
-| `hs fast on` | Priority processing |
-| `hs video generate …` | AI video for a clip |
-| `hs style voice <id>` | A new narrator after production: every clip is narrated again |
-| `hs material add <files>` | Adding a video to your library: Huasheng analyses it |
+| `hs plan confirm` | 确认分镜表：制作开始 |
+| `hs make` | 标准版会替你确认分镜表；确认方案的报价不是整次操作的总价，请以账单为准。工作流视频没有确认分镜表这一步。 |
+| `hs fast on` | 优先处理 |
+| `hs video generate …` | 给一个分镜生成 AI 视频 |
+| `hs style voice <id>` | 制作完成后换配音：每个分镜重新配音 |
+| `hs material add <files>` | 往素材库加视频：花生会分析它 |
 
-Most other steps are charged for the work Huasheng actually does, so they cannot be priced in
-advance. A Flow video is charged as the Flow works.
+其他大多数步骤按花生实际做的工作计费，所以没法提前报价。工作流视频由工作流边做边扣。
 
-## See the price first
+## 先看价格
 
-Add `--estimate` to see the price. It changes nothing:
+加 `--estimate` 看价格。它不改任何东西：
 
-| Before you… | Look with |
+| 在你做这个之前… | 先用这个看 |
 | :--- | :--- |
 | `hs material add <files>` | `hs material add <files> --estimate` |
 | `hs plan confirm` | `hs plan confirm --estimate` |
 | `hs video generate …` | `hs video generate … --estimate` |
 | `hs style voice <id>` | `hs style voice <id> --estimate` |
-| `hs fast on` | `hs fast on --estimate` (the same as `hs fast`) |
+| `hs fast on` | `hs fast on --estimate`（和 `hs fast` 一样） |
 | `hs project rm <pid>` | `hs project show <pid>` |
-| `hs publish --submit` | `hs publish` (same options, nothing posted) |
+| `hs publish --submit` | `hs publish`（同样的选项，不发布） |
 
-## What cannot be taken back
+## 什么不能撤回
 
-Four steps cannot be undone:
+四步不能撤销：
 
 - `hs plan confirm`
-- `hs fast on` while the video is queued
+- 视频已排队时的 `hs fast on`
 - `hs project rm`
 - `hs publish --submit`
 
-Credits already spent are not refunded. This includes a new narrator after production
-(`hs style voice`): the edit can be undone from a checkpoint, but the credits are not returned.
+已花的积分不退。这包括制作完成后换配音（`hs style voice`）：修改可以从检查点撤销，但积分不退。
 
-## See what was spent
+## 看花了多少
 
 ```bash
-hs account                    # balance and membership
-hs account bill               # what the credits were spent on
-hs account bill --run latest  # what the last round of work on a video cost
+hs account                    # 余额和会员
+hs account bill               # 积分花在哪了
+hs account bill --run latest  # 一个视频上一轮工作花了多少
 ```
 
-## Where to go next
+## 接下来读什么
 
-| You want to | Read |
+| 你想做的事 | 去哪读 |
 |---|---|
-| Make a video and see its price before confirming | [Standard videos](standard.md) |
-| Add your own footage | [Materials](materials.md) |
-| Look up a command | [Command reference](../reference/cli.md) |
+| 做视频，确认前先看价格 | [标准版视频](standard.md) |
+| 加自己的画面 | [素材](materials.md) |
+| 查一条命令 | [命令参考](../reference/cli.md) |

@@ -1,55 +1,50 @@
-# What hs does
+# hs 能做什么
 
-[简体中文](overview.zh.md) · **English**
+[English](overview.en.md) · **简体中文**
 
-hs puts [Huasheng](https://www.huasheng.cn)'s video creation on the command line and inside AI
-clients. You describe a video; Huasheng writes, storyboards, narrates, finds footage and renders it.
-You can follow along step by step, or let one command run it to the end.
+hs 把[花生](https://www.huasheng.cn)的视频创作能力搬到了命令行，也搬进了 AI 客户端。你说要一个什么视频，花生负责写稿、分镜、配音、找画面、渲染成片。你可以一步步跟着做，也可以让一条命令跑到头。
 
-There are two ways to make a video, and one way to build the tools others make videos with.
+做视频有两条路，另外还有一条路是给别人造做视频的工具。
 
-## Two ways to make a video
+## 做视频的两条路
 
-| | Standard video | Flow video |
+| | 标准版视频 | 工作流视频 |
 |---|---|---|
-| **What makes it** | Huasheng's built-in editor | A Flow: a reusable video workflow someone published to Huasheng |
-| **You give it** | A sentence, a script, or a narration recording | Whatever that Flow asks for: usually a script, sometimes files |
-| **How you steer it** | Answer a few questions, read the storyboard and its price, confirm, then edit any clip | Talk to it: answer its questions and send messages, as on the website's Pro page |
-| **Fine control** | Per clip: wording, voice, footage, motion graphics, style | Whatever the Flow offers; no storyboard or per-clip commands |
-| **Price** | Quoted before you confirm the storyboard (`--estimate`) | Charged as the Flow works; depends on the platform tools it calls |
-| **Start** | `hs make --script "..."` | `hs make --flow <id> --script "..."` |
+| **谁来做** | 花生自带的编辑器 | 工作流（Flow）：别人发布到花生的一个可复用视频创作流程 |
+| **你给什么** | 一句话、一份文稿，或一段自己录的口播 | 这个工作流要的东西，通常是一份文稿，有时还要文件 |
+| **你怎么控制** | 回答几个问题，看方案和报价，确认，之后可以逐镜修改 | 跟它对话：回答问题、发消息，和在网页的 Pro 版上一样 |
+| **细粒度控制** | 按镜：文案、音色、画面、动画、风格 | 工作流提供什么就是什么；没有分镜表，也没有逐镜命令 |
+| **价格** | 确认方案前先报价（`--estimate`） | 工作流边做边扣；取决于它调用的平台工具 |
+| **怎么开始** | `hs make --script "..."` | `hs make --flow <id> --script "..."` |
 
-### Which one to choose
+### 怎么选
 
-- **You want a general video and control over each clip** → standard video.
-- **A published Flow already makes the kind of video you want** (a style, a format, a series) → that Flow.
-  Browse them with `hs flow ls`.
-- **Want to review the price before production?** Follow the [step-by-step standard path](videos/standard.md). The one-command `make` path approves the storyboard for you.
+- **想要一个普通视频，并且能控制每个镜头** → 标准版。
+- **已经有一个发布的工作流，正好做你要的那类视频**（某种风格、某种格式、某个系列）→ 用那个工作流。`hs flow ls` 可以浏览。
+- **想在开始制作前先看报价** → 走[标准版的分步路径](videos/standard.md)。一键制作的 `make` 会替你确认方案。
 
-Both paths let you export a video. For Bilibili, a standard video can be submitted with `hs publish --submit`; for a Flow video, run `hs publish` and finish on the upload page it returns.
+两条路都能导出成片。要投到 B 站，标准版可以用 `hs publish --submit` 提交；工作流视频则运行 `hs publish`，在它返回的上传页面完成投稿。
 
-## Building a Flow
+## 做一个工作流
 
-A Flow is a program: its own agent, tools and editor integration, running on Huasheng. You write it
-in TypeScript with the Flow SDK, run it locally with `hs flow dev`, and publish it with
-`hs flow publish`. Once it is listed, anyone can make videos with it.
+工作流是一个程序：它有自己的 agent、工具和编辑器集成，跑在花生上。你用工作流 SDK 以 TypeScript 写它，用 `hs flow dev` 在本地运行，用 `hs flow publish` 发布。上架之后，任何人都能用它做视频。
 
-Build one when you make the same kind of video again and again, or want others to be able to.
+当你反复做同一类视频，或者想让别人也能做的时候，就做一个。
 
-## Three ways to use hs
+## 三种使用方式
 
-**With an assistant:** [connect Codex or Claude Code](connect.md), then name the deliverable and the decision you want to keep. For one video, ask to see the storyboard and quote first. For a Flow, ask for a local preview where you can try a question. Review the finished cut in the first case; in the second, try a different input to see whether the workflow is reusable.
+**在助手里创作**：[接好 Codex 或 Claude Code](connect.md) 后，告诉它要交付的东西和你想保留的决定。要的是一条视频，就说「先给我看方案和报价」；要的是工作流，就说「先让我在预览页试一个问题」。前者验收的是成片，后者验收的是下一次换个输入还能不能用。
 
-**In a terminal:** follow the commands in the tutorials yourself. **In a batch:** use `--json` and the [machine interface](reference/machine-interface.md) to handle questions, failures and resumes. All three use your Huasheng account; switching interfaces does not require creating a new project.
+**自己操作**：照教程里的终端命令逐步跑。**批量制作**：用 `--json` 读取结构化结果，按[机器接口约定](reference/machine-interface.md)处理提问、失败和续跑。三种方式都使用同一个花生账号；切换入口不等于需要重建项目。
 
-## Where to go next
+## 接下来读什么
 
-| You want to | Read |
+| 你想做的事 | 去哪读 |
 |---|---|
-| Install hs and sign in | [Install](install.md) |
-| Use hs from Claude, Codex, Cursor or another AI client | [Connect an AI client](connect.md) |
-| Make your first video in one command | [Videos: quick start](videos/quickstart.md) |
-| Make a standard video step by step | [Standard videos](videos/standard.md) |
-| Make a video with a published Flow | [Videos with a Flow](videos/with-a-flow.md) |
-| Build and publish your own Flow | [Flows: quick start](flows/quickstart.md) |
-| Look up a command | [Command reference](reference/cli.md) |
+| 装 hs 并登录 | [安装](install.md) |
+| 在 Claude、Codex、Cursor 或其他 AI 客户端里用 hs | [接入 AI 客户端](connect.md) |
+| 用一条命令做第一个视频 | [做视频：快速开始](videos/quickstart.md) |
+| 一步步做标准版视频 | [标准版视频](videos/standard.md) |
+| 用一个已发布的工作流做视频 | [用工作流做视频](videos/with-a-flow.md) |
+| 开发和发布自己的工作流 | [工作流：快速开始](flows/quickstart.md) |
+| 查一条命令 | [命令参考](reference/cli.md) |
