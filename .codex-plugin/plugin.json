@@ -1,0 +1,30 @@
+{
+  "name": "huasheng",
+  "version": "0.7.4",
+  "description": "Develop, test and publish Huasheng Flows, and create or edit videos through hs MCP. Requires an installed hs CLI and browser sign-in.",
+  "author": {
+    "name": "Huasheng"
+  },
+  "homepage": "https://www.huasheng.cn",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Huasheng",
+    "shortDescription": "Develop Flows and create Huasheng videos",
+    "longDescription": "Make and edit Huasheng videos, find and run published Flows, develop, test and publish your own Flow, and keep hs current, through hs MCP.",
+    "developerName": "Huasheng",
+    "category": "Productivity",
+    "websiteURL": "https://www.huasheng.cn",
+    "brandColor": "#FB7299",
+    "defaultPrompt": [
+      "Show my latest Huasheng project.",
+      "Create a Huasheng video from my script.",
+      "Create a Huasheng Flow and start a local development session."
+    ]
+  },
+  "keywords": [
+    "video",
+    "huasheng",
+    "bilibili"
+  ],
+  "skills": "./skills/"
+}

@@ -1,0 +1,6 @@
+# 这个仓库放的是安装脚本、插件配置和文档，不参与语言统计；
+# 否则 GitHub 会把体量最大的 install.ps1 当成仓库主语言，侧边栏显示成 PowerShell。
+install.sh    linguist-vendored
+install.ps1   linguist-vendored
+skills/**     linguist-vendored
+*.md          linguist-documentation
