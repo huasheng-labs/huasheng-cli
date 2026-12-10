@@ -18,12 +18,21 @@
 set -eu
 
 REPO="${HS_REPO:-huasheng-labs/huasheng-cli}"
+# The copy on Huasheng's download server (for networks where GitHub is slow) replaces the next line with
+# HS_MIRROR=<that server>: it then reads the latest version from <mirror>/latest.json and downloads from there.
+HS_MIRROR="${HS_MIRROR:-}"
 BASE_URL="${HS_BASE_URL:-https://github.com/$REPO/releases/latest/download}"
 ROOT="${HS_HOME:-$HOME/.hs}"
 
 die() { echo "Error: $*" >&2; exit 1; }
 
 case "$ROOT" in /*) ;; *) die "HS_HOME must be an absolute path." ;; esac
+if [ -z "${HS_BASE_URL:-}" ] && [ -n "$HS_MIRROR" ]; then
+  # latest.json is replaced on every release; the query string keeps a cached copy from answering.
+  LATEST="$(curl -fsSL "$HS_MIRROR/latest.json?t=$(date +%s)")" || die "Could not reach $HS_MIRROR/latest.json"
+  BASE_URL="$(printf '%s' "$LATEST" | sed -n 's/.*"base_url"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')"
+  [ -n "$BASE_URL" ] || die "$HS_MIRROR/latest.json does not name a download directory"
+fi
 if [ -n "${HS_INSTALL_DIR:-}" ]; then
   INSTALL_DIR="$HS_INSTALL_DIR"; LINK=""
 else

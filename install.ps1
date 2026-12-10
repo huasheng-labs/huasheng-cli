@@ -25,7 +25,16 @@
   $ProgressPreference = "SilentlyContinue"
 
   $Repo    = if ($env:HS_REPO) { $env:HS_REPO } else { "huasheng-labs/huasheng-cli" }
+  # The copy on Huasheng's download server (for networks where GitHub is slow) replaces the next line with
+  # $Mirror = "<that server>": it then reads the latest version from <mirror>/latest.json and downloads from there.
+  $Mirror  = if ($env:HS_MIRROR) { $env:HS_MIRROR } else { "" }
   $BaseUrl = if ($env:HS_BASE_URL) { $env:HS_BASE_URL } else { "https://github.com/$Repo/releases/latest/download" }
+  if (-not $env:HS_BASE_URL -and $Mirror) {
+    # latest.json is replaced on every release; the query string keeps a cached copy from answering.
+    $Latest  = Invoke-RestMethod -Uri "$Mirror/latest.json?t=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())" -UseBasicParsing
+    if (-not $Latest.base_url) { throw "$Mirror/latest.json does not name a download directory" }
+    $BaseUrl = $Latest.base_url
+  }
   $Root    = if ($env:HS_HOME) { $env:HS_HOME } else { Join-Path $env:USERPROFILE ".hs" }
   if (-not [System.IO.Path]::IsPathRooted($Root)) { throw "HS_HOME must be an absolute path." }
   $Dir     = if ($env:HS_INSTALL_DIR) { $env:HS_INSTALL_DIR } else { Join-Path $Root 'bin' }
