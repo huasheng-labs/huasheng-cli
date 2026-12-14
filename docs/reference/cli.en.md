@@ -132,18 +132,18 @@ These commands work only on standard videos. A Flow video refuses them with `STA
 | Command | What it does | |
 | :--- | :--- | :--- |
 | `hs flow ls [--search <text>]` | Browse published Flows | |
-| `hs flow show <id>` | One Flow's public details | |
+| `hs flow show <id>` | One Flow's public details; for your own Flow, also the newest version's state and why it did not pass | |
 | `hs flow init [<directory>]` | Start a new Flow project | |
 | `hs flow dev [--dir <flow-dir>]` | Run a Flow locally against the Huasheng website | |
 | `hs flow shell <session-id>` | Open a shell in a running dev session | |
 | `hs flow pack [--dir <flow-dir>]` | Build and validate the package | |
 | `hs flow upgrade [--dir <flow-dir>] [--check]` | Update the project’s SDK and Runtime; `--check` previews the update without changing files | |
-| `hs flow publish [--dir <flow-dir>] [--cover …] [--auto-release]` | Publish a new version for review. It stays self-only after review unless you pass `--auto-release`, which makes it public | **spends** |
+| `hs flow publish [--dir <flow-dir>] [--cover …] [--auto-release]` | Publish a new version for review. Once machine review passes it goes to human review and you can already create projects with it; after review it is pending publish unless you pass `--auto-release`, which makes it public. Publishing again while the new version is not public yet replaces it | **spends** |
 | `hs flow publish --resume` | Reconcile the saved submission or follow its review; does not repack, upload or submit a new version. MCP still classifies it as `hs_commit` | **spends** (publish command classification) |
-| `hs flow release <id>` | Make the self-only version public, so anyone on the website can create projects with it | **spends** |
+| `hs flow release <id>` | Make the new version (the newest one submitted, once it passed review and is pending publish) the public one, so anyone on the website can create projects with it; there is no version to choose and older versions are never made public | **spends** |
 | `hs flow ls --mine [--state active\|deleted\|all]` | Your own Flows, including unpublished and deleted | |
-| `hs flow edit <id> --summary <text>` | Change a published Flow's display details (also `--name`, `--cover`, `--description`, `--field`) | **spends** |
-| `hs flow rm <id>` | Delete a Flow permanently | **spends** |
+| `hs flow edit <id> --summary <text> [--auto-release]` | Change a Flow's display details (also `--name`, `--cover`, `--description`, `--field`): submits a content-only new version that reuses an earlier version's package (the result says which) and replaces the version that was not public yet; once it passes Huasheng's review make it public with `hs flow release <id>`, or pass `--auto-release` to make it public as soon as it passes | **spends** |
+| `hs flow rm <id>` | Delete a Flow; videos already made with it are not affected, and Huasheng can restore it if it was deleted by mistake | **spends** |
 | `hs flow specs` / `hs flow fields` | Runtime sizes and display fields | |
 
 ## Hosting cards

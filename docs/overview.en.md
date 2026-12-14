@@ -40,7 +40,7 @@ Both paths let you export a video. For Bilibili, a standard video can be submitt
 
 A Flow is a program: its own agent, tools and editor integration, running on Huasheng. You write it
 in TypeScript with the Flow SDK, run it locally with `hs flow dev`, and publish it with
-`hs flow publish`. Once it is public, anyone can make videos with it; until then, or while it is only self-only, just you can try it.
+`hs flow publish`. Once it is public, anyone can make videos with it; until then, a version that passed machine review is yours alone to try.
 
 Build one when you make the same kind of video again and again, or want others to be able to.
 

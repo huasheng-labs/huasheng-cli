@@ -28,7 +28,7 @@
 | 试用 | `hs flow dev` | 在前台运行，打开花生开发页并打印会话 ID、网页地址和 shell 命令；开发时创建项目和对话会消耗积分 |
 | 检查 | `hs flow shell <session-id>` | 进入运行中的开发会话，运行项目自己的检查；dev 运行的是冻结副本，改源码后要重启 dev |
 | 打包 | `hs flow pack` | 停掉 dev 后构建并校验包，列出文件清单；打包不会发布 |
-| 发布 | `hs flow publish` | 提交新版本送审，`--resume` 跟进审核，`--auto-release` 过审后直接公开；`hs flow release <id>` 公开仅自见版本。见[发布](flows/publishing.md) |
+| 发布 | `hs flow publish` | 提交新版本送审，`--resume` 跟进审核，`--auto-release` 审核通过后直接公开；`hs flow release <id>` 公开审核通过的新版本。新版本机审通过后作者自己就能用它建项目（`hs make --flow <id> --new-version`）。见[发布](flows/publishing.md) |
 | 升级 | `hs flow upgrade --check` | 对比项目锁定的 SDK、运行时版本与本机 hs 推荐的版本；去掉 `--check` 才会更新，见[升级工作流项目](flows/upgrading.md) |
 
 全部选项见[命令参考](reference/cli.md#工作流)。发布、远程修改和删除工作流都是公开或不可撤销的操作，让编程助手执行前要另行同意。
@@ -75,7 +75,7 @@ hs flow pack
 **交给 AI**：把这段发给编程助手：
 
 ```text
-把工程目录［工程路径］里的工作流发布成仅自见版本：先运行 hs docs read flows/publishing --lang zh，用 hs flow publish 发布，不要加 --auto-release。告诉我工作流 ID、版本号和 stage。公开给所有人之前一定先问我。
+把工程目录［工程路径］里的工作流发布一个新版本、不自动公开：先运行 hs docs read flows/publishing --lang zh，用 hs flow publish 发布，不要加 --auto-release。告诉我工作流 ID、版本号和 stage。公开给所有人之前一定先问我。
 ```
 
 **自己动手**：见[发布](flows/publishing.md)。

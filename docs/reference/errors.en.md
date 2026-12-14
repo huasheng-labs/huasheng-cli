@@ -115,11 +115,12 @@ Wait for `retry_after_ms` when given. If a project or task was already created, 
 | Code | Meaning | What to do |
 |---|---|---|
 | `FLOW_NOT_FOUND` | No such Flow in the library, yours, or at `--dir` | Check `hs flow ls` or `--dir` |
-| `FLOW_NOT_LISTED` | The Flow is yours but has no public version yet (in review, awaiting Huasheng review, or self-only) | Wait for review to pass; when only a self-only version exists, make it public with `hs flow release <id>` |
+| `FLOW_NOT_LISTED` | The Flow is yours but no version of it has passed machine review yet (checking or rejected) | `hs flow show <id>` shows where it stands; wait for machine review, or fix it and publish again |
+| `FLOW_VERSION_NOT_USABLE` | `--new-version`: the new version cannot be used to create projects (still checking, rejected, or there is no new version) | Wait until the new version passes machine review, or drop `--new-version` to use the public version |
 | `FLOW_INPUT_REQUIRED` | `hs make` stopped for a Flow question or card (exit 5) | Answer the question or act on the card using the project page or `error.next_command`; then run `resume` |
 | `FLOW_LOCK_OUTDATED` | The dependency lock does not match the project manifest | Synchronize `bun.lock` with the intended dependencies, then retry; do not add an unrelated package |
 | `FLOW_PACK_INVALID` | The package has errors machine review rejects | Fix the listed issues and pack again |
-| `FLOW_ARCHIVED` | The Flow was deleted with `hs flow rm <id>`; deleted Flows cannot be restored | — |
+| `FLOW_ARCHIVED` | The Flow was deleted with `hs flow rm <id>`; videos already made with it are not affected. Contact Huasheng to restore it if it was a mistake | — |
 | `FLOW_BUSY` | Another process, dev session, or engine holds this Flow or project directory | Wait or stop it, then retry |
 | `FLOW_SESSION_ENDED` | That dev session is no longer running | Use the shell command from a running `hs flow dev` |
 | `FLOW_PACK_CONFIG` | Invalid package configuration, file selection or build declaration | Fix the specific field, selected files or build step named in the message, then pack again |
@@ -136,11 +137,13 @@ Wait for `retry_after_ms` when given. If a project or task was already created, 
 | `FLOW_PUBLISH_UNCERTAIN` | A publish write may have succeeded | Follow the printed recovery command (normally `hs flow publish --resume` with the original directory or Flow ID); do not start a fresh publish |
 | `FLOW_SERVER_UPGRADE_REQUIRED` | The connected site does not support this Flow Studio operation | Contact the site administrator; updating the local CLI alone does not enable the operation |
 | `FLOW_REVIEW_REJECTED` | Machine review rejected the version; `review_reason` says why | Fix the package and publish again |
-| `FLOW_REVIEW_FAILED` | Review failed on the platform side | Contact Huasheng operations, then publish again |
-| `FLOW_REVIEW_IN_PROGRESS` | A version of this Flow is already in review; nothing new was uploaded | Follow the printed `next_command` for that review and wait for it to finish before publishing another version |
-| `FLOW_UNSHELVED` | The version passed review but operations took the Flow off the shelf | Contact Huasheng operations |
-| `FLOW_NOTHING_TO_RELEASE` | `hs flow release <id>` found no self-only version | Publish a version with `hs flow publish` first |
-| `FLOW_RELEASE_STALE` | That self-only version is no longer the current one (released or republished meanwhile) | `hs flow show <id>` shows the current state |
+| `FLOW_REVIEW_DECLINED` | Human review declined the version; `review_reason` is the reviewer's reason | Change the Flow as the reason says and publish again |
+| `FLOW_REVIEW_REVOKED` | An administrator revoked the version's approval; `review_reason` says why | Change the Flow as the reason says and publish again |
+| `FLOW_REVIEW_FAILED` | Huasheng's review service failed, not the package (the stored reason is not shown) | Publish again |
+| `FLOW_REVIEW_IN_PROGRESS` | Only from older Huasheng servers: one version is reviewed at a time; nothing new was uploaded | Follow the printed `next_command` for that review and wait for it to finish before publishing another version |
+| `FLOW_TAKEN_DOWN` | `hs flow release <id>`: Huasheng took the Flow down; `taken_down_reason` says why | Contact Huasheng to have it restored; publishing again does not help |
+| `FLOW_NOTHING_TO_RELEASE` | `hs flow release <id>` found no new version pending publish: the new version is still checking or in review, was rejected, or there is no new version (the public version is already the newest); `latest_status` says which | Wait for the review, or change the Flow and publish again; `hs flow show <id>` shows where it stands |
+| `FLOW_RELEASE_STALE` | The new version can no longer be made public (a newer version was submitted or its state changed meanwhile) | `hs flow show <id>` shows the current state |
 
 ## Publishing
 

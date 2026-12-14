@@ -130,18 +130,18 @@
 | 命令 | 作用 | |
 | :--- | :--- | :--- |
 | `hs flow ls [--search <text>]` | 浏览已发布的工作流 | |
-| `hs flow show <id>` | 单个工作流的公开详情 | |
+| `hs flow show <id>` | 单个工作流的公开详情；你自己的工作流另外显示最新版本的状态和没通过的理由 | |
 | `hs flow init [<directory>]` | 启动新的工作流项目 | |
 | `hs flow dev [--dir <flow-dir>]` | 在本地针对花生网站运行工作流 | |
 | `hs flow shell <session-id>` | 在运行中的开发会话里打开 shell | |
 | `hs flow pack [--dir <flow-dir>]` | 构建并校验包 | |
 | `hs flow upgrade [--dir <flow-dir>] [--check]` | 更新项目的 SDK 和运行时；`--check` 只预览，不改文件 | |
-| `hs flow publish [--dir <flow-dir>] [--cover …] [--auto-release]` | 发布新版本供审核。默认过审后仅自见；带 `--auto-release` 过审后直接公开 | **花费** |
+| `hs flow publish [--dir <flow-dir>] [--cover …] [--auto-release]` | 发布新版本供审核。机审通过后进人工审核，你已经能用它建项目；默认审核通过后待公开，带 `--auto-release` 审核通过后直接公开。新版本还没公开时再发布，原来的新版本被取代、不再审核 | **花费** |
 | `hs flow publish --resume` | 核对已保存的提交或跟进审核，不重新打包、上传或提交新版本。MCP 仍将其归为 `hs_commit` | **花费**（按发布命令分类） |
-| `hs flow release <id>` | 把仅自见的版本公开，网站上所有人从此能用它建项目 | **花费** |
+| `hs flow release <id>` | 把新版本（最新提交、已审核通过待公开的那一个）设为公开版本，网站上所有人从此能用它建项目；不选版本，不会公开更早的版本 | **花费** |
 | `hs flow ls --mine [--state active\|deleted\|all]` | 你自己的工作流，包括未发布和已删除的 | |
-| `hs flow edit <id> --summary <text>` | 修改已发布工作流的展示详情（也可用 `--name`、`--cover`、`--description`、`--field`） | **花费** |
-| `hs flow rm <id>` | 永久删除工作流 | **花费** |
+| `hs flow edit <id> --summary <text> [--auto-release]` | 修改工作流的展示详情（也可用 `--name`、`--cover`、`--description`、`--field`）：提交一个只改展示内容的新版本（工作流包不重新上传，沿用之前某个版本的，结果里写明是哪一版），还没公开的上一个版本会被它替换；人工审核通过后用 `hs flow release <id>` 公开，带 `--auto-release` 则通过后直接公开 | **花费** |
+| `hs flow rm <id>` | 删除工作流；已做好的视频不受影响，误删请联系花生恢复 | **花费** |
 | `hs flow specs` / `hs flow fields` | 运行时规格与展示字段 | |
 
 ## 卡片托管

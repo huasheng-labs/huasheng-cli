@@ -114,11 +114,12 @@
 | 码 | 含义 | 怎么办 |
 |---|---|---|
 | `FLOW_NOT_FOUND` | 库中、你的、或 `--dir` 下都没有这个工作流 | 检查 `hs flow ls` 或 `--dir` |
-| `FLOW_NOT_LISTED` | 该工作流是你的但还没有公开版本（审核中、等花生审核，或只有仅自见版本）| 等审核通过；只有仅自见版本时用 `hs flow release <id>` 公开 |
+| `FLOW_NOT_LISTED` | 该工作流是你的，但还没有机审通过的版本（审核中或没通过）| `hs flow show <id>` 看状态；等机审通过，或修改后重新发布 |
+| `FLOW_VERSION_NOT_USABLE` | `--new-version`：新版本不能用来建项目（还在检查中、审核失败，或没有新版本） | 等新版本机审通过，或去掉 `--new-version` 用公开版本 |
 | `FLOW_INPUT_REQUIRED` | 工作流问题或卡片需要用户操作，`hs make` 停止（退出 5） | 在项目页面或按 `error.next_command` 回答或处理卡片，然后执行 `resume` |
 | `FLOW_LOCK_OUTDATED` | 依赖锁与项目清单不一致 | 按项目预期依赖同步 `bun.lock` 后重试；无需添加无关依赖 |
 | `FLOW_PACK_INVALID` | 包有机器审核拒绝的错误 | 修复列出的问题后重新打包 |
-| `FLOW_ARCHIVED` | 工作流已被 `hs flow rm <id>` 删除；已删除的工作流无法恢复 | — |
+| `FLOW_ARCHIVED` | 工作流已被 `hs flow rm <id>` 删除；误删请联系花生恢复 | — |
 | `FLOW_BUSY` | 另一个进程、dev 会话或引擎持有此工作流或项目目录 | 等待或停止它，然后重试 |
 | `FLOW_SESSION_ENDED` | 那个 dev 会话不再运行 | 用正在运行的 `hs flow dev` 的 shell 命令 |
 | `FLOW_PACK_CONFIG` | 打包配置、选入文件或构建声明不正确 | 按 message 修复字段、文件选择或构建步骤，再打包 |
@@ -134,12 +135,14 @@
 | `FLOW_INITIALIZATION_UNCERTAIN` | `dev` 在提交首个简介时被中断 | 用 `next_command` 重开（不带 `--script`），检查对话，缺失时发送简介 |
 | `FLOW_PUBLISH_UNCERTAIN` | 发布写入可能已经成功 | 按输出的恢复命令（通常为带原目录或工作流 ID 的 `hs flow publish --resume`）对账；不要直接重新发布 |
 | `FLOW_SERVER_UPGRADE_REQUIRED` | 当前站点不支持这项 Flow Studio 操作 | 联系站点管理员；仅升级本机 hs 无法启用该功能 |
-| `FLOW_REVIEW_REJECTED` | 机器审核拒绝该版本；`review_reason` 说原因 | 修复包后重新发布 |
-| `FLOW_REVIEW_FAILED` | 审核在平台侧失败 | 联系花生运营，然后重新发布 |
-| `FLOW_REVIEW_IN_PROGRESS` | 该工作流有版本正在审核，未重新上传 | 按 `next_command` 跟进该次审核；审核结束后再提交新版本 |
-| `FLOW_UNSHELVED` | 该版本通过审核但运营将工作流下架 | 联系花生运营 |
-| `FLOW_NOTHING_TO_RELEASE` | `hs flow release <id>` 找不到仅自见版本 | 先 `hs flow publish` 发一个版本 |
-| `FLOW_RELEASE_STALE` | 那个仅自见版本已经不是最新的了（期间公开过或又发了新版）| `hs flow show <id>` 看当前状态 |
+| `FLOW_REVIEW_REJECTED` | 机器审核没通过；`review_reason` 说原因 | 修复包后重新发布 |
+| `FLOW_REVIEW_DECLINED` | 人工审核没通过；`review_reason` 是审核理由 | 按理由修改后重新发布 |
+| `FLOW_REVIEW_REVOKED` | 管理员撤销了该版本的通过；`review_reason` 说原因 | 按理由修改后重新发布 |
+| `FLOW_REVIEW_FAILED` | 花生的审核服务出错，不是包的问题（不显示原因原文） | 重新发布 |
+| `FLOW_REVIEW_IN_PROGRESS` | 只有旧版花生服务器会报：同一时间只审一个版本，未重新上传 | 按 `next_command` 跟进该次审核；审核结束后再提交新版本 |
+| `FLOW_TAKEN_DOWN` | `hs flow release <id>` 时工作流已被花生下架；`taken_down_reason` 说原因 | 联系花生恢复；重新发布没有用 |
+| `FLOW_NOTHING_TO_RELEASE` | `hs flow release <id>` 没有待公开的新版本：新版本还在检查中或审核中、审核失败，或没有新版本（公开版已经是最新的）；`latest_status` 说明是哪一种 | 等审核通过，或修改后重新发布；`hs flow show <id>` 看状态 |
+| `FLOW_RELEASE_STALE` | 新版本已经不能公开了（期间又提交了新版本，或状态变了）| `hs flow show <id>` 看当前状态 |
 
 ## 发布
 

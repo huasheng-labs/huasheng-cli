@@ -29,7 +29,7 @@ The first start downloads a reusable local engine (several hundred MiB). Source 
 | Try | `hs flow dev` | Runs in the foreground, opens the Huasheng development page and prints the session ID, Web URL and shell command; creating projects and chatting in dev spends credits |
 | Check | `hs flow shell <session-id>` | Opens a shell in the running dev session to run the project's own checks; dev runs a frozen copy, so restart it after editing the source |
 | Pack | `hs flow pack` | After you stop dev, builds and validates the package and lists its files; packing does not publish |
-| Publish | `hs flow publish` | Submits a new version for review; `--resume` follows the review, `--auto-release` goes public as soon as it passes, `hs flow release <id>` makes a self-only version public. See [Publishing](flows/publishing.en.md) |
+| Publish | `hs flow publish` | Submits a new version for review; `--resume` follows the review, `--auto-release` goes public as soon as it passes, `hs flow release <id>` makes the new version public once it passed review. Once the new version passes machine review, the author can already create projects with it (`hs make --flow <id> --new-version`). See [Publishing](flows/publishing.en.md) |
 | Upgrade | `hs flow upgrade --check` | Compares the project's pinned SDK and Runtime with the versions your hs recommends; only without `--check` does it update, see [Upgrading a Flow project](flows/upgrading.en.md) |
 
 See the [command reference](reference/cli.en.md#flows) for every option. Publishing, remote edits and deleting a Flow are public or irreversible; give separate approval before a coding agent runs them.
@@ -76,7 +76,7 @@ hs flow pack
 **Delegate to AI**: send this to the coding assistant:
 
 ```text
-Publish the Flow in [project path] as a self-only version: run hs docs read flows/publishing first, then publish with hs flow publish and without --auto-release. Tell me the Flow ID, version number and stage. Always ask me before making it public to everyone.
+Publish a new version of the Flow in [project path], without making it public automatically: run hs docs read flows/publishing first, then publish with hs flow publish and without --auto-release. Tell me the Flow ID, version number and stage. Always ask me before making it public to everyone.
 ```
 
 **Do it yourself**: see [Publishing](flows/publishing.en.md).
