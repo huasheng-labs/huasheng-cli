@@ -2,27 +2,148 @@
 
 <div align="center">
 
-用 **hs** 做视频，也能开发 Flow。
+用 **hs** 做视频，也能开发 **Flow**。
 
-[安装](#安装) · **[做视频](#做一条视频)** · **[开发 Flow](#开发一个-flow)** · [命令](docs/reference/cli.md) · [EN](README.en.md)
+**[安装](#安装)** · [做视频](#做一条视频) · [开发 Flow](#开发一个-flow) · [命令](docs/reference/cli.md) · [EN](README.en.md)
 
 </div>
+
+手机上可以先看[企鹅送石头的定格短片](https://www.huasheng.cn/studio/52)。想直接做视频？[花生网页版](https://www.huasheng.cn)无需安装。
+
+## 安装
+
+用 **DeepSeek Harness**？按[花生插件指南](https://github.com/huasheng-labs/dsh-huasheng#安装)开始，插件自带 hs。
+
+打开电脑上的 **Codex、Claude Code 或 Cursor**，把这段发给能在本机运行命令的助手。如果助手只能聊天，展开下方的「自己安装」。
+
+```text
+帮我安装花生命令行 hs。
+如果没装，请用 GitHub 官方仓库
+huasheng-labs/huasheng-cli
+中适合本机的安装脚本。
+用 hs --version 验证并告诉我版本。
+先不登录、不建项目、不花积分。
+```
+
+<details>
+<summary>自己安装 · 选择电脑系统或 npm</summary>
+
+把对应的命令复制到电脑上的终端里执行，任选一种即可。
+
+**macOS / Linux**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.sh | sh
+```
+
+**Windows PowerShell**
+
+```powershell
+irm https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.ps1 | iex
+```
+
+**Windows CMD**　装好后新开一个 CMD 窗口。
+
+```bat
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.ps1 | iex"
+```
+
+**[npm](https://www.npmjs.com/package/@huasheng-labs/hs)**
+
+```sh
+npm install -g @huasheng-labs/hs
+```
+
+装好后，在终端里查版本。
+
+```sh
+hs --version
+```
+
+[查看完整安装指南](docs/install.md)
+
+</details>
+
+**看到 `hs` 和版本号就装好了。** 安装器提示登录时可以先跳过。下面的练习不用登录，也不花积分。
+
+<details>
+<summary>装好了，却提示找不到 hs？</summary>
+
+如果你用的是官方安装脚本，可以直接从默认安装位置运行 hs。
+
+**macOS / Linux**
+
+```sh
+~/.hs/bin/hs --version
+```
+
+**Windows**　重新打开 PowerShell 后运行。
+
+```powershell
+& "$HOME\.hs\bin\hs.exe" --version
+```
+
+看到版本号就说明安装成功。可以先用上面的完整路径替换后文的 `hs`，或按[安装指南](docs/install.md#安装)检查 PATH。已经打开的助手可能需要重启。
+
+</details>
+
+## 把企鹅换成松鼠
+
+把这段发给刚才的助手，查查[企鹅样片](https://www.huasheng.cn/studio/52)用的工作流（Flow），再换个主角试写分镜。
+
+```text
+运行 hs flow show 52。
+如果失败，告诉我原因并停下。
+告诉我查到的工作流名称和材质，
+再为这个故事写三个纸艺定格镜头。
+松鼠藏好最后一颗松果，转身却发现
+每棵树都长得一样。
+别上传、建项目或花积分。
+```
+
+自己用终端时，运行下面的命令查看工作流介绍。
+
+```sh
+hs flow show 52
+```
+
+你会看到 **万物定格动画**，简介里提到纸艺、粘土和毛毡。分镜由助手试写，这一步还没有生成视频。
+
+## 接下来，你想做什么？
+
+- **[把这条短片做出来](#做一条视频)**　用现成的 Flow，或自己选镜头。
+- **[把拍法做成自己的 Flow](#开发一个-flow)**　换个故事，保留每次开拍前的审稿规则。
 
 <a name="做视频"></a>
 
 ## 做一条视频
 
-[企鹅送石头](https://www.huasheng.cn/studio/52)是一条定格短片。把下面这段话发给 [AI 助手](docs/connect.md)，或在终端里自己试试。
+准备好制作时，先[登录花生](docs/install.md#登录)。想让助手直接调用花生工具，还可以[接入助手](docs/connect.md)。
+
+<details>
+<summary>登录与连接检查 · 交给助手或自己运行</summary>
 
 ```text
-松鼠藏好松果，转身却认不出那棵树。
-帮我用花生写三个定格镜头。
-比较标准版和现成的 Flow 52。
-查不到就告诉我。
-别上传、建项目或花积分。
+运行 hs auth login，给我登录链接。
+等我在浏览器确认后，用 hs account
+查余额。按 hs docs read connect
+的说明把花生接入当前客户端。
+需要重开会话就告诉我。
+不要建项目或花积分。
 ```
 
-想自己挑镜头、先看报价，选[标准版分步制作](docs/videos/standard.md)。想沿用样片的拍法，选[使用已有 Flow](docs/videos/with-a-flow.md)。
+自己操作时，在终端运行这两条命令。登录由你本人在浏览器的 B 站授权页确认。
+
+```sh
+hs auth login
+hs account
+```
+
+看到余额说明账号可用。接入助手后，另开一个对话[检查连接](docs/connect.md#检查连接)。
+
+</details>
+
+要沿用企鹅样片的拍法，选[使用已有 Flow](docs/videos/with-a-flow.md)。想自己挑镜头、先看报价，选[标准版分步制作](docs/videos/standard.md)。
 
 <details>
 <summary>自己查找 Flow · 无需登录</summary>
@@ -121,61 +242,6 @@ cd animal-stories
 **开发页创建项目和对话会扣积分。** 愿意试用时，在 Chrome 中打开本次预览地址，换题试一次，再检查定稿有没有被改写。
 
 [调试](docs/flows/debugging.md) · [提交审核与公开](docs/flows/publishing.md) · [升级工程](docs/flows/upgrading.md) · [Flow 开发手册与完整示例](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/README.md)
-
-## 安装
-
-[DeepSeek Harness 插件](https://github.com/huasheng-labs/dsh-huasheng#安装)自带 hs，无需另装。用 Codex、Claude Code 或 Cursor 时，把这段发给能在本机执行命令的 Agent。
-
-```text
-先检查本机有没有花生命令行 hs。
-缺少时再安装。
-按官方指南选择适合本机的方式。
-https://github.com/huasheng-labs/huasheng-cli/blob/main/docs/install.md
-用 hs docs read connect --lang zh
-查接入方法，帮我接好当前客户端。
-如需重开会话请告诉我。
-用 hs auth login 给我登录地址。
-等我确认后用 hs account 查余额。
-不要创建项目或花积分。
-```
-
-登录由你本人在浏览器的 B 站授权页确认。接入后，请在新会话里[检查连接](docs/connect.md#检查连接)。
-
-<details>
-<summary>自己安装 · 按系统任选一种</summary>
-
-**macOS / Linux**
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.sh | sh
-```
-
-**Windows PowerShell**
-
-```powershell
-irm https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.ps1 | iex
-```
-
-**Windows CMD**　装好后新开一个 CMD 窗口。
-
-```bat
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.ps1 | iex"
-```
-
-**[npm](https://www.npmjs.com/package/@huasheng-labs/hs)**
-
-```sh
-npm install -g @huasheng-labs/hs
-```
-
-登录后核对账号和积分余额。
-
-```sh
-hs auth login
-hs account
-```
-
-</details>
 
 <a name="文档"></a>
 
