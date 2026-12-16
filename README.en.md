@@ -1,37 +1,41 @@
-# Huasheng CLI (hs)
+![Huasheng CLI (hs) · Filming a squirrel in autumn](.github/assets/studio.webp)
 
-Turn a script into a video or turn your way of making videos into a reusable Flow. Work in your terminal or ask an agent to run hs for you.
+<div align="center">
 
-**[Make a video](#make-a-video)** · **[Build a Flow](#build-a-flow)** · [All commands](docs/reference/cli.en.md) · [简体中文](README.md)
+Make videos and build Flows with **hs**, in your terminal or with an AI agent.
 
-New here? [Install and sign in](docs/install.en.md) · [Connect your agent](docs/connect.en.md) · [Watch a sample](https://www.huasheng.cn/studio/52)
+[Install](#install) · **[Video](#make-a-video)** · **[Flow](#build-a-flow)** · [CLI](docs/reference/cli.en.md) · [中文](README.md)
+
+</div>
 
 ## Make a video
 
-To choose shots and see a quote before approving production, [make a standard video step by step](docs/videos/standard.en.md). To try a new character in a style you like, [use an existing Flow](docs/videos/with-a-flow.en.md).
-
-Ask your agent for a draft storyboard and a list of anything still missing.
+Watch [a stop-motion short about two penguins](https://www.huasheng.cn/studio/52). Now ask [your agent](docs/connect.en.md) to try a different lead.
 
 ```text
-Plan a Huasheng stop-motion short
-about a squirrel hiding a pine cone.
-Draft three shots first.
-Help me choose standard or a Flow.
-Check Flow 52. Flag any unknowns.
-Don't upload, create a project
-or spend credits.
+A squirrel hides a pine cone
+and forgets which tree
+to look under. Plan three
+stop-motion shots.
+Compare standard mode
+with Flow 52. Flag unknowns.
+No uploads, new projects
+or credit use.
 ```
 
-If hs is installed, look up the Flow yourself. **No sign-in required.**
+To pick individual shots and see a quote, [make a standard video step by step](docs/videos/standard.en.md). To reuse the style of a sample, [use an existing Flow](docs/videos/with-a-flow.en.md).
+
+<details>
+<summary>Find a Flow in your terminal · No sign-in required</summary>
 
 ```sh
 hs flow ls --search "定格"
 hs flow show 52 --json
 ```
 
-Flows spend credits as they run. For standard videos, `hs make` automatically approves production. Read [how credits work](docs/videos/credits.en.md) first.
+</details>
 
-Use the original project ID to revise this episode. For the next one, reuse the approach and start a new project. [Edit standard clips](docs/videos/standard.en.md#edit-clips) · [Continue a Flow conversation](docs/videos/with-a-flow.en.md#the-conversation-loop) · [Export an MP4](docs/videos/export-and-publish.en.md)
+Flows spend credits as they run. For standard videos, `hs make` automatically approves production. [How credits work](docs/videos/credits.en.md)
 
 <details>
 <summary>Start production with an agent or in your terminal</summary>
@@ -65,9 +69,13 @@ If the Flow asks a question, follow its instructions to reply, then resume with 
 
 </details>
 
+Use the original project ID to revise this episode. For the next one, reuse the approach and start a new project. [Edit standard clips](docs/videos/standard.en.md#edit-clips) · [Continue a Flow conversation](docs/videos/with-a-flow.en.md#the-conversation-loop) · [Export an MP4](docs/videos/export-and-publish.en.md)
+
 ## Build a Flow
 
-Start with an idea for a series. [Follow the first tutorial](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/tutorials/quickstart.en.md) · [Look up hs development commands](docs/flows.en.md)
+If you want to approve every script before recording, make that a rule in your Flow.
+
+[Follow the first tutorial](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/tutorials/quickstart.en.md) · [Look up hs development commands](docs/flows.en.md)
 
 ```text
 Design a Huasheng Flow called

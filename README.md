@@ -1,37 +1,40 @@
-# 花生命令行 hs
+![花生命令行 hs · 花生在秋天的树林里拍松鼠](.github/assets/studio.webp)
 
-用一个工具做两件事。把一份稿子做成视频，或者把你做视频的方法写成可以反复使用的 Flow。可以直接用终端，也可以把任务交给 Agent。
+<div align="center">
 
-**[做一条视频](#做一条视频)** · **[开发 Flow](#开发一个-flow)**　·　[全部命令](docs/reference/cli.md) · [English](README.en.md)
+用 **hs** 做视频，也能开发 Flow。
 
-第一次用？[安装与登录](docs/install.md) · [接入你的 Agent](docs/connect.md) · [看样片](https://www.huasheng.cn/studio/52)
+[安装](#安装) · **[做视频](#做一条视频)** · **[开发 Flow](#开发一个-flow)** · [命令](docs/reference/cli.md) · [EN](README.en.md)
+
+</div>
 
 <a name="做视频"></a>
 
 ## 做一条视频
 
-想自己挑镜头、确认制作前看报价，选[标准版分步制作](docs/videos/standard.md)。喜欢一种拍法，想换个主角，选[使用已有 Flow](docs/videos/with-a-flow.md)。
-
-发给 Agent 试试，先拿到分镜草案和还缺的材料。
+[企鹅送石头](https://www.huasheng.cn/studio/52)是一条定格短片。把下面这段话发给 [AI 助手](docs/connect.md)，或在终端里自己试试。
 
 ```text
-用花生拍松鼠藏松果的定格短片。
-先写三个镜头。
-帮我选标准版或现成 Flow。
-核对 Flow 52，查不到就说明。
-不上传、不建项目、不花积分。
+松鼠藏好松果，转身却认不出那棵树。
+帮我用花生写三个定格镜头。
+比较标准版和现成的 Flow 52。
+查不到就告诉我。
+别上传、建项目或花积分。
 ```
 
-已装 hs 可以自己查，**这一步不用登录**。
+想自己挑镜头、先看报价，选[标准版分步制作](docs/videos/standard.md)。想沿用样片的拍法，选[使用已有 Flow](docs/videos/with-a-flow.md)。
+
+<details>
+<summary>自己查找 Flow · 无需登录</summary>
 
 ```sh
 hs flow ls --search "定格"
 hs flow show 52 --json
 ```
 
-用 Flow 制作时会按实际使用扣积分。标准版一键 `hs make` 会自动确认制作。先看[积分规则](docs/videos/credits.md)。
+</details>
 
-改这一期，带上原项目号。拍下一期，沿用做法，另开项目。[编辑标准版](docs/videos/standard.md#编辑分镜) · [继续 Flow 对话](docs/videos/with-a-flow.md#对话循环) · [导出 MP4](docs/videos/export-and-publish.md)
+用 Flow 制作时会按实际使用扣积分。标准版一键 `hs make` 会自动确认制作。[查看积分规则](docs/videos/credits.md)
 
 <details>
 <summary>开始制作 · 交给 Agent 或自己运行</summary>
@@ -63,11 +66,15 @@ hs make --flow 52 --script "松鼠藏松果" --out ./out.mp4
 
 </details>
 
+改这一期，带上原项目号。拍下一期，沿用做法，另开项目。[编辑标准版](docs/videos/standard.md#编辑分镜) · [继续 Flow 对话](docs/videos/with-a-flow.md#对话循环) · [导出 MP4](docs/videos/export-and-publish.md)
+
 <a name="做工作流"></a>
 
 ## 开发一个 Flow
 
-可以直接从一份栏目构想开始。[跟着第一课做](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/tutorials/quickstart.md) · [查 hs 开发命令](docs/flows.md)
+如果每期都要先审稿再配音，就把这条规则写进 Flow。
+
+[跟着第一课做](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/tutorials/quickstart.md) · [查 hs 开发命令](docs/flows.md)
 
 ```text
 设计花生 Flow《动物小剧场》。
@@ -120,7 +127,8 @@ cd animal-stories
 [DeepSeek Harness 插件](https://github.com/huasheng-labs/dsh-huasheng#安装)自带 hs，无需另装。用 Codex、Claude Code 或 Cursor 时，把这段发给能在本机执行命令的 Agent。
 
 ```text
-先检查本机有没有花生命令行 hs，缺少时再安装。
+先检查本机有没有花生命令行 hs。
+缺少时再安装。
 按官方指南选择适合本机的方式。
 https://github.com/huasheng-labs/huasheng-cli/blob/main/docs/install.md
 用 hs docs read connect --lang zh
