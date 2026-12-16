@@ -2,9 +2,9 @@
 
 [English](publishing.en.md) · **简体中文**
 
-发布前怎么检查包、写详情页和管理版本，见 huasheng-flows 仓库里的指南：
+提交前先[检查包内容并写好详情页](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/guides/publishing.md)。`hs flow pack` 只检查和打包。下面的审核和公开流程从 hs 0.7.6 开始采用。用 `hs version` 确认版本，运行 `hs docs read flows/publishing --lang zh` 查看本机说明。
 
-<https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/publishing.md>
+> **只查进度时**　用 `hs flow show <flow-id>` 查看状态，或在原工程目录运行 `hs flow publish --resume` 跟进上次提交。再次提交或编辑可能替换仍在审核的版本。
 
 ## 一次发布走完的几步
 
@@ -19,13 +19,7 @@
 | 不带 `--auto-release`（默认） | 待公开 | 只有你。先自己用它做一条视频看效果 |
 | 带 `--auto-release` | 直接公开 | 网站上所有人 |
 
-没通过时会说明是谁决定的：机器审核、人工审核、管理员，还是平台原因（审核服务异常、投递失败），并给出理由。
-
-**做视频测试就用默认的待公开**：它已经是一个正式的版本，只是别人看不到。自己试过没问题，再公开：
-
-```bash
-hs flow release 123
-```
+第一次测试建议保留默认设置，先查看审核状态，再[用新版试做一条视频](#用自己的工作流测一条视频)，满意后再[公开](#公开下架与再次发布)。
 
 ## 第一次发布
 
@@ -66,7 +60,7 @@ hs flow publish --cover ./cover.png --name "Science in a minute" --summary "One-
 
 更早的版本只在版本记录里显示，你不能再操作：`history` 是 History（历史版本，以前通过、现在不是公开版），`rejected` 是 Rejected（审核失败），`superseded` 是 Superseded（已被取代）。要回到旧版本请联系花生。
 
-没通过时 `publish` 报错，错误带 `review_source`（由谁决定）和 `review_reason`（理由原文）：
+没通过时查看 `publish` 报错里的 `review_source` 和可见的 `review_reason`。
 
 | 错误码 | 谁决定 | 怎么办 |
 |---|---|---|
@@ -80,14 +74,14 @@ hs flow publish --cover ./cover.png --name "Science in a minute" --summary "One-
 **交给 AI**：把这段发给已接入 hs 的编程助手：
 
 ```text
-查一下我的工作流［工作流 ID］发布到哪一步了：在工程目录用 hs flow publish --resume 跟进审核，或者用 hs flow show ［工作流 ID］、hs flow ls --mine 查看。告诉我 version_code、stage，没通过时把 review_source 和 review_reason 原样给我。不要重新发布。
+查一下我的工作流［工作流 ID］发布到哪一步了：在工程目录用 hs flow publish --resume 跟进审核，或者用 hs flow show ［工作流 ID］、hs flow ls --mine 查看。告诉我 version_code、stage，没通过时告诉我 review_source 和可见的 review_reason。不要重新发布。
 ```
 
 **自己动手**：如果返回 `reviewing`，稍后运行 `hs flow publish --resume` 跟进审核。它不会重新打包、上传或提交新版本。用 `hs flow show <flow-id>` 或 `hs flow ls --mine` 查看当前状态：对你自己的工作流，`show` 总是显示最新版本的状态和没通过的理由，已有公开版本时也一样。
 
 ## 用自己的工作流测一条视频
 
-新版本机审通过后（审核中、待公开）就是给你测试用的。
+新版本通过机审、进入审核中或待公开状态后，作者即可试用。**试做视频会消耗积分。** 用 `hs account` 核对余额，再决定是否继续。
 
 **交给 AI**：把这段发给已接入 hs 的编程助手：
 

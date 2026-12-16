@@ -2,8 +2,8 @@
 
 [简体中文](sdk.md) · **English**
 
-This reference has moved to the [huasheng-flows](https://github.com/huasheng-labs/huasheng-flows) repository and is maintained there:
+Read `sdkVersion` in `flow.runtime.json`. Under the project’s `node_modules/huasheng-flow-sdk/`, consult `docs/DEVELOPMENT.en.md`, `docs/PLUGIN-SPEC.en.md` and `docs/PROJECT-SNAPSHOT.en.md` where available. For function signatures, use the declarations named by `types` in the package manifest.
 
-<https://github.com/huasheng-labs/huasheng-flows/blob/main/reference/README.en.md>
+If dependencies are missing, find the matching version in the index below. For publishing and review, use `hs docs read flows/publishing` for your installed hs version. Run `hs flow upgrade --check` before upgrading.
 
-For an existing Flow, the docs and type declarations installed under `node_modules/huasheng-flow-sdk/` in the project take precedence. For what each `hs flow` command does during development, see [Develop a Flow with hs](../../flows.en.md).
+[SDK specifications and types by version](https://github.com/huasheng-labs/huasheng-flows/blob/main/reference/README.en.md) · [Develop a Flow with hs](../../flows.en.md)

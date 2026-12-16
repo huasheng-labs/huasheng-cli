@@ -20,7 +20,7 @@ Use [Huasheng](https://www.huasheng.cn) in **DeepSeek Harness, Codex, Claude Cod
 | What do you want to deliver? | Do it yourself | Delegate to AI |
 |---|---|---|
 | An MP4 | [Make a video step by step](docs/videos/standard.en.md): review the storyboard, choose footage, approve and export | [Delegate a video](docs/videos/quickstart.en.md): give the audience, script and boundaries; ask for the finished cut |
-| A reusable Flow | [Start with a template](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/quickstart.en.md): edit the director instructions, preview locally and check the package | [Delegate development](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/quickstart.en.md#give-your-coding-agent-a-brief): specify inputs and outputs and ask for a project you can test |
+| A reusable Flow | [Start with a template](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/tutorials/quickstart.en.md): edit the director instructions, preview locally and check the package | [Delegate development](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/tutorials/quickstart.en.md): specify inputs and outputs and ask for a project you can test |
 
 Both routes use the same hs. [Install and sign in](docs/install.en.md) to work directly; [connect DeepSeek Harness, Codex or Claude Code](docs/connect.en.md) only if you want an assistant to act for you.
 
@@ -97,14 +97,14 @@ to.
 **Delegate to AI**: send this to a coding assistant connected to hs:
 
 ```text
-I want to build a Huasheng Flow: [what video it makes, what input users give, what it returns]. Run hs docs read flows first to learn the hs flow commands, then create the project with hs flow init, start it locally with hs flow dev and give me the web address to try. Creating projects and chatting on the development page spends credits, so ask me first. Do not publish.
+Build a Huasheng Flow here. Users provide [input] and get [output]. Wait for confirmation at [step]. Run hs docs read flows first. Create the Flow with hs flow init science-video and stop if that directory exists. Adapt the starter and check the pinned SDK before using its APIs. Run hs flow dev and give me the URL. Do not add --script, interact with the page or spend credits for me. Once I finish testing, run the project checks, stop this dev session and run hs flow pack. Return the project path, check results and anything still unverified. Do not publish.
 ```
 
-**Do it yourself**:
+**Do it yourself**　Start in a directory with no existing `science-video` subdirectory. Creating projects and chatting on the development page spend credits.
 
 ```bash
-hs flow init my-flow
-cd my-flow
+hs flow init science-video
+cd science-video
 hs flow dev
 ```
 

@@ -2,8 +2,8 @@
 
 [简体中文](platform-rules.md) · **English**
 
-This guide has moved to the [huasheng-flows](https://github.com/huasheng-labs/huasheng-flows) repository and is maintained there:
+Read the versions in `flow.runtime.json` and check timeouts, directories and packaging limits in the project’s `node_modules/huasheng-flow-sdk/docs/PLUGIN-SPEC.md`.
 
-<https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/platform-rules.en.md>
+After `hs flow pack`, check the file list for every entry point declared in `.mcp.json` and exclude credentials, user data and test assets.
 
-For what each `hs flow` command does during development, see [Develop a Flow with hs](../flows.en.md).
+[Check platform limits](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/guides/platform-rules.en.md) · [Develop a Flow with hs](../flows.en.md)

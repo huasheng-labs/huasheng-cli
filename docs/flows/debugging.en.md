@@ -2,8 +2,8 @@
 
 [简体中文](debugging.md) · **English**
 
-This guide has moved to the [huasheng-flows](https://github.com/huasheng-labs/huasheng-flows) repository and is maintained there:
+Record the output of `hs version`, the failing command and its error code. Check that Chrome has the current dev URL and that `hs flow shell <session-id>` came from the same session. Restart dev after source changes.
 
-<https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/debugging.en.md>
+Look up errors offline with `hs docs read reference/errors`. Remove credentials, signed URLs and user data before sharing logs.
 
-For what each `hs flow` command does during development, see [Develop a Flow with hs](../flows.en.md).
+[Find session logs and diagnose snapshot errors](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/guides/debugging.en.md) · [Develop a Flow with hs](../flows.en.md)

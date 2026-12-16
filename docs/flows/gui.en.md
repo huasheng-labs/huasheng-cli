@@ -2,8 +2,8 @@
 
 [简体中文](gui.md) · **English**
 
-This guide has moved to the [huasheng-flows](https://github.com/huasheng-labs/huasheng-flows) repository and is maintained there:
+A card collects a decision. Save it with the current plan ID in the project so that a button click and a chat reply can act on the same plan.
 
-<https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/gui.en.md>
+Confirm once and reload. Check that the decision persists, an old card cannot overwrite a newer plan, and a second click does not start production again.
 
-For what each `hs flow` command does during development, see [Develop a Flow with hs](../flows.en.md).
+[Build a storyboard confirmation card](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/guides/gui.en.md) · [Develop a Flow with hs](../flows.en.md)

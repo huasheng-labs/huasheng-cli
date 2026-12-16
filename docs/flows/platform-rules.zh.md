@@ -2,8 +2,8 @@
 
 [English](platform-rules.en.md) · **简体中文**
 
-这篇指南已移到 [huasheng-flows](https://github.com/huasheng-labs/huasheng-flows) 仓库，之后只在那里更新：
+查看 `flow.runtime.json` 锁定的版本，在工程的 `node_modules/huasheng-flow-sdk/docs/PLUGIN-SPEC.md` 中核对超时、目录和打包限制。
 
-<https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/platform-rules.md>
+执行 `hs flow pack` 后，检查 `.mcp.json` 里声明的入口是否都在文件清单内，排除凭据、用户数据和测试素材。
 
-`hs flow` 各命令在开发过程中的作用见[用 hs 开发工作流](../flows.md)。
+[检查平台限制](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/guides/platform-rules.md) · [用 hs 开发工作流](../flows.md)

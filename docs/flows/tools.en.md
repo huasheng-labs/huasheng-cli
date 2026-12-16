@@ -2,8 +2,8 @@
 
 [简体中文](tools.md) · **English**
 
-This guide has moved to the [huasheng-flows](https://github.com/huasheng-labs/huasheng-flows) repository and is maintained there:
+Check whether an existing tool already does the job. For a new tool, verify its inputs and outputs against the project’s installed `huasheng-flow-sdk` types and tell the director when to call it. Use mock results first if production would spend credits.
 
-<https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/tools.en.md>
+For the starter project, run `bun run typecheck` in the `hs flow shell <session-id>` printed by dev.
 
-For what each `hs flow` command does during development, see [Develop a Flow with hs](../flows.en.md).
+[Add tools, narration and media](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/guides/tools.en.md) · [Develop a Flow with hs](../flows.en.md)

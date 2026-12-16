@@ -2,9 +2,9 @@
 
 [简体中文](publishing.md) · **English**
 
-How to check the package, write the detail page and manage versions before publishing is covered by the guide in the huasheng-flows repository:
+Before submitting, [inspect the package and write the detail page](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/guides/publishing.en.md). `hs flow pack` only checks and packs the Flow. The review and publication process described here was introduced in hs 0.7.6. Check `hs version` and read `hs docs read flows/publishing` for your installed version.
 
-<https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/publishing.en.md>
+> **Just checking progress?** Use `hs flow show <flow-id>` to check the status or `hs flow publish --resume` in the original directory to follow the previous submission. Publishing or editing again may replace a version still under review.
 
 ## The steps of one publication
 
@@ -19,13 +19,7 @@ How to check the package, write the detail page and manage versions before publi
 | Without `--auto-release` (the default) | Pending publish | You alone. Make a video with it and see how it does |
 | With `--auto-release` | Public straight away | Everyone on the website |
 
-A version that does not pass says who decided (machine review, human review, an administrator, or a platform problem such as the review service failing) and why.
-
-**Use the default pending-publish version for testing.** It is a real version of your Flow; other people just cannot see it. When you are happy with what it produces, make it public:
-
-```bash
-hs flow release 123
-```
+For the first test, leave automatic publication off. Check the review status and [try your own version](#test-a-video-with-your-own-flow) before you [make it public](#making-it-public-taking-it-down-publishing-again).
 
 ## First publication
 
@@ -66,7 +60,7 @@ To you a Flow has two versions only: the **public version** (the one everyone us
 
 Older versions only appear in the version history, and you cannot act on them: `history` is History (passed earlier, not the public version now), `rejected` is Rejected and `superseded` is Superseded. Contact Huasheng to go back to an older version.
 
-A version that does not pass makes `publish` fail with an error that carries `review_source` (who decided) and `review_reason` (the reason, verbatim):
+If `publish` fails during review, check `review_source` and any available `review_reason` in the error.
 
 | Error code | Who decided | What to do |
 |---|---|---|
@@ -80,14 +74,14 @@ You can publish again while the new version is not public yet (Checking, In revi
 **Delegate to AI**: send this to a coding assistant connected to hs:
 
 ```text
-Check how far my Flow [Flow ID] has got: follow the review with hs flow publish --resume in the project directory, or check with hs flow show [Flow ID] and hs flow ls --mine. Tell me the version_code and stage, and if it did not pass give me the review_source and review_reason exactly. Do not publish again.
+Check how far my Flow [Flow ID] has got: follow the review with hs flow publish --resume in the project directory, or check with hs flow show [Flow ID] and hs flow ls --mine. Tell me the version_code and stage, and if it did not pass report review_source and review_reason if available. Do not publish again.
 ```
 
 **Do it yourself**: if it returns `reviewing`, run `hs flow publish --resume` later to follow the review. It does not pack, upload or submit a new version. Check the current state with `hs flow show <flow-id>` or `hs flow ls --mine`: for your own Flow, `show` always shows the newest version's state and the reason it did not pass, also while an older version is public.
 
 ## Test a video with your own Flow
 
-Once the new version passes machine review (In review or Pending publish), it is there for you to test.
+Once machine review passes (In review or Pending publish), you can test your new version. **Making a test video spends credits.** Check your balance with `hs account` before proceeding.
 
 **Delegate to AI**: send this to a coding assistant connected to hs:
 

@@ -2,16 +2,14 @@
 
 [English](upgrading.en.md) · **简体中文**
 
-升级时怎么核对迁移说明、改代码和回归测试，见 huasheng-flows 仓库里的指南：
-
-<https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/upgrading.md>
+先用 `hs version` 查看本机 hs 版本，再读工程 `flow.runtime.json` 中的 `sdkVersion` 和 `runtimeVersion`。需要调整代码时，按[迁移和回归指南](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/guides/upgrading.md)核对改动。
 
 ## hs 命令
 
 **交给 AI**：把这段发给已接入 hs 的编程助手：
 
 ```text
-检查工程目录［工程路径］里的工作流要不要升级：运行 hs flow upgrade --check，告诉我项目锁定的 SDK、运行时版本、推荐版本和迁移说明，标出要改代码的地方。只检查，不要改项目。我同意后，你先保存改动、停掉这个工程的所有 hs flow dev 会话，再运行 hs flow upgrade；成功后用 hs flow dev 让我在页面上试，再运行 hs flow pack 检查打包。不要发布。
+检查工程目录［工程路径］里的工作流要不要升级：运行 hs flow upgrade --check，告诉我项目锁定的 SDK、运行时版本、推荐版本和迁移说明，标出要改代码的地方。只检查，不要改项目。我同意后，你先保存改动、停掉这个工程的所有 hs flow dev 会话，再运行 hs flow upgrade；成功后用 hs flow dev 给我预览地址，让我自己试用。我试完后停掉本次 dev，再运行 hs flow pack 检查打包。不要花积分或发布。
 ```
 
 **自己动手**：更新 [hs](../install.md#更新) 不会改变工作流项目。在工程目录运行以下命令，对比项目锁定的 SDK 和运行时版本与本机 hs 推荐的版本：
@@ -30,4 +28,4 @@ hs flow upgrade
 
 hs 会在临时副本里安装依赖、做类型检查、构建并加载插件，全部通过后才更新项目文件。如果验证失败，按报错修正后重试。
 
-运行 `hs flow dev`，在页面上测试工作流。停止会话后，运行 `hs flow pack` 检查打包结果。本地升级不会自动发布；准备好后再[发布工作流新版本](publishing.md)。
+运行 `hs flow dev`，在页面上测试工作流。创建项目和对话会消耗积分。停止会话后，运行 `hs flow pack` 检查打包结果。本地升级不会自动发布；准备好后再[发布工作流新版本](publishing.md)。

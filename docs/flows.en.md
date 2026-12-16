@@ -2,91 +2,49 @@
 
 [简体中文](flows.md) · **English**
 
-A Flow is a reusable video creation program: its own agent, tools and editor integration, available to others on Huasheng once published. hs runs, packs, publishes and upgrades Flows on your computer. How to design and write a Flow is covered in the huasheng-flows repository.
+A Flow turns a way of making videos into a reusable program. Use hs to create a project, try it locally, check the package and submit it for review. If you only want one video, [use an existing Flow](videos/with-a-flow.en.md).
 
-> **Tutorials, SDK specifications, examples and components live in [huasheng-flows](https://github.com/huasheng-labs/huasheng-flows):**
->
-> - [Build your first Flow](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/quickstart.en.md): start with a template, or [give your coding agent a brief](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/quickstart.en.md#give-your-coding-agent-a-brief)
-> - [Development guides](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/README.en.md): project layout, snapshots, tools, cards, debugging, publishing and upgrading
-> - [SDK reference](https://github.com/huasheng-labs/huasheng-flows/blob/main/reference/README.en.md): specifications and type declarations for each SDK version
-> - Example Flows: [tier-list ranking video](https://github.com/huasheng-labs/huasheng-flows/tree/main/examples/tier-list), [news brief](https://github.com/huasheng-labs/huasheng-flows/tree/main/examples/news-brief)
-> - Shared components: [voice-picker](https://github.com/huasheng-labs/huasheng-flows/tree/main/packages/voice-picker)
+- **First Flow**　[Build a science Flow from a template](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/tutorials/quickstart.en.md) on your own or with a coding assistant.
+- **Existing project**　Open the source directory. Read `sdkVersion` in `flow.runtime.json` and consult the [SDK docs and types](flows/reference/sdk.en.md) installed in the project. The [development guides](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/README.en.md) cover individual tasks.
+- **Ready to ship**　Read about [review and publication](flows/publishing.en.md) or [upgrading the SDK and Runtime](flows/upgrading.en.md).
 
 ## What you need
 
-- hs, installed and signed in ([install](install.en.md))
-- Desktop Google Chrome. Other browsers are not supported for local development.
-- macOS 13 or later, or Windows x64 with WSL 2. Intel Macs are supported, but full local Flow
-  development has not yet been verified on Intel hardware.
+[Install hs and sign in](install.en.md). Local development requires desktop Google Chrome and macOS 13 or later or Windows x64 with WSL 2. Intel Macs are supported, but the full development process has not yet been verified on Intel hardware.
 
-The first start downloads a reusable local engine (several hundred MiB). Source stays in your project directory; hs keeps its own data under `~/.hs`.
+The first start downloads a reusable local engine (several hundred MiB). Source stays in your project directory. hs keeps its own data under `~/.hs`. **Creating projects and chatting on the development page spend credits.**
 
 ## Commands during development
 
-| Step | Command | What it does |
+| Step | Command | How to check the result |
 |---|---|---|
-| Create | `hs flow init <directory>` | Creates a narrated-video starter and installs its dependencies |
-| Try | `hs flow dev` | Runs in the foreground, opens the Huasheng development page and prints the session ID, Web URL and shell command; creating projects and chatting in dev spends credits |
-| Check | `hs flow shell <session-id>` | Opens a shell in the running dev session to run the project's own checks; dev runs a frozen copy, so restart it after editing the source |
-| Pack | `hs flow pack` | After you stop dev, builds and validates the package and lists its files; packing does not publish |
-| Publish | `hs flow publish` | Submits a new version for review; `--resume` follows the review, `--auto-release` goes public as soon as it passes, `hs flow release <id>` makes the new version public once it passed review. Once the new version passes machine review, the author can already create projects with it (`hs make --flow <id> --new-version`). See [Publishing](flows/publishing.en.md) |
-| Upgrade | `hs flow upgrade --check` | Compares the project's pinned SDK and Runtime with the versions your hs recommends; only without `--check` does it update, see [Upgrading a Flow project](flows/upgrading.en.md) |
+| Create | `hs flow init science-video` | The new directory has a narrated-video starter and pinned versions in `flow.runtime.json`. Skip this for an existing project. |
+| Try | Run `hs flow dev` in the Flow directory | Open this session’s URL in Chrome and check the director’s behavior. Restart dev after editing the source. |
+| Check | In another terminal, run the `hs flow shell <session-id>` printed by dev | Run project checks in the shell. The starter uses `bun run typecheck`. Edit files in the source directory on your computer. |
+| Pack | Exit the shell, stop this dev session and run `hs flow pack` in the source directory | Check the file list, entry points and warnings. Packing does not publish. |
+| Submit | `hs flow publish` | [Your first submission](flows/publishing.en.md#first-publication) requires a cover, name and summary. Record the Flow ID, version and review stage. |
+| Upgrade | `hs flow upgrade --check` | This only checks. Read the [upgrade steps](flows/upgrading.en.md) before deciding to update. |
 
-See the [command reference](reference/cli.en.md#flows) for every option. Publishing, remote edits and deleting a Flow are public or irreversible; give separate approval before a coding agent runs them.
+Each `hs flow dev` session runs a copy of the project as it was at startup. Once checks and packing pass, try a different input on the development page to verify the confirmation steps and the resulting video.
 
-## How to do each step
+## Delegate to a coding assistant
 
-Each step below has a message for a coding assistant and the commands to run yourself. An assistant that is unsure can read this page with `hs docs read flows`.
-
-### Create and try
-
-**Delegate to AI**: in the directory where you want the project, send this to a coding assistant connected to hs:
+[Connect your assistant](connect.en.md) and open a directory it may write to. Describe how the Flow should handle different inputs. Save the actual test request for the Huasheng development page.
 
 ```text
-I want to build a Huasheng Flow: [what video it makes, what input users give, what it returns]. Run hs docs read flows first. Create the project with hs flow init, start it locally with hs flow dev and give me the session ID and web address. Creating projects and chatting on the development page spends credits, so ask me before trying it. Do not publish.
+Develop a Huasheng Flow. Users provide [input] and get [output]. Wait for their confirmation at [step]. First run hs docs read flows. Edit the existing Flow in its source directory or create a new one with hs flow init science-video. Never overwrite an existing directory. Check the SDK docs and types installed in the project against the version pinned in flow.runtime.json.
+Run hs flow dev and give me the session ID and URL. Do not use --script, create a video project on my behalf, send messages or spend credits. Run the project checks in the matching hs flow shell. Wait for me to finish testing, stop this dev session, then run hs flow pack. Report the changes, check results, warnings and any behavior still unverified. Do not upgrade or publish.
 ```
 
-**Do it yourself**:
+## Find commands and next steps
 
-```bash
-hs flow init my-flow
-cd my-flow
-hs flow dev
-```
+Run `hs version` to check your installed version. `hs docs list` lists the guides bundled with it. Reading the guides requires no sign-in.
 
-`hs flow dev` runs in the foreground and prints the session ID, Web URL and shell command. Stop and restart dev after editing the source.
+| Task | Read offline |
+|---|---|
+| Get started or find project files | `hs docs read flows/quickstart` · `hs docs read flows/project` |
+| Debug or look up an error | `hs docs read flows/debugging` · `hs docs read reference/errors` |
+| Test a new version, follow review or go public | `hs docs read flows/publishing` |
+| Review SDK and Runtime upgrades | `hs docs read flows/upgrading` |
 
-### Check and pack
-
-**Delegate to AI**: send this to the coding assistant:
-
-```text
-Check the Flow in [project path]. While dev is running, use hs flow shell [session ID] to run the project's own checks. Then stop dev, run hs flow pack, and show me the package's file list and every warning. Pack only; do not publish.
-```
-
-**Do it yourself**:
-
-```bash
-hs flow shell <session-id>
-hs flow pack
-```
-
-### Publish
-
-**Delegate to AI**: send this to the coding assistant:
-
-```text
-Publish a new version of the Flow in [project path], without making it public automatically: run hs docs read flows/publishing first, then publish with hs flow publish and without --auto-release. Tell me the Flow ID, version number and stage. Always ask me before making it public to everyone.
-```
-
-**Do it yourself**: see [Publishing](flows/publishing.en.md).
-
-### Upgrade
-
-**Delegate to AI**: send this to the coding assistant:
-
-```text
-In [project path], run hs flow upgrade --check and tell me the project's pinned SDK and Runtime versions, the recommended versions and any changes that may need code edits. Only check; do not change the project. Upgrade only after I agree.
-```
-
-**Do it yourself**: see [Upgrading a Flow project](flows/upgrading.en.md).
+[Command reference](reference/cli.en.md#flows) · [News brief example](https://github.com/huasheng-labs/huasheng-flows/blob/main/examples/news-brief/README.en.md) · [Ranking example](https://github.com/huasheng-labs/huasheng-flows/blob/main/examples/tier-list/README.en.md) · [Voice picker](https://github.com/huasheng-labs/huasheng-flows/blob/main/packages/voice-picker/README.en.md)

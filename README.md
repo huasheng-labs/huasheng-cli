@@ -20,7 +20,7 @@
 | 你想交付什么？ | 自己动手 | 交给 AI |
 |---|---|---|
 | 一条 MP4 | [逐步做视频](docs/videos/standard.md)：自己看分镜、选画面、确认制作、导出 | [委托助手做视频](docs/videos/quickstart.md)：给受众、文稿和授权范围，让它交回成片 |
-| 一个可复用的工作流 | [从模板开始](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/quickstart.md)：自己改导演指令、本地预览、检查打包结果 | [委托助手开发](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/quickstart.md#把开发需求交给编程助手)：说清输入和预期输出，让它交回可验证的工程 |
+| 一个可复用的工作流 | [从模板开始](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/tutorials/quickstart.md)：自己改导演指令、本地预览、检查打包结果 | [委托助手开发](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/tutorials/quickstart.md)：说清输入和预期输出，让它交回可验证的工程 |
 
 两条路用同一套 hs。[安装并登录](docs/install.md)后，自己操作不需要连接 AI 客户端；想让助手执行，再[接入 DeepSeek Harness、Codex 或 Claude Code](docs/connect.md)。
 
@@ -95,14 +95,14 @@ hs make --flow 123 --script "A short video about space" --out ./video.mp4
 **交给 AI**：把这段发给已接入 hs 的编程助手：
 
 ```text
-我想开发一个花生工作流：［它做什么视频、用户给什么输入、交回什么］。先运行 hs docs read flows --lang zh 了解 hs flow 各命令，再用 hs flow init 建工程、hs flow dev 在本地跑起来，把网页地址给我试。开发页里创建项目和对话会花积分，先告诉我再做。不要发布。
+在当前目录开发一个花生工作流。用户给［输入］，工作流交回［结果］，在［步骤］等用户确认。先运行 hs docs read flows --lang zh。用 hs flow init science-video 新建工程，同名目录已存在就停下。按需求改模板，按工程锁定的 SDK 查接口。用 hs flow dev 启动预览，把地址给我。不要加 --script、替我在页面里操作或花积分。我试完后，检查工程，停掉本次 dev，再用 hs flow pack 检查打包结果。交回工程路径、检查结果和未验证项。不要发布。
 ```
 
-**自己动手**：
+**自己动手**　在一个没有同名子目录的位置新建工程。开发页创建项目和对话会消耗积分。
 
 ```bash
-hs flow init my-flow
-cd my-flow
+hs flow init science-video
+cd science-video
 hs flow dev
 ```
 
