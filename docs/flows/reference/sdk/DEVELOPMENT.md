@@ -1,6 +1,6 @@
 # Flow 作者开发手册
 
-SDK **0.6.28** 只说 MCP `2026-07-28`（server 用 `@modelcontextprotocol/server` 2.x），兼容两版语音识别网关。本文描述该版本代码，不代表你已安装的 CLI、工程或线上环境已经升级。首先检查工程 `package.json`、锁文件、实际 SDK 导出与 `flow.runtime.json`，使用对应版本；不删除版本锁定强行升级。
+SDK **0.6.30** 只说 MCP `2026-07-28`（server 用 `@modelcontextprotocol/server` 2.x），兼容两版语音识别网关。本文描述该版本代码，不代表你已安装的 CLI、工程或线上环境已经升级。首先检查工程 `package.json`、锁文件、实际 SDK 导出与 `flow.runtime.json`，使用对应版本；不删除版本锁定强行升级。
 
 本文给第一次开发 Flow 的人及其编程 Agent 使用。完整配置和协议见同包 `PLUGIN-SPEC.md`，接口见 `dist/index.d.ts`，时间轴字段见 `dist/mt-project.d.ts`。文中的文件格式标识必须保持原样；它们不是额外的软件安装要求。
 
@@ -68,7 +68,7 @@ my-flow/
 | --- | --- | --- |
 | Plugin | 源码、配置、Linux node_modules | 本机编辑，容器执行；当前容器挂载到 `/plugin` |
 | Project | 当前作品的业务数据、素材与会话 | 默认 `~/.hs/projects/<uuid>`；代码使用 `CLAUDE_PROJECT_DIR`，不要写死本地 pid 或宿主路径 |
-| User | 当前用户共享的数据和记忆 | 默认 `~/.hs/users/<uid>`；Runtime 提供 `FLOW_USER_DIR`（支持该契约的新版）；为空表示未配置，不猜路径。按 Flow ID 建子目录，多项目并发写入需要锁或原子更新 |
+| User | 测试用户的数据根：本技能的跨项目数据和记忆 | 默认 `~/.hs/users/<uid>`；插件的用户数据用 Runtime 提供的 `FLOW_USER_DIR`（在 `plugin-memory-data/<Flow ID>/data`），只属于「这个用户 × 本技能」，别的技能读写不到；为空表示未配置，不猜路径。多项目并发写入需要锁或原子更新。要在你的几个技能之间共享的数据用 `FLOW_SHARED_USER_DIR`，本地在 `plugin-shared-data/local`（本机所有 Flow 共用） |
 
 不指定位置的工具、缓存和日志归 hs 管理，默认在 `~/.hs`。模型工具进程与 provider 进程不共享内存，通过项目文件协作。不要把业务数据写进源码目录；不要在本机重新安装一份 macOS/Windows 依赖去覆盖 Linux node_modules。
 
@@ -182,7 +182,7 @@ const snapshot: ProjectSnapshot = {
 - 未完成画面可以用带 `duration` 的 placeholder 表达，不能把不存在的 URL 当已完成素材。
 - 铺满画布的节点要核对 `size` 和 `position`；默认中心锚点下 `[0,0]` 不是画布中心。
 - URL、项目相对路径和媒体白名单按 Runtime 契约处理；浏览器不能访问任意宿主绝对路径。
-- **官方工具返回的地址直接写进项目文件和快照；临时地址要在有效期内使用**：在有效期内提交进快照，平台收到时按来源转存到平台存储。插件自己要读文件内容、或过期后还要再用时，按自身情况选：有效期内下载到项目目录，或者过期后重新调工具取。沙箱里自己生成的文件先用 `oss_upload_presign` 上传，再写返回的 `url`（本机预览也可用项目相对路径和项目、用户目录内可读的绝对路径）。规则见 `PLUGIN-SPEC.md`「资源地址」。
+- **官方工具返回的地址直接写进项目文件和快照；临时地址要在有效期内使用**：在有效期内提交进快照，平台收到时按来源转存到平台存储。插件自己要读文件内容、或过期后还要再用时，按自身情况选：有效期内下载到项目目录，或者过期后重新调工具取。沙箱里自己生成的文件先用 `oss_upload_presign` 上传，再写返回的 `url`（本机预览也可用项目相对路径和项目目录、`FLOW_USER_DIR`、`FLOW_SHARED_USER_DIR` 内可读的绝对路径）。规则见 `PLUGIN-SPEC.md`「资源地址」。
 - 不声明平台尚不支持的节点编辑 capability；按钮出现不代表有对应实现。
 
 ## 7. 制作工具与模型提示词
@@ -313,7 +313,7 @@ hs flow ls --mine
 
 `hs flow pack` 先执行根目录 `flow.pack.json` 的 `build`，再按 `files`/`exclude` 选出发布内容，打成 zip（不含 `.git`、hs 的 `.flow/` 状态与容器里的开发依赖），最后按解压出的包检查插件规范，默认写到 `.flow/pack/`。没写 `flow.pack.json` 时继续用根目录 `.flowpackignore`；再没有就整目录。`huasheng-flow.json`（或旧项目的 `.claude-plugin/plugin.json`）和 `.mcp.json` 始终保留。新增凭据、本地数据或大文件时同步更新清单。包里不能有符号链接，不能带未获授权的字体。大包签名后直传平台存储，大小以服务端配置为准。旧 Runtime 仍可能在 20 MiB 处拒绝打包，更新 CLI 后请在已有项目运行 `hs flow upgrade`。`peanut.assets` 已不再生效。
 
-发布须用户任务授权及对应账号权限；审核通过即创建或更新公开版本。`publish` 自己重新执行构建与打包，不接收之前 pack 的 ZIP 参数。检查包内没有凭据、业务项目文件和用户数据；发布超时先用原工程 `flow publish --resume` 对账，不重复创建。最终用新发布版本做一次云端项目验证；涉及付费制作或导出，遵守用户任务范围。
+提交审核和公开版本前，分别确认用户授权及账号权限。用 `hs docs read flows/publishing --lang zh` 查看所装 hs 的审核、待公开与公开规则。`publish` 自己重新执行构建与打包，不接收之前 pack 的 ZIP 参数。检查包内没有凭据、业务项目文件和用户数据；发布超时先用原工程 `flow publish --resume` 对账，不重复创建。最终用新发布版本做一次云端项目验证；涉及付费制作或导出，遵守用户任务范围。
 
 ## 9. 交给编程 Agent 的任务
 

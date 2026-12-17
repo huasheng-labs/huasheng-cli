@@ -292,7 +292,7 @@ Failures received by the frontend, model, and plugin code carry a numeric error 
 - **-400 ~ -699 belong to the platform.** Use -1000 and below (`PLUGIN_CODE_MAX`) for plugin-specific codes, and document their meaning in your plugin docs. If a plugin result uses a platform-range code, the platform converts it to `-500` and logs a developer issue. Exceptions are codes SDK functions may throw to plugins and plugins may rethrow unchanged: `-400`, `-401`, `-403`, `-412`, `-422`, `-501`, `-502`, `-503`, `-504`, `-606`. The original code and retryable flag are preserved. `-404` is not included (the frontend hides all editing capabilities on `-404`); rethrowing a `-404` from `notifyFlowProjectUpdated()` produces `-500`.
 - **When a plugin process crashes**: the platform restarts it automatically with backoff, at most 3 times, then stops restarting for the current turn. When the next user message starts a turn, the platform relaunches it once; if it crashes again in that turn it is not restarted, and after surviving a whole turn it gets the normal restart budget back. Calls that fail during a crash get `-503`. If the process was terminated by the system and the sandbox's OOM kill count went up while it was running, the platform treats it as out of memory: the failure is `-510`, not retryable, and the user sees a message that there was too much to process. The same input will run out of memory again: do large batches (per-shot rendering, bulk image checks, decoding whole videos) in smaller parts and release what you have finished with. Crash records carry the exit reason, the last stderr lines and the sandbox memory (`server_restart` / `server_failed` in `[FLOW_LOG]`; the code is `-510` when memory ran out).
 - Types: `ErrorCode` is the union of all codes above; `FlowCode = 0 | ErrorCode | PluginCode` covers codes on the wire. Check plugin codes with `asPluginCode(n)`. `FlowProjectError` takes an ordinary `number` for `code`; your own codes need no type wrapper.
-- Register regular MCP tools with `server.registerTool(name, spec, withFlowErrors(handler))`. Import `withFlowErrors` from `huasheng-flow-sdk` (the template’s generated `src/tool-errors.ts` includes a same-name implementation). A standard MCP server converts uncaught exceptions to text; the wrapper preserves author-defined codes, retryable, and detail, and maps other exceptions to `-500`. Alternatively return an `isError` result with `structuredContent`. Throwing `FlowProjectError` from a bare `registerTool` callback loses the code: the agent sees `-500` and the error text. The SDK ships its own `@modelcontextprotocol/server`, distinct from the copy used by the plugin server, and cannot control the latter. Project data methods (`serveFlowProject`) already include this handling.
+- Register regular MCP tools with `server.registerTool(name, spec, withFlowErrors(handler))`. Import `withFlowErrors` from `huasheng-flow-sdk` (the template’s generated `src/tool-errors.ts` includes a same-name implementation). A standard MCP server converts uncaught exceptions to text; the wrapper preserves author-defined codes, retryable, and detail, and maps other exceptions to `-500`. Alternatively return an `isError` result with `structuredContent`. Do not rely on throwing `FlowProjectError` from a bare `registerTool` callback: the code survives only when the plugin and the SDK resolve the same copy of `@modelcontextprotocol/server`. If mismatched versions install two copies, the code is lost and the agent sees `-500` and the error text. Project data methods (`serveFlowProject`) already include this handling.
 - `new FlowProjectError(code, message, { retryable?, detail? })`: `retryable` defaults by code (table above); only developers see `detail`.
 - Failed tool results (edit methods, model tools, View calls) contain `{ code, message, retryable, detail? }` in `structuredContent` and `message` as the text of `content`. The model uses this to decide whether to retry or change approach. Frontend edits handle `code` and display `message` directly to the user.
 
@@ -423,6 +423,43 @@ ffmpeg -i in.mp4 -vf scale=720:-2 -y out.mp4
 - The model’s Bash tool defaults to a 2-minute timeout; increase timeout for long commands.
 - From plugin code, spawn a subprocess (e.g. Bun’s `Bun.spawn(['ffmpeg', ...])`) and pass the tool’s `signal` so user cancellation terminates it.
 
+## Browser (chrome-devtools)
+
+The sandbox image includes the `chrome-headless-shell` and `chrome-devtools` commands. Use them in Bash or plugin processes to open pages, read the console, take screenshots and run scripts while debugging HTML you will record:
+
+```sh
+chrome-devtools new_page "file://$PWD/cards/title/index.html"
+chrome-devtools take_screenshot 2 --filePath "$PWD/shots/title.png"
+```
+
+- Each session has one long-lived browser. It starts on the first call and closes when the session ends. All of the model's Bash commands and all plugin processes share it: pages persist across commands and processes, and a page a plugin process opens shows up in the model's `list_pages`, and the other way round. No background command is needed to keep it alive. The browser does not exit when idle: once you are sure the Flow's own scripts, tools and the model will no longer use it, you can run `chrome-devtools stop` to free its memory; the next call starts it again (`stop` closes the shared browser, and every open page goes with it). To stay out of each other's way, pass the same `--sessionId <name>` on every call to get a separate browser, and run `chrome-devtools --sessionId <name> stop` when done.
+- The browser, the model's Bash and plugin processes run in the same session shell and see the same files, `/tmp` and network: the project directory (`$CLAUDE_PROJECT_DIR`) is read-write and the plugin root is read-only; `/tmp` is cleared with the session, so keep pages and screenshots you need under the project directory. The browser can open a `localhost` server started by any of them. Relative paths resolve against the directory the browser started in (this is how chrome-devtools itself works), which may not be the caller's current directory; always use absolute paths.
+- `chrome-headless-shell` is the plain headless Chrome that `chrome-devtools` runs on; you can also run it directly for one-off jobs (such as `--screenshot`). In Bash, wrap it in `timeout`.
+- Record videos with the `html-to-video` command, which can use the GPU; do not record with browser screen capture.
+- WebGL pages (including three.js's default `WebGLRenderer`) use the shared browser with no flags: the sandbox browser renders on the CPU by default, slowly but correctly.
+- For pages that use WebGPU (three.js `WebGPURenderer`), start a separate browser with the flags below, and never start the shared browser with them: WebGL does not work under these flags (no WebGL2, blank output), and `start` restarts the shared browser and closes its pages. `--enable-unsafe-webgpu` alone is not enough: the WebGPU device is lost right away and the output is blank. Rendering runs on the CPU (SwiftShader): heavy effects hang it, so keep scenes light; `navigator.gpu` exists only on `https://`, `http://localhost` and `file://` pages.
+
+  ```sh
+  chrome-devtools --sessionId webgpu start --chrome-arg=--enable-unsafe-webgpu --chrome-arg=--enable-features=Vulkan --chrome-arg=--use-angle=vulkan --chrome-arg=--use-vulkan=swiftshader --chrome-arg=--use-webgpu-adapter=swiftshader --chrome-arg=--disable-vulkan-surface
+  ```
+
+  `start` exits once the browser is up (no need to follow it with `sleep infinity` or similar to keep it alive); the browser keeps running in the background. Pass `--sessionId webgpu` on later calls to it, without these flags, and run `chrome-devtools --sessionId webgpu stop` when done.
+
+When plugin code drives a browser itself (screenshots, rendering pages, reading the DOM), use the SDK subpath `huasheng-flow-sdk/browser`. It exports the same things as the full `puppeteer` package (a default `puppeteer` export plus named `launch`, `connect`, `executablePath` and so on, with types straight from `puppeteer-core`); the only difference is the default browser, the sandbox's `chrome-headless-shell`: `launch()` uses it unless you pass `executablePath`. Moving from `puppeteer` or `puppeteer-core` only changes the module name. Each call starts the plugin's own browser, not the shared one above; call `browser.close()` when done. `hs flow dev` and `hs flow shell` run in the sandbox image too, so they need no path; when you run the code directly on the host, that path does not exist, so pass your own Chrome path.
+
+```ts
+import { launch } from 'huasheng-flow-sdk/browser'
+
+const browser = await launch()
+try {
+  const page = await browser.newPage()
+  await page.setContent(html)
+  await page.screenshot({ path: `${process.env.CLAUDE_PROJECT_DIR}/cover.png` })
+} finally {
+  await browser.close()
+}
+```
+
 ## The html-to-video Command
 
 In Bash or a plugin process, use `html-to-video` to record a web page as video. Targets can be:
@@ -431,7 +468,7 @@ In Bash or a plugin process, use `html-to-video` to record a web page as video. 
 - A local directory: record its `index.html` with the directory as site root; relative paths to images, fonts, scripts, and styles work.
 - A local `.html` file: its containing directory becomes the site root.
 
-Local directories must be inside the project or user directory.
+Local directories must be inside the project directory, `FLOW_USER_DIR` or `FLOW_SHARED_USER_DIR`.
 
 ```sh
 html-to-video --help
@@ -463,7 +500,7 @@ Field validity periods follow the tool documentation (tool descriptions for the 
 
 - Production snapshots accept only platform media domains (`*.hdslb.com`, `*.bilivideo.com`, and platform storage domains), not local paths (the preview and rendering service cannot read sandbox files). Handling by source: permanent public-bucket URLs stay unchanged; asset-library and `video_generation` video/audio use internal URLs, re-signed on frontend read; others (`oss_upload_presign`, tts, generate_bgm, etc.) are copied to long-term storage. Only URLs needed for rendering are processed: `src` on video / audio / image nodes and subtitles. `userData.htmlUrl` is not copied; uploaded HTML expires with the upload bucket. Unreadable URLs (third-party sites, unregistered upos addresses) are rejected with the instruction “download first, then upload using `oss_upload_presign`.” When the agent calls `notify_flow_project_updated`, production waits up to 10 seconds for persistence and includes failure reasons in the tool result. For later failures the platform separately tells the agent, joining the current turn if active or opening a platform-notice turn if idle (only one turn per failure); no notification for deleted projects.
 - Upload sandbox-generated files (e.g. ffmpeg videos) with `oss_upload_presign`; after upload completes, write the returned `url` into the project file. Do not write a local path while the upload is pending. This URL is also temporary: submit it in a snapshot while valid so the platform can copy it. Maximum 5GB per file. To let another tool read it later (e.g. voiceover followed by `asr` only at publication), re-upload then instead of reusing an old stored URL. Do not re-render with `mt_to_video` just to obtain a permanent URL.
-- Local development snapshots also accept project-relative paths and absolute paths under the project or user directory.
+- Local development snapshots also accept project-relative paths and absolute paths under the project directory, `FLOW_USER_DIR` or `FLOW_SHARED_USER_DIR`.
 
 For pages recorded by `html-to-video`, use relative paths for files within the site and permanent HTTPS URLs for everything else.
 
@@ -594,16 +631,27 @@ The platform delivers images users attach in chat (finished-video preview screen
 - For attachments from the user’s asset library the reminder also includes an integer `asset_id`, usable directly with the `asset_*` tools below.
 - If the user previously chose a default music track and does not select music for a new project, the platform attaches that track on the first turn (`source: default_bgm`). The reminder labels it as default music, not a file sent this turn. Do not describe it to the user as “the track you uploaded.”
 
-## User’s Local Assets
+## User’s Assets and Cross-Project Data
 
-Users’ own assets live in two places:
+The user's own assets (videos, images and audio uploaded to Peanut) live in the asset library (My Assets) and are shared across projects: the model calls the official `asset_*` tools, and plugin code uses SDK functions such as `assetList` and `assetGet`.
 
-| | Asset library (My Assets) | NAS user directory |
-|---|---|---|
-| What it is | User-uploaded Peanut videos, images, and audio, shared across projects | The user’s own files, shared by all projects |
-| How to use | Official `asset_*` tools (direct model calls; plugin code uses SDK functions such as `assetList`, `assetGet`) | Model uses Read / Write / Bash; plugin processes use the path from environment variable `FLOW_USER_DIR` |
+User data your plugin keeps across projects (such as styles the user saved or column settings) goes in the directory given by the environment variable `FLOW_USER_DIR`:
 
-The host assigns `FLOW_USER_DIR`: when the local development host has a shared user directory configured, it points there. Otherwise it is empty, meaning the user directory is unavailable; do not guess a path from the uid. Multiple projects may write simultaneously: create a subdirectory per Flow ID and use locks or atomic updates for concurrent writes.
+- Its scope is this user × your skill: all of this user's projects made with your skill share it, other skills cannot read or write it, and your skill cannot reach theirs. The directory already belongs to your skill alone, so a per-Flow-ID subdirectory is no longer needed; existing ones keep working.
+- It is not the user's folder: users have no way to put files here. Their own files go through the asset library.
+- It is not a memory directory, so Claude Code does not put its files into the prompt. The model's file tools and Bash can also read and write it, so keep out anything the model must not see. The model's Bash does not have this variable; when the model needs the path, the plugin tells it.
+- The host assigns it, both online and in local `hs flow dev`. An empty value means this environment has none: do not guess a path from the uid; keep the data in the project.
+- Multiple projects may write at the same time, so use locks or atomic updates.
+
+When you publish several skills and they need to share this user's data (for example, images or videos saved by one skill that another skill also uses), write it in the directory given by the environment variable `FLOW_SHARED_USER_DIR`:
+
+- Its scope is this user × you as the author: whichever of your published skills the user runs, it sees the same directory. Other authors' skills cannot read or write it, and yours cannot reach theirs. The author is the account that published the skill; skills one person publishes from different accounts do not count as the same author.
+- Skills you test on pre share this directory with your live skills (pre and production share the user's storage), so data written by a pre-release version is read by the live version too. When you change a data format, keep it readable by old and new versions.
+- Several skills may read and write at the same time, so concurrency matters even more than in `FLOW_USER_DIR`: write a temporary file and rename it, or take a lock, and do not overwrite an index file wholesale over what another skill just wrote.
+- Use subdirectories by purpose (such as `library/`) instead of putting files straight into the root.
+- As with `FLOW_USER_DIR`: it is not the user's folder, it does not go into the prompt, the model's file tools and Bash can also read and write it, and the model's Bash does not have the variable.
+- An empty value means this environment has none (an old shared-NAS environment, or the platform could not resolve the author); fall back to `FLOW_USER_DIR` or the project. Local `hs flow dev` has no author, so every Flow run on your computer shares one directory (`~/.hs/users/<uid>/plugin-shared-data/local`).
+- Keep data that does not need to be shared across skills in `FLOW_USER_DIR`. The platform does not move existing data out of `FLOW_USER_DIR`; if you want it here, your plugin moves it.
 
 Asset library tools:
 
@@ -720,10 +768,10 @@ You can implement these messages by hand as in the default template, or use the 
 
 ```
 <plugin>/
-├── huasheng-flow.json           # Required: manifest (platform fields prefixed hs-)
+├── huasheng-flow.json           # Manifest (platform fields prefixed hs-); required by hs packaging, optional for web uploads (see “Defaults for uploaded packages”)
 ├── .claude-plugin/plugin.json   # Transitional: legacy format manifest (Runtime fallback)
 ├── .mcp.json                    # Optional: MCP server declarations
-├── settings.json                # Optional: select main agent (required in the new format; the main agent's model goes in its frontmatter)
+├── settings.json                # Optional: select main agent (the main agent's model goes in its frontmatter)
 ├── agents/<name>.md             # Optional: agent definition
 ├── skills/<name>/SKILL.md       # Optional: skill
 ├── commands/<name>.md           # Optional: slash command
@@ -751,7 +799,7 @@ Claude Code ignores `hs-` fields at load time, so the same plugin works in stock
 | `hs-thinking` | `huasheng-flow.json` | `{"type": "disabled"}` / `{"type": "enabled", "budget_tokens": 8000}` / `{"type": "adaptive"}` | Thinking mode switch; see "Model and Reasoning Settings" |
 | `hs-max-output-tokens` | `huasheng-flow.json` | Positive integer | Maximum output tokens per reply |
 | `hs-small-fast-model` | `huasheng-flow.json` | Model tier | Model for small background tasks (web summaries, title generation, etc.); defaults to main model |
-| `model` | Main agent frontmatter | Model tier: `hs-standard` / `hs-pro` / `hs-max` | **Required**: main agent's model; see "Model and Reasoning Settings" |
+| `model` | Main agent frontmatter | Model tier: `hs-standard` / `hs-pro` / `hs-max` | Main agent's model, `hs-standard` when omitted; see "Model and Reasoning Settings" |
 | `effort` | Main agent frontmatter | `low` / `medium` / `high` / `xhigh` / `max` | Reasoning depth (when reasoning enabled); defaults if omitted |
 
 - **Subagent models**: written in each agent file's `model` frontmatter (official Claude Code field). Omit or write `inherit` to match the main agent; write `opus` / `sonnet` / `haiku` per the table below; write a model tier (e.g. `hs-max`) to use that tier.
@@ -812,9 +860,20 @@ Apart from the platform extension fields (prefixed `hs-`), these are all officia
 
 **The Runtime reads `huasheng-flow.json` first and falls back to `.claude-plugin/plugin.json` when it is absent.** If both manifests exist during the transition, the Runtime uses only the new one; the old one remains for older Runtimes that do not recognize the new format. Packaging includes both manifests (see “Packaging Configuration”).
 
+**Defaults for uploaded packages**: packages uploaded from the web page or the operations console do not go through `hs flow pack`. The platform loads them with these defaults, and machine review accepts them:
+
+- `name` missing or invalid (for example Chinese): the plugin id is `skill-<skill ID>`. The plugin id names the run directory, the MCP tool prefix and the secret environment prefix; authors and users never see it
+- No manifest: if the package root (or its only subdirectory) has `SKILL.md`, or a `skills/`, `agents/` or `commands/` directory, it loads as a `huasheng-flow.json` with only `name`; machine review rejects packages with none of these
+- `SKILL.md` directly at the package root (no `skills/` directory and no `skills` in the manifest): the whole root is one skill, and the platform copies it into `skills/<plugin id>/` for Claude Code
+- Main model omitted: `hs-standard`; no main agent: Claude Code's default system prompt
+- File names that are not UTF-8 are decoded as GB18030 (the built-in compression on Chinese Windows writes names in the local encoding); a UTF-8 BOM at the start of a JSON config file is ignored
+- If the package root has no manifest or skill content but exactly one top-level directory does, that directory is the package root, and other files beside it (preview images, another copy of the zip, and so on) are not loaded; machine review rejects packages with more than one such directory
+
+`hs flow pack` still requires a manifest and a valid `name`: it names the package.
+
 | Field | Required | Description |
 | -------------------------------- | ---- | -------------------------------------------------------------------------- |
-| `name` | Yes | Plugin name. Lowercase letters, digits, and hyphens only; start with a letter or digit; maximum 64 characters |
+| `name` | Yes | Plugin name. Lowercase letters, digits, and hyphens only; start with a letter or digit; maximum 64 characters. For uploaded packages without a valid name the platform uses `skill-<skill ID>` |
 | `displayName` | No | UI display name; may include spaces and Chinese characters |
 | `version` | No | Version number |
 | `description` | No | One-sentence plugin description |
@@ -858,7 +917,7 @@ Higher tiers cost more Peanut Points. Build with `hs-standard` first, then upgra
 
 A session uses several model roles. The new format puts them in two places: the main agent's model and reasoning depth go in the main agent file's frontmatter (the file named by `agent` in `settings.json`); everything else goes in `hs-` fields of `huasheng-flow.json`.
 
-**Main agent file frontmatter** (`model` required):
+**Main agent file frontmatter** (`model` defaults to `hs-standard`):
 
 ```markdown
 ---
@@ -875,7 +934,7 @@ I am responsible for…
 
 | Field | Required | Description |
 | -------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `model` | Yes | Main agent model tier: `hs-standard` / `hs-pro` / `hs-max`. `inherit` / `opus` / `sonnet` / `haiku` are not allowed: the main agent has nothing to follow |
+| `model` | No | Main agent model tier: `hs-standard` / `hs-pro` / `hs-max`, `hs-standard` when omitted. `inherit` / `opus` / `sonnet` / `haiku` are not allowed: the main agent has nothing to follow |
 | `effort` | No | Reasoning depth: `low` / `medium` / `high` / `xhigh` / `max`. No effect while reasoning is disabled |
 
 **Platform fields in `huasheng-flow.json`**:
@@ -962,7 +1021,7 @@ Each key under `mcpServers` names a server. There are two kinds:
 
 Server names may contain only letters, digits, `_` and `-`, up to 64 characters. Both local and remote servers accept only the fields in their respective tables; extra fields prevent the plugin from loading. For `PATH`, `HOME`, `TMPDIR`, `LANG` and built-in `CLAUDE_*` variables in `env`, platform values take precedence.
 
-Local servers run in the sandbox. They see only the read-only plugin directory, project workspace, plugin data directory and this project’s session transcript directory; `/tmp` and HOME are private, initially empty directories. **The runtime contract is simply `command`/`args` in `.mcp.json`: the platform executes them as given, assumes no language, does not build, and does not require `dist`.** The hosted sandbox has no node_modules, so the template uses the build in `flow.pack.json` to bundle `src/<name>.ts` and its dependencies as `dist/<name>.js`. This is a template choice, not a runtime restriction. Dependencies must either be provided by the Runtime image (only bun and bash are guaranteed) or shipped in the package (retain the dependency directory in `.flowpackignore`, or build a self-contained artifact and point `.mcp.json` to it). Native modules must run on hosted Linux x64.
+Local servers run in the same session shell as the model’s CLI and Bash. They see only the read-only plugin directory, the project workspace (which contains the plugin data directory), this skill's memory and user data directory (which contains `FLOW_USER_DIR`), the user data directory shared by the same author's skills (`FLOW_SHARED_USER_DIR`) and the CLI’s session directory, not other projects', other skills' or other authors' data; `/tmp` and HOME are empty directories private to the session. **The runtime contract is simply `command`/`args` in `.mcp.json`: the platform executes them as given, assumes no language, does not build, and does not require `dist`.** The hosted sandbox has no node_modules, so the template uses the build in `flow.pack.json` to bundle `src/<name>.ts` and its dependencies as `dist/<name>.js`. This is a template choice, not a runtime restriction. Dependencies must either be provided by the Runtime image (only bun and bash are guaranteed) or shipped in the package (retain the dependency directory in `.flowpackignore`, or build a self-contained artifact and point `.mcp.json` to it). Native modules must run on hosted Linux x64.
 
 Only bun and bash are guaranteed interpreters; a Flow’s own servers, hooks and scripts should rely only on those two. Neither python3 nor node is guaranteed. Local and hosted Runtime images currently include Debian 12’s python3 (3.11), pip, venv and Node.js 26 (with npm); pip defaults to the Aliyun mirror and npm to npmmirror, but an image upgrade can replace or remove them. System Python is protected by PEP 668; direct `pip install` fails with `externally-managed-environment`. If a user needs third-party Python packages, create a venv in the project workspace (`python3 -m venv .venv && .venv/bin/pip install <package>`), then use `.venv/bin/python`. Likewise install npm packages in the project workspace (`npm install <package>`); `npm install -g` is not allowed in the sandbox. The workspace persists with the project, so the venv and `node_modules` survive sandbox replacement. Recreate the venv if the image’s python3 version changes. Write temporary files to `$TMPDIR`, not a hard-coded `/tmp`. In local hs development the Runtime runs in a Linux container with the same isolation as production; accessing paths outside it fails.
 
@@ -991,12 +1050,12 @@ The platform injects `HUASHENG_MCP_URL` and `HUASHENG_MCP_TOKEN` into every loca
 
 | Field | Required | Description |
 | --------- | ---- | ----------------------------------------------------------------- |
-| `agent` | Required with `huasheng-flow.json` | Main agent: the filename under `agents/` without `.md`. The file must exist |
+| `agent` | No | Main agent: the filename under `agents/` without `.md`. The file must exist |
 
-- **With `huasheng-flow.json` you must write `agent`**: the main agent’s model goes in its frontmatter, so without a main agent there is no model (the legacy format may omit it because the model was in the manifest).
+- **Without `agent`**: there is no main agent. Claude Code's default system prompt is used, and the main model is `hs-standard`.
 - When set, this agent’s body **completely replaces** Claude Code’s default system prompt, just as when loading the plugin in local Claude Code. Put the main agent’s persona, rules and runtime environment instructions in the body. The platform appends nothing.
 - The replaced default prompt includes guidance on tool use, code changes and more. If you need that behavior, write the instructions in the body yourself.
-- The platform handles cross-session memory; no body instructions are needed. It forces the main agent’s frontmatter to `memory: project` (overriding `user` / `local`) and stores project memory in the project workspace. User-level memory shared across projects is currently off by default.
+- Cross-session memory uses Claude Code’s built-in mechanism; the body needs no instructions for reading or writing it. If the main agent does not set `memory`, the platform sets `memory: user`: all of a user’s projects made with this skill share one memory, and other skills cannot read it. `project` (this project only) and `local` are used as written.
 - If `agent` is omitted (or there is no settings.json), the main agent uses Claude Code’s default system prompt.
 - Only `agent` is recognized. Other fields do not cause errors, but have no effect.
 
@@ -1016,14 +1075,14 @@ effort: medium
 You are a video director. … (Write the agent’s persona and rules of behavior here.)
 ```
 
-The example above is a main agent (the `agent` in `settings.json`): `model` is required and uses a model tier. Subagents omit `model` to match the main agent.
+The example above is a main agent (the `agent` in `settings.json`): `model` takes a model tier and defaults to `hs-standard`. Subagents omit `model` to match the main agent.
 
 | Field | Required | Description |
 | --------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `name` | Yes | Agent name |
 | `description` | Yes | What the agent does. The main agent uses this to decide whether to delegate to it |
 | `tools` | No | Comma-separated list of allowed tools. Omit to allow all available tools. Narrow the list for steps run repeatedly |
-| `model` | Required for the main agent, no for subagents | Model tier: `hs-standard` / `hs-pro` / `hs-max`. Required for the main agent; subagents omit it or write `inherit` to match the main agent, or use `opus` / `sonnet` / `haiku` (see “Model and Reasoning Settings”) |
+| `model` | No | Model tier: `hs-standard` / `hs-pro` / `hs-max`. The main agent defaults to `hs-standard`; subagents omit it or write `inherit` to match the main agent, or use `opus` / `sonnet` / `haiku` (see “Model and Reasoning Settings”) |
 | `maxTurns` | No | Maximum number of model requests; when reached, the agent stops and returns a result marked incomplete. Use it to bound unproductive loops, not to cut off a normal sequence of steps |
 | `effort` | No | Reasoning depth when reasoning is enabled: `low` / `medium` / `high` / `xhigh` / `max`. Overrides the main agent’s `effort`; a per-call setting in workflow `agent()` overrides it in turn |
 | Body | Yes | Agent persona and rules |

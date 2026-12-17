@@ -26,7 +26,7 @@ MTProject
 - 某段时间什么都不放，用 `placeholder` 节点占住这段时长，后面的节点才不会提前。
 - 节点类型只有 `video`、`audio`、`image`、`prefab`、`placeholder`，不支持自定义类型。**没有 html 节点**，html 分镜见下文「html 分镜」。
 - 除 `placeholder` 外每个节点都要有 `src`；`image` 和 `placeholder` 必须有 `duration`。
-- `src` 写 https 地址，只收平台媒体域名（`*.hdslb.com`、`*.bilivideo.com` 与平台存储域名）。官方工具返回的地址直接写，临时地址要在有效期内提交，平台收到快照时按来源转存；线上不收本地路径，沙箱里自己合成的文件先用 `oss_upload_presign` 上传，写返回的 `url`，单个文件不超过 5GB。过了有效期怎么处理见 `PLUGIN-SPEC.md`「资源地址」。本地开发也接受项目内的相对路径，以及项目目录、用户目录（`FLOW_USER_DIR`）下的绝对路径。
+- `src` 写 https 地址，只收平台媒体域名（`*.hdslb.com`、`*.bilivideo.com` 与平台存储域名）。官方工具返回的地址直接写，临时地址要在有效期内提交，平台收到快照时按来源转存；线上不收本地路径，沙箱里自己合成的文件先用 `oss_upload_presign` 上传，写返回的 `url`，单个文件不超过 5GB。过了有效期怎么处理见 `PLUGIN-SPEC.md`「资源地址」。本地开发也接受项目内的相对路径，以及项目目录、`FLOW_USER_DIR`、`FLOW_SHARED_USER_DIR` 下的绝对路径。
 - `timelines`、`subtitles`、`prefabs` 写 `null` 等同于空列表；其余字段不需要时直接省略，不要写 `null`。
 
 ## 页面什么时候进入编辑页

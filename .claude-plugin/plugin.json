@@ -1,6 +1,6 @@
 {
   "name": "huasheng",
-  "version": "0.7.6",
+  "version": "0.7.7",
   "description": "Develop, test and publish Huasheng Flows, and create or edit videos through hs MCP. Requires an installed hs CLI and browser sign-in.",
   "author": {
     "name": "Huasheng"

@@ -171,16 +171,18 @@ hs flow show 52 --json
 
 自己操作时，想先看报价就按[分步教程](docs/videos/standard.md)进行。**下面两条命令只选一条，都会提交文稿并可能立即扣积分。**
 
+下面以英文版《松鼠藏松果》为例。做中文版时，把文稿换成中文，去掉 `--locale en-US`。
+
 标准版会自动确认方案。
 
 ```sh
-hs make --script "松鼠藏松果" --out ./out.mp4
+hs make --script "A squirrel hides a pine cone" --locale en-US --out ./out.mp4
 ```
 
 选用样片里的 Flow 52 时，没有统一的分镜报价。
 
 ```sh
-hs make --flow 52 --script "松鼠藏松果" --out ./out.mp4
+hs make --flow 52 --script "A squirrel hides a pine cone" --locale en-US --out ./out.mp4
 ```
 
 如果 Flow 提问，按提示回答，再用 `hs make --pid <项目号>` 继续。别重复创建项目。
@@ -200,10 +202,10 @@ hs make --flow 52 --script "松鼠藏松果" --out ./out.mp4
 ```text
 设计花生 Flow《动物小剧场》。
 给题目就写三镜。
-给定稿就保留原文和标点。
+给完整文稿就保留原文和标点。
 两种情况都等我看完分镜再配音。
 用企鹅和松鼠各试写一期。
-再试两句定稿。
+再用两句写好的文稿试一次。
 只看草案，不建工程、不花积分。
 ```
 
@@ -239,7 +241,7 @@ cd animal-stories
 
 </details>
 
-**开发页创建项目和对话会扣积分。** 愿意试用时，在 Chrome 中打开本次预览地址，换题试一次，再检查定稿有没有被改写。
+**开发页创建项目和对话会扣积分。** 愿意试用时，在 Chrome 中打开本次预览地址，换题试一次，再检查原稿有没有被改写。
 
 [调试](docs/flows/debugging.md) · [提交审核与公开](docs/flows/publishing.md) · [升级工程](docs/flows/upgrading.md) · [Flow 开发手册与完整示例](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/README.md)
 

@@ -1,6 +1,6 @@
 # Flow author development handbook
 
-SDK **0.6.28** speaks only MCP `2026-07-28` (servers use `@modelcontextprotocol/server` 2.x) and supports both ASR gateway contracts. This describes source capabilities, not proof that an installed CLI, existing project or deployed environment has upgraded. Check the project's package manifest, lockfile, actual SDK exports and `flow.runtime.json` first; do not remove the Runtime pin to force an upgrade.
+SDK **0.6.30** speaks only MCP `2026-07-28` (servers use `@modelcontextprotocol/server` 2.x) and supports both ASR gateway contracts. This describes source capabilities, not proof that an installed CLI, existing project or deployed environment has upgraded. Check the project's package manifest, lockfile, actual SDK exports and `flow.runtime.json` first; do not remove the Runtime pin to force an upgrade.
 
 Use this handbook to develop a Flow with a coding agent. The installed SDK's `docs/PLUGIN-SPEC.md` defines configuration and protocols; `dist/index.d.ts` defines callable APIs; `dist/mt-project.d.ts` defines timeline fields. Preserve required configuration identifiers exactly. They are not instructions to install additional host software.
 
@@ -69,7 +69,7 @@ Each dev owns one project/container/session. Several sessions may share one Flow
 | `flow.pack.json` | Author build and ZIP file selection |
 | `.flow/` | hs local state (locks, upgrade staging, pack output); ignore the whole directory and keep no configuration there |
 
-Plugin source and Linux node_modules are edited/read on the host and mounted at `/plugin` in the current container. Project business data defaults to `~/.hs/projects/<uuid>` on the host; use `CLAUDE_PROJECT_DIR` in code, never a hardcoded development pid or host path. Shared user data defaults to `~/.hs/users/<uid>`; use returned/runtime-provided paths and do not invent `CLAUDE_USER_DIR`. Other managed tools, logs and caches default to `~/.hs` unless the user specifies a location.
+Plugin source and Linux node_modules are edited/read on the host and mounted at `/plugin` in the current container. Project business data defaults to `~/.hs/projects/<uuid>` on the host; use `CLAUDE_PROJECT_DIR` in code, never a hardcoded development pid or host path. The test user's data root defaults to `~/.hs/users/<uid>`; your skill's user data is under `plugin-memory-data/<Flow ID>/data` there, and the data your skills share (`FLOW_SHARED_USER_DIR`) is under `plugin-shared-data/local`, shared by every Flow run on this computer. Use returned/runtime-provided paths such as `FLOW_USER_DIR` and do not invent `CLAUDE_USER_DIR`. Other managed tools, logs and caches default to `~/.hs` unless the user specifies a location.
 
 Model tools and the provider are separate processes: share files, not module memory. Do not store business data in plugin source or overwrite Linux dependencies with host npm installs.
 
@@ -277,7 +277,7 @@ Suggested layout: title and a one-line pitch; what it makes (inputs, output form
 
 Limits: at most 1 MB of text; markdown and safe HTML render, scripts, styles and inline `style` attributes are removed. Images, video and audio show only from absolute `https` URLs. A relative path to a file inside the Flow directory is uploaded by hs to Huasheng's public attachment bucket and replaced with its https URL (images PNG/JPG/GIF/WebP up to 10 MB, video MP4/WebM/MOV up to 200 MB, audio MP3/M4A up to 50 MB); your source file is not changed. Keep screenshots and samples in a directory that is not packed, such as `docs/`. Write for users (what to provide, what they get, how long, what it costs, what is not supported), not for developers. `--field description=@a.md` / `--field usage=@b.md` still set one section, but not together with `--description`.
 
-Publishing requires task authorization and account permissions and creates or updates a public version as soon as it passes review. Publish rebuilds and repacks; it does not consume the earlier pack ZIP argument. Exclude credentials/project/user data from the package. Reconcile an uncertain publish with `flow publish --resume` from the original plugin directory instead of creating again. Verify a cloud project using the new version; production/export may spend credits and must stay within the user's scope.
+Confirm authorization and account permissions for submission and for making a version public. Check `hs docs read flows/publishing --lang en` for the review and release behavior of your installed hs. Publish rebuilds and repacks; it does not consume the earlier pack ZIP argument. Exclude credentials/project/user data from the package. Reconcile an uncertain publish with `flow publish --resume` from the original plugin directory instead of creating again. Verify a cloud project using the new version; production/export may spend credits and must stay within the user's scope.
 
 ## 9. Coding-agent handoff
 
@@ -289,6 +289,6 @@ The coding agent edits files with host tools; hs MCP manages execution. It is di
 
 ## Host user storage and package contents
 
-New Runtime versions expose `FLOW_USER_DIR` to plugin MCP processes and hooks. It is the host-assigned writable directory shared across this user's projects; an empty value means unavailable. Do not infer paths from IDs. Use a Flow-specific subdirectory and coordinate concurrent writes.
+The Runtime exposes `FLOW_USER_DIR` to plugin MCP processes and hooks. It is the host-assigned writable directory for this user × your skill, shared across this user's projects made with your skill; other skills cannot read or write it. An empty value means unavailable. Do not infer paths from IDs, and coordinate concurrent writes. Data that several of your skills share goes in `FLOW_SHARED_USER_DIR` (this user × you as the author; see `PLUGIN-SPEC.en.md`).
 
 `hs flow pack` first runs the optional root `flow.pack.json` build, then selects files with its `files` allowlist and `exclude` rules, zips them (without `.git`, hs's `.flow/` state or the container's development dependencies), and checks the plugin specification against the extracted archive. It writes to `.flow/pack/` by default. Without `flow.pack.json`, the legacy root `.flowpackignore` still applies; without either, everything ships. `huasheng-flow.json` (or `.claude-plugin/plugin.json` in older projects) and `.mcp.json` always ship. Update the selection when adding credentials, local data or large files. Do not ship symlinks or fonts without distribution rights. The platform sets the upload size limit and signs a direct upload to platform storage. Older runtimes may still reject packages over 20 MiB; update the CLI and run `hs flow upgrade` in an existing project. `peanut.assets` no longer has any effect.

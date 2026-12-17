@@ -292,7 +292,7 @@ await serveFlowProject({
 - **-400 ~ -699 归平台。** 插件自己的码用 -1000 及以下（`PLUGIN_CODE_MAX`），在插件自己的文档里说明含义。插件结果里出现平台码段的码时，平台改成 `-500`，并给开发者记一条问题记录。例外是 SDK 函数会抛给插件、插件可以原样转抛的码：`-400`、`-401`、`-403`、`-412`、`-422`、`-501`、`-502`、`-503`、`-504`、`-606`，保留原码和 retryable。`-404` 不在其中（前端见到 `-404` 会隐藏整个编辑能力），`notifyFlowProjectUpdated()` 抛的 `-404` 转抛后是 `-500`。
 - **插件进程崩溃时**：平台按退避自动重启，最多 3 次，之后本轮不再重启；下一条用户消息开始时重新拉起一次，这一轮里再崩溃就不再重启，撑过一整轮后恢复正常的重启次数。崩溃期间的调用失败是 `-503`；进程被系统结束、且它运行期间沙箱的 OOM kill 计数增加了，判为内存不足，失败是 `-510`，不可重试，用户看到「内容太多、内存不够用」的提示。同样的输入会再次内存不足：大批量的处理（逐镜渲染、批量看图、整段视频解码）要分批做、处理完的及时释放。崩溃记录带退出原因、stderr 末尾与沙箱内存（`[FLOW_LOG]` 里 `server_restart` / `server_failed`，内存不足时码是 `-510`）。
 - 类型：`ErrorCode` 是上表所有码的联合；`FlowCode = 0 | ErrorCode | PluginCode` 是线上出现的码，插件码要经 `asPluginCode(n)` 判定。`FlowProjectError` 的 `code` 参数是普通 `number`，写自己的码不用套这些类型。
-- 普通 MCP 工具请用 `server.registerTool(name, spec, withFlowErrors(handler))` 注册，`withFlowErrors` 从 `huasheng-flow-sdk` 导入（模板生成的 `src/tool-errors.ts` 自带同名实现）。标准 MCP server 会把未捕获的异常转为文本，包装后作者的错误码、retryable 和 detail 都保留；其他异常是 `-500`。也可以自己返回带 `structuredContent` 的 `isError` 结果。没包装的裸 `registerTool` 回调直接抛 `FlowProjectError` 时码会丢，Agent 看到的是 `-500` 和错误文本：SDK 自带一份 `@modelcontextprotocol/server`，与插件 server 用的不是同一份，管不到插件的 server。项目数据方法（`serveFlowProject`）已经内置这个处理。
+- 普通 MCP 工具请用 `server.registerTool(name, spec, withFlowErrors(handler))` 注册，`withFlowErrors` 从 `huasheng-flow-sdk` 导入（模板生成的 `src/tool-errors.ts` 自带同名实现）。标准 MCP server 会把未捕获的异常转为文本，包装后作者的错误码、retryable 和 detail 都保留；其他异常是 `-500`。也可以自己返回带 `structuredContent` 的 `isError` 结果。不要依赖裸 `registerTool` 回调直接抛 `FlowProjectError`：只有插件和 SDK 装到同一份 `@modelcontextprotocol/server` 时码才保留，版本对不上装出两份时码会丢，Agent 看到的是 `-500` 和错误文本。项目数据方法（`serveFlowProject`）已经内置这个处理。
 - `new FlowProjectError(code, message, { retryable?, detail? })`：`retryable` 缺省按码判断（上表），`detail` 只给开发者看。
 - 失败的工具结果（编辑方法、模型工具、View 调用）在 `structuredContent` 里是 `{ code, message, retryable, detail?, error_level? }`，`content` 的文本是 `message`。`message` 是给模型的口径（英文、说清怎么办），模型据此决定要不要重试或换做法；`detail` 只给开发者。前端不直接显示 `message`，按 `code` 取给用户看的文案。
 
@@ -430,6 +430,43 @@ ffmpeg -i in.mp4 -vf scale=720:-2 -y out.mp4
 - 模型的 Bash 工具默认 2 分钟超时，耗时长的命令要调大 timeout。
 - 插件代码里用子进程调它（如 Bun 的 `Bun.spawn(['ffmpeg', ...])`），把工具的 `signal` 传进去，用户取消时进程随之终止。
 
+## 浏览器（chrome-devtools）
+
+沙箱镜像自带 `chrome-headless-shell` 和 `chrome-devtools` 命令，在 Bash 或插件进程里打开网页、看控制台、截图、跑脚本，用来调试要录成视频的 HTML：
+
+```sh
+chrome-devtools new_page "file://$PWD/cards/title/index.html"
+chrome-devtools take_screenshot 2 --filePath "$PWD/shots/title.png"
+```
+
+- 每个会话有一个常驻的浏览器，第一次调用时拉起，会话结束时关闭。模型的各条 Bash 命令和插件进程共用它：页面跨命令、跨进程保留，插件进程打开的页面模型用 `list_pages` 也能看到，反过来也一样。不需要后台命令保活。浏览器不会因空闲自动退出：确定 flow 自己的脚本、工具和模型之后都不再用它时，可以 `chrome-devtools stop` 关掉、释放内存，下次调用会重新拉起（`stop` 关的是大家共用的浏览器，打开的页面都会没有）。要和别人互不干扰，所有调用带同一个 `--sessionId <名字>`，得到单独的浏览器，用完 `chrome-devtools --sessionId <名字> stop`。
+- 浏览器、模型的 Bash 与插件进程在同一个会话外壳里，看到的文件、`/tmp` 和网络都一样：项目目录（`$CLAUDE_PROJECT_DIR`）可读写，插件运行目录只读；`/tmp` 随会话清掉，要留下的页面和截图放项目目录。谁起的 `localhost` 服务浏览器都能直接打开。相对路径按浏览器启动时的目录解析（chrome-devtools 本身的行为），不一定是调用时的当前目录，路径一律写绝对路径。
+- `chrome-headless-shell` 是原始的无头 Chrome，`chrome-devtools` 底层用的就是它，也可以直接跑一次性的命令（如 `--screenshot`）；在 Bash 里外面套一层 `timeout`。
+- 录视频用 `html-to-video` 命令，它可以用 GPU；不要用浏览器录屏。
+- WebGL 页面（包括 three.js 默认的 `WebGLRenderer`）用共用的浏览器，不加任何参数：沙箱里的浏览器默认用 CPU 渲染，慢但能出画面。
+- 用到 WebGPU（three.js 的 `WebGPURenderer`）的页面，单独起一个带下面参数的浏览器，不要用这组参数起共用的浏览器：这组参数下 WebGL 用不了（拿不到 WebGL2，画面空白），而且 `start` 会重启共用的浏览器，上面的页面都会关掉。只带 `--enable-unsafe-webgpu` 不够，WebGPU 设备会立刻断开、画面空白。渲染走 CPU（SwiftShader），特效重了会卡死，只适合轻量场景；`navigator.gpu` 只在 `https://`、`http://localhost` 和 `file://` 页面里有。
+
+  ```sh
+  chrome-devtools --sessionId webgpu start --chrome-arg=--enable-unsafe-webgpu --chrome-arg=--enable-features=Vulkan --chrome-arg=--use-angle=vulkan --chrome-arg=--use-vulkan=swiftshader --chrome-arg=--use-webgpu-adapter=swiftshader --chrome-arg=--disable-vulkan-surface
+  ```
+
+  `start` 拉起浏览器后命令就结束（不用在后面接 `sleep infinity` 之类的命令保活），浏览器作为后台进程留着。之后对它的调用都带 `--sessionId webgpu`，不用再带这些参数；用完 `chrome-devtools --sessionId webgpu stop`。
+
+插件代码要自己驱动浏览器（截图、渲染页面、抓取 DOM）时，用 SDK 的子路径 `huasheng-flow-sdk/browser`：导出与完整版 `puppeteer` 相同（默认导出 `puppeteer` 与 `launch`、`connect`、`executablePath` 等具名导出，类型原样来自 `puppeteer-core`），区别只是默认浏览器是沙箱里的 `chrome-headless-shell`：`launch()` 不传 `executablePath` 就用它，传了就用你的。从 `puppeteer` / `puppeteer-core` 迁过来只改模块名。它每次起一个插件自己的浏览器，不是上面共用的那个；用完 `browser.close()`。`hs flow dev` / `hs flow shell` 也在沙箱镜像里，同样不用传；在它们之外直接在宿主机运行时没有这个路径，传自己的 Chrome 路径。
+
+```ts
+import { launch } from 'huasheng-flow-sdk/browser'
+
+const browser = await launch()
+try {
+  const page = await browser.newPage()
+  await page.setContent(html)
+  await page.screenshot({ path: `${process.env.CLAUDE_PROJECT_DIR}/cover.png` })
+} finally {
+  await browser.close()
+}
+```
+
 ## html-to-video 命令
 
 Bash 或插件进程里用 `html-to-video` 把网页录成视频，目标可以是：
@@ -438,7 +475,7 @@ Bash 或插件进程里用 `html-to-video` 把网页录成视频，目标可以�
 - 本地目录：录目录里的 `index.html`，目录作为站点根，页面里的相对路径（图片、字体、脚本、样式）都能用。
 - 本地 `.html` 文件：以它所在的目录为站点根。
 
-本地目录必须在项目目录或用户目录里。
+本地目录必须在项目目录、`FLOW_USER_DIR` 或 `FLOW_SHARED_USER_DIR` 里。
 
 ```sh
 html-to-video --help
@@ -470,7 +507,7 @@ html-to-video https://example.com/demo.html | jq -r .video_url
 
 - 线上快照只收平台媒体域名的地址（`*.hdslb.com`、`*.bilivideo.com` 与平台存储域名），不收本地路径（预览页、渲染服务读不到沙箱里的文件）。平台收到后按来源处理：公共桶的永久地址原样保留；资产库、`video_generation` 的视频音频转存到平台存储，前端读时重签；其余（`oss_upload_presign`、tts、generate_bgm 等）转存到长期存储。只处理渲染要用的地址：video / audio / image 节点和字幕的 `src`；`userData.htmlUrl` 不转存，上传的 html 会随上传桶过期。平台读不到的（第三方站点、没登记的 upos 地址）拒绝，原因里写明「先下载再用 `oss_upload_presign` 上传」。agent 调 `notify_flow_project_updated` 时，线上平台最多等 10 秒保存结果，保存失败会把原因放在工具结果里；之后才失败的，平台另外告诉 agent：有轮次在跑时并进当前轮，空闲时开一轮平台说明轮次（一次故障只开一轮）；项目已删除时不告诉。
 - 沙箱里自己生成的文件（如 ffmpeg 合成的视频）用 `oss_upload_presign` 上传，上传完成后把返回的 `url` 写进项目文件；上传没完成，项目文件里不要先写本地路径。这个地址同样是临时地址，要在有效期内提交进快照，平台收到后转存，单个文件不超过 5GB。要交给其他工具读（比如配音后过一段时间才发布、发布时才做 `asr`），到时候重新上传，不要复用存下来的旧地址。不要为了拿长期地址再调 `mt_to_video` 渲染一遍。
-- 本地开发里快照也接受项目内的相对路径，以及项目目录、用户目录下的绝对路径。
+- 本地开发里快照也接受项目内的相对路径，以及项目目录、`FLOW_USER_DIR`、`FLOW_SHARED_USER_DIR` 下的绝对路径。
 
 `html-to-video` 录制的页面里，站点内的文件用相对路径引用，其余用永久 https 地址。
 
@@ -601,16 +638,27 @@ return { done: results.filter(Boolean).length }
 - 附件来自用户资产库时，提醒里同时给出它的 `asset_id`（素材 id，整数），可直接交给下面的 `asset_*` 工具。
 - 用户以前说过「以后都用这首歌」、新建项目时没选配乐，平台会在首轮自动带上这首默认配乐（附件 `source: default_bgm`）。提醒里这一项标「默认配乐」，并说明它不是用户这一轮发的；插件跟用户说起时不要说成「你上传的」。
 
-## 用户的本地素材
+## 用户的素材与跨项目数据
 
-用户自己的素材在两个地方：
+用户自己的素材（上传进花生的视频、图片、音频）在资产库（我的素材），跨项目共享：模型直接调官方工具 `asset_*`，插件代码调 SDK 的 `assetList`、`assetGet` 等函数。
 
-| | 资产库（我的素材） | NAS 用户目录 |
-|---|---|---|
-| 是什么 | 用户上传进花生的视频、图片、音频，跨项目共享 | 用户自己的文件，所有项目共享 |
-| 怎么用 | 官方工具 `asset_*`（模型直接调；插件代码调 SDK 的 `assetList`、`assetGet` 等函数） | 模型用 Read / Write / Bash；插件进程用环境变量 `FLOW_USER_DIR` 给的路径 |
+插件要跨项目保存的用户数据（比如用户保存的风格、栏目设定）写在环境变量 `FLOW_USER_DIR` 给的目录：
 
-`FLOW_USER_DIR` 由宿主分配：本地开发宿主配置了共享用户目录时，`FLOW_USER_DIR` 指向该目录。未配置时为空，为空表示用户目录不可用，不要按 uid 猜路径。多个项目可能同时写，按 Flow ID 建子目录，并发写入要加锁或原子更新。
+- 范围是「这个用户 × 你这个技能」：同一用户用这个技能做的所有项目共享，别的技能读写不到，你的技能也读写不到别的技能的。目录已经只属于本技能，不必再按 Flow ID 建子目录；之前建了的照旧能用。
+- 它不是用户的文件夹：用户没有往这里放文件的入口，用户自己的文件走资产库。
+- 它不是记忆目录，Claude Code 不会把里面的文件放进提示词。模型的文件工具与 Bash 也能读写它，不要放不能给模型看的内容。模型的 Bash 里没有这个环境变量，模型要用时由插件把路径告诉它。
+- 由宿主分配：线上与本地 `hs flow dev` 都有。为空表示这个环境没有，不要按 uid 猜路径，数据只能存在项目里。
+- 多个项目可能同时写，并发写入要加锁或原子更新。
+
+你开发了好几个技能、要在它们之间共享这个用户的数据（比如一个技能保存的图片、视频，另一个技能也要用）时，写在环境变量 `FLOW_SHARED_USER_DIR` 给的目录：
+
+- 范围是「这个用户 × 你这个作者」：同一用户用你发布的哪个技能，看到的都是同一个目录；别的作者的技能读写不到，你的技能也读写不到别人的。作者按发布技能的账号认，同一个人用不同账号发的技能不算同一作者。
+- 你在 pre 上测试的技能与线上技能共用这个目录（pre 与线上共用用户的存储），上线前的版本写进去的数据，线上版本也会读到。改数据格式时新旧版本都要能读。
+- 几个技能可能同时读写，比 `FLOW_USER_DIR` 更要注意并发：先写临时文件再 rename，或者加锁；索引一类的文件不要整份覆盖别的技能刚写的内容。
+- 建议按用途建子目录（如 `library/`），不要把文件直接散在根目录。
+- 和 `FLOW_USER_DIR` 一样：不是用户的文件夹，不进提示词，模型的文件工具与 Bash 也能读写，模型的 Bash 里没有这个变量。
+- 为空表示这个环境没有（共用 NAS 的老环境，或平台没拿到作者），只能退回 `FLOW_USER_DIR` 或项目里存。本地 `hs flow dev` 没有作者，本机跑的所有 Flow 共用一个目录（`~/.hs/users/<uid>/plugin-shared-data/local`）。
+- 不需要跨技能共享的数据继续放 `FLOW_USER_DIR`。平台不会把 `FLOW_USER_DIR` 里已有的数据挪过来，要搬由你的插件自己搬。
 
 资产库工具：
 
@@ -727,10 +775,10 @@ await app.callServerTool(
 
 ```
 <plugin>/
-├── huasheng-flow.json           # 必须：清单（平台字段以 hs- 开头）
+├── huasheng-flow.json           # 清单（平台字段以 hs- 开头）；hs 打包必须有，网页上传的包可以没有，见「上架时的默认值」
 ├── .claude-plugin/plugin.json   # 过渡期：旧格式清单（Runtime 兜底读取）
 ├── .mcp.json                    # 可：MCP server 声明
-├── settings.json                # 可：指定主 agent（新格式下必须指定，主 agent 的 model 写在该文件的 frontmatter）
+├── settings.json                # 可：指定主 agent（主 agent 的 model 写在该文件的 frontmatter）
 ├── agents/<name>.md             # 可：agent 定义
 ├── skills/<name>/SKILL.md       # 可：skill
 ├── commands/<name>.md           # 可：斜杠命令
@@ -758,12 +806,12 @@ Claude Code 不认识 `hs-` 字段，加载时会忽略，所以同一份插件�
 | `hs-thinking` | `huasheng-flow.json` | `{"type": "disabled"}` / `{"type": "enabled", "budget_tokens": 8000}` / `{"type": "adaptive"}` | 思考模式开关，见「模型与推理设置」 |
 | `hs-max-output-tokens` | `huasheng-flow.json` | 正整数 | 单次回复最多输出多少 token |
 | `hs-small-fast-model` | `huasheng-flow.json` | 模型档位 | 后台小任务用的模型（网页摘要、生成标题等），不填同主模型 |
-| `model` | 主 agent frontmatter | 模型档位：`hs-standard` / `hs-pro` / `hs-max` | **必填**：主 agent 用的模型，见「模型与推理设置」 |
+| `model` | 主 agent frontmatter | 模型档位：`hs-standard` / `hs-pro` / `hs-max` | 主 agent 用的模型，不填用 `hs-standard`，见「模型与推理设置」 |
 | `effort` | 主 agent frontmatter | `low` / `medium` / `high` / `xhigh` / `max` | 推理深浅（推理开着时），不填按默认 |
 
 - **子 agent 的模型**：写在各 agent 文件的 `model` frontmatter（Claude Code 官方字段）。不写或写 `inherit` 就跟主 agent 一样，写 `opus` / `sonnet` / `haiku` 按下表对应，写模型档位（如 `hs-max`）就用该档。
 - **workflow 子 agent 的模型**：一律用主 agent 的模型，脚本里写的 `model` 不生效。
-- **不认识的 `hs-` 字段报错**：`huasheng-flow.json` 里写了上表以外的 `hs-` 开头字段（如 `hs-temperature`），`hs flow pack`、上架机审和平台加载都会报错，不会悄悄不生效。agent frontmatter 目前没有平台字段，写了 `hs-` 开头的字段同样报错。
+- **不认识的 `hs-` 字段报错**：`huasheng-flow.json` 里写了上表以外的 `hs-` 开头字段（如 `hs-temperature`），`hs flow pack`、上架机审和平台加载都会报错，不会悄悄不生效。agent frontmatter 目前没有平台字段，写了 `hs-` 开头的字段 `hs flow pack` 会报错（上架机审和平台加载不查）。
 - **不要写 `peanut`**：`huasheng-flow.json` 里写了 `peanut` 字段会报错，该字段只用于旧格式 `.claude-plugin/plugin.json`（见文末「过渡期兼容」）。
 - **已撤掉的字段**：SDK 0.6.11 ~ 0.6.17 的 agent frontmatter `hs-thinking-effort` 和 `peanut: { thinking }` 不再生效（子 agent 回到 Claude Code 标准行为），照样能加载，打包时提示。推理深浅改用官方的 `effort` 字段；要关掉推理做一问一答的判断，用 `llm()` 的 `thinking_effort: 'none'`。
 
@@ -819,9 +867,20 @@ effort: medium
 
 **运行时优先读 `huasheng-flow.json`，没有时兜底读 `.claude-plugin/plugin.json`。** 过渡期两份清单都在时，Runtime 只认新清单，旧清单留给还不认新格式的旧 Runtime。打包时两份清单都会进包（见「打包配置」）。
 
+**上架时的默认值**：网页或运营后台直接上传的包不经过 `hs flow pack`，平台按下面的默认值加载，机审同样放行：
+
+- `name` 没写或不合规（比如中文）：插件 id 用 `skill-<技能 ID>`。插件 id 用于运行目录、MCP 工具名前缀、密钥环境变量前缀，作者和用户都看不到
+- 没有清单：包根（或唯一一层子目录）里有 `SKILL.md`，或有 `skills/`、`agents/`、`commands/` 目录，就按只有 `name` 的 `huasheng-flow.json` 加载；这些都没有的包机审拒绝
+- 包根直接放 `SKILL.md`（没有 `skills/` 目录、清单也没写 `skills`）：整个包根就是一个技能，平台把它拷进 `skills/<插件 id>/` 交给 Claude Code
+- 主模型没写：用 `hs-standard`；没有主 agent：用 Claude Code 默认的 system prompt
+- 文件名不是 UTF-8 时按 GB18030 解（中文 Windows 自带压缩用本地编码写文件名）；JSON 配置开头的 UTF-8 BOM 忽略
+- 包根没有清单和技能内容、但顶层只有一个目录有：用这个目录当包根，旁边的其他文件（预览图、又打了一份的 zip 等）不加载；有多个这样的目录时机审拒绝
+
+`hs flow pack` 仍要求有清单和合规的 `name`：打出来的包名就是它。
+
 | 字段                             | 必填 | 说明                                                                       |
 | -------------------------------- | ---- | -------------------------------------------------------------------------- |
-| `name`                         | 是   | 插件名。只能用小写字母、数字、连字符，以字母或数字开头，最长 64 个字符     |
+| `name`                         | 是   | 插件名。只能用小写字母、数字、连字符，以字母或数字开头，最长 64 个字符。上传的包没写或不合规时平台用 `skill-<技能 ID>` |
 | `displayName`                  | 否   | 界面上显示的名字，可以有空格和中文                                         |
 | `version`                      | 否   | 版本号                                                                     |
 | `description`                  | 否   | 一句话介绍插件                                                             |
@@ -865,7 +924,7 @@ effort: medium
 
 一次会话里会按用途用到几类模型。新格式把它们放在两处：主 agent 的模型与推理深浅写在主 agent 文件的 frontmatter（`settings.json` 的 `agent` 指定的那个文件），其余写在 `huasheng-flow.json` 的 `hs-` 字段里。
 
-**主 agent 文件的 frontmatter**（`model` 必填）：
+**主 agent 文件的 frontmatter**（`model` 不填用 `hs-standard`）：
 
 ```markdown
 ---
@@ -882,7 +941,7 @@ effort: medium
 
 | 字段     | 必填 | 说明                                                                                                                                     |
 | -------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `model`  | 是   | 主 agent 用的模型档位：`hs-standard` / `hs-pro` / `hs-max`。不能写 `inherit` / `opus` / `sonnet` / `haiku`：主 agent 没有可跟随的对象 |
+| `model`  | 否   | 主 agent 用的模型档位：`hs-standard` / `hs-pro` / `hs-max`，不填用 `hs-standard`。不能写 `inherit` / `opus` / `sonnet` / `haiku`：主 agent 没有可跟随的对象 |
 | `effort` | 否   | 推理深浅：`low` / `medium` / `high` / `xhigh` / `max`。推理关着时不起作用                                                                 |
 
 **`huasheng-flow.json` 的平台字段**：
@@ -970,7 +1029,7 @@ effort: medium
 
 server 名只能用字母、数字、`_`、`-`，最长 64 个字符；本地与远程 server 都只能写表里的字段，多写插件加载不了。`env` 里写的 `PATH`、`HOME`、`TMPDIR`、`LANG` 与 `CLAUDE_*` 内置变量以平台为准。
 
-本地 server 在沙箱里运行，只看得到插件目录（只读）、项目工作区、插件数据目录与本项目的会话 transcript 目录，`/tmp` 与 HOME 是私有的空目录。**运行时契约只有 `.mcp.json` 的 `command`/`args`：平台按原样执行，不假设语言，不构建，也不要求 `dist`。** 线上沙箱没有 node_modules，所以模板用 `flow.pack.json` 的 build 把 `src/<名字>.ts` 连同依赖打成 `dist/<名字>.js`；这是模板的选择，不是运行时限制。依赖要么由 Runtime 镜像提供（平台只保证 bun 与 bash），要么随包携带（在 `.flowpackignore` 里保留依赖目录，或由作者自己构建成自包含产物并把 `.mcp.json` 指向它）。原生模块要能在线上的 linux x64 上运行。
+本地 server 与模型的 CLI、Bash 在同一个会话外壳里运行，只看得到插件目录（只读）、项目工作区（插件数据目录在其中）、本技能的记忆与用户数据目录（`FLOW_USER_DIR` 在其中）、同作者技能共享的用户数据目录（`FLOW_SHARED_USER_DIR`）与 CLI 的会话目录，看不到别的项目、别的技能与别的作者的数据，`/tmp` 与 HOME 是本会话私有的空目录。**运行时契约只有 `.mcp.json` 的 `command`/`args`：平台按原样执行，不假设语言，不构建，也不要求 `dist`。** 线上沙箱没有 node_modules，所以模板用 `flow.pack.json` 的 build 把 `src/<名字>.ts` 连同依赖打成 `dist/<名字>.js`；这是模板的选择，不是运行时限制。依赖要么由 Runtime 镜像提供（平台只保证 bun 与 bash），要么随包携带（在 `.flowpackignore` 里保留依赖目录，或由作者自己构建成自包含产物并把 `.mcp.json` 指向它）。原生模块要能在线上的 linux x64 上运行。
 
 平台只保证 bun 与 bash 两个解释器，Flow 自己的 server、hook 与脚本只依赖这两个。python3、node 不在保证范围内。本地与线上 Runtime 镜像目前都带 Debian 12 的 python3（3.11）、pip、venv 和 Node.js 26（含 npm），pip 默认走阿里云源、npm 默认走 npmmirror，但镜像升级可能换版本或去掉。系统 Python 受 PEP 668 保护，直接 `pip install` 会报 `externally-managed-environment`；用户要用第三方 Python 包时，在项目工作区里建 venv（`python3 -m venv .venv && .venv/bin/pip install <包>`），再用 `.venv/bin/python` 运行。npm 包同样装在项目工作区（`npm install <包>`），沙箱里不能 `npm install -g`。工作区随项目持久化，换沙箱实例后 venv 与 `node_modules` 仍在；镜像里的 python3 换了版本时 venv 要重建。临时文件写 `$TMPDIR`，不要写死 `/tmp`。用 hs 本地开发时 Runtime 跑在 Linux 容器里，外壳与线上是同一份，访问外壳外的路径会报错。
 
@@ -999,12 +1058,12 @@ server 名只能用字母、数字、`_`、`-`，最长 64 个字符；本地与
 
 | 字段      | 必填 | 说明                                                              |
 | --------- | ---- | ----------------------------------------------------------------- |
-| `agent` | 用 `huasheng-flow.json` 时必填 | 主 agent，填 `agents/` 下的文件名（不带 `.md`），文件必须存在 |
+| `agent` | 否 | 主 agent，填 `agents/` 下的文件名（不带 `.md`），文件必须存在 |
 
-- **用 `huasheng-flow.json` 时必须写 `agent`**：主 agent 的模型写在它的 frontmatter 里，没有主 agent 就没有模型可用（旧格式可以省略，那时模型写在清单里）。
+- **不写 `agent`**：没有主 agent，用 Claude Code 默认的 system prompt，主模型用 `hs-standard`。
 - 指定后，这个 agent 的正文**整个替换** Claude Code 默认的 system prompt，和在本地 Claude Code 里加载插件的效果一样。主 agent 的人设、规则、运行环境说明都要写在正文里，平台不追加任何内容。
 - 被替换掉的默认 prompt 里包含工具用法、代码修改等指导。需要这些行为时，在正文里自己写。
-- 跨会话记忆由平台接管，正文里不用写：平台把主 agent 的 frontmatter 一律设为 `memory: project`（写了 `user` / `local` 也会被改掉），项目内的记忆存在项目工作区里。跨项目共享的用户层记忆目前默认关闭。
+- 跨会话记忆用 Claude Code 自带的机制，正文里不用写读写说明。主 agent 没写 `memory` 时，平台设为 `memory: user`：同一用户用这个技能做的所有项目共享一份记忆，别的技能读不到。写了 `project`（只在本项目内）或 `local` 时照用。
 - 不填 `agent`（或没有 settings.json）时，主 agent 用 Claude Code 默认的 system prompt。
 - 只认 `agent` 这一个字段，写别的字段不报错，但不会生效。
 
@@ -1024,14 +1083,14 @@ effort: medium
 你是视频导演。……（这里写 agent 的人设和行为规则）
 ```
 
-上例是主 agent（`settings.json` 的 `agent`）：`model` 必填，写模型档位。子 agent 不写 `model` 就跟主 agent 一样。
+上例是主 agent（`settings.json` 的 `agent`）：`model` 写模型档位，不填用 `hs-standard`。子 agent 不写 `model` 就跟主 agent 一样。
 
 | 字段            | 必填 | 说明                                                                                                                                     |
 | --------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`        | 是   | agent 名                                                                                                                                 |
 | `description` | 是   | 这个 agent 干什么。主 agent 据此决定要不要把任务派给它                                                                                   |
 | `tools`       | 否   | 只允许用哪些工具，逗号分隔。不填就是全部可用。要反复跑的步骤建议收窄                                                   |
-| `model`       | 主 agent 是，子 agent 否 | 用哪个模型档位：`hs-standard` / `hs-pro` / `hs-max`。主 agent 必填；子 agent 不写或写 `inherit` 跟主 agent 一样，也可以写 `opus` / `sonnet` / `haiku`（见「模型与推理设置」） |
+| `model`       | 否 | 用哪个模型档位：`hs-standard` / `hs-pro` / `hs-max`。主 agent 不填用 `hs-standard`；子 agent 不写或写 `inherit` 跟主 agent 一样，也可以写 `opus` / `sonnet` / `haiku`（见「模型与推理设置」） |
 | `maxTurns`    | 否   | 最多几次模型请求，到了就停下、返回标为未完成的结果。用来兜住空转，别卡在正常流程需要的次数上                                         |
 | `effort`      | 否   | 推理开着时想多深：`low` / `medium` / `high` / `xhigh` / `max`，覆盖主 agent 的 `effort`；workflow `agent()` 按次给的再覆盖它      |
 | 正文            | 是   | agent 的人设和规则                                                                                                                       |

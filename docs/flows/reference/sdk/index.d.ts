@@ -812,14 +812,14 @@ declare function notifyAgent(input: AgentNotifyInput): Promise<{
 
 /** 官方 MCP 网关对插件开放的工具：入参（不含平台注入的 huasheng_meta）。 */
 interface GatewayToolArgs {
-    /** 按 voice_type 列出当前用户可用的配音音色：0 公共音色、1 本人的克隆音色（不带 name 时必填，两类都要时分两次调用）。用户点名要某个音色时传 name 按名称找（包含匹配），这时可以不填 voice_type，公共和本人克隆两类一起找。公共音色可以用 category 只看一类，取值只能是：知识、商业、科技、资讯、故事、情感、趣味、体育、男性、女性（其中男性、女性是不偏题材的通用男声、女声）；不填返回全部公共音色，内容较多。公共音色按近期使用人数从高到低排列，越靠前越常用。每个音色带 voice_type（0 公共、1 克隆）和 engines，engines 每项是一个合成版本（model_name）及其 voice_id，第一项是推荐版本；英文朗读推荐用精准自然版或情感充沛版；调用 tts 时传所选版本那一项的 voice_id 和该音色的 voice_type。调用 tts 前先用本工具选音色。用户想先试听再选时，给他 engines 里的 preview_url（预录样音，不扣积分），不要逐个音色调 tts 合成试听：tts 每次调用都按字数扣用户积分。 */
+    /** 按 voice_type 列出当前用户可用的配音音色：0 公共音色、1 本人的克隆音色（不带 name 时必填，两类都要时分两次调用）。用户点名要某个音色时传 name 按名称找（包含匹配），这时可以不填 voice_type，公共和本人克隆两类一起找。公共音色可以用 category 只看一类，取值只能是：知识、商业、科技、资讯、精选、故事、情感、趣味、体育、男性、女性（其中 精选 是精选音色（ElevenLabs 模型），男性、女性是不偏题材的通用男声、女声）；不填返回全部公共音色，内容较多。公共音色按近期使用人数从高到低排列，越靠前越常用。每个音色带 voice_type（0 公共、1 克隆）和 engines，engines 每项是一个合成版本（model_name）及其 voice_id，第一项是推荐版本；英文朗读推荐用情感充沛版、精准自然版或标准配音版；调用 tts 时传所选版本那一项的 voice_id 和该音色的 voice_type。调用 tts 前先用本工具选音色。用户想先试听再选时，给他 engines 里的 preview_url（预录样音，不扣积分），不要逐个音色调 tts 合成试听：tts 每次调用都按字数扣用户积分。 */
     "list_voices": {
         /** 音色类型：0 公共音色、1 本人克隆音色。不带 name 时必填（两类都要时分两次调用）；带 name 时可不填，两类一起找 */
         "voice_type"?: 0 | 1;
         /** 按音色名称找（可选）：名称里包含这段文字就算命中，不区分大小写，如 花知深、知深。用户点名要某个音色时用它，不用列出全部再自己找；没有命中时返回空列表，可以换个说法或去掉 name 再查 */
         "name"?: string;
-        /** 只看这一类公共音色（可选，只能配合 voice_type=0 使用，不填返回全部）。按内容题材分：知识、商业、科技、资讯、故事、情感、趣味、体育；男性、女性是不偏题材的通用男声、女声，不是按性别筛选，其他分类里也有男声女声。每个音色只属于一个分类 */
-        "category"?: "知识" | "商业" | "科技" | "资讯" | "故事" | "情感" | "趣味" | "体育" | "男性" | "女性";
+        /** 只看这一类公共音色（可选，只能配合 voice_type=0 使用，不填返回全部）。按内容题材分：知识、商业、科技、资讯、故事、情感、趣味、体育；精选 是精选音色（ElevenLabs 模型，男女声都有）；男性、女性是不偏题材的通用男声、女声，不是按性别筛选，其他分类里也有男声女声。每个音色只属于一个分类 */
+        "category"?: "知识" | "商业" | "科技" | "资讯" | "精选" | "故事" | "情感" | "趣味" | "体育" | "男性" | "女性";
     };
     /** 文本转语音。音色和合成版本用 list_voices 返回的 voice_id 指定，voice_type 传该音色的 voice_type（0 公共、1 克隆）；合成版本影响音质与计费。整段文本一次传入，在后台排队执行，耗时随文本长度增加。返回音频地址和音频总时长；subtitle=true 时另外返回 SRT 字幕。audio_url 带签名、7 天内有效，要原样使用（去掉签名打不开）；写进成片的地址平台会转存，不用重新上传。每次调用都按字数扣用户积分；只是让用户试听、比较音色时，用 list_voices 的 preview_url（预录样音，不扣积分），不要为试听调本工具。 */
     "tts": {
@@ -833,6 +833,19 @@ interface GatewayToolArgs {
         "subtitle"?: boolean;
         /** 语速倍数，0.8~1.8，默认 1.0（原速）；大于 1 更快。合成后整体变速、音高不变，返回的时长和字幕都按变速后的音频算 */
         "speed"?: number;
+        /** 用户指定的读法（注音、读成别的字），text 保持原文不改。每项标出 text 里的一段：start、end 按字符计（从 0 起，左闭右开，一个汉字、字母、标点都算 1）；type=pinyin 按 pinyin 读，type=alias 读成 alias 的文字。标过的地方合成前的自动纠错不会改，没标的照常纠错。各项不能重叠；用了 marks 时 text 里不能有 <sub>、<phoneme> 等 SSML 标签 */
+        "marks"?: Array<{
+            /** pinyin：按 pinyin 读；alias：读成 alias 的文字 */
+            "type": "pinyin" | "alias";
+            /** 这一段在 text 里的起点（字符下标，从 0 起，含） */
+            "start": number;
+            /** 这一段在 text 里的终点（字符下标，不含） */
+            "end": number;
+            /** type=pinyin 时必填：带数字声调的拼音，一个音节一项（行长 写 hang2 和 zhang3 两项）；ü 写 v（lv4），5 是轻声。音节数可以和字数不同，表示整段这样读 */
+            "pinyin"?: Array<string>;
+            /** type=alias 时必填：这一段实际读成的文字，如 2026 读 二零二六 */
+            "alias"?: string;
+        }>;
     };
     /** 语音识别（中文普通话），把一段音频转成全文和带时间轴的分句。audio_url 必须是公网可直接下载的 http(s) 地址，文件不超过 500MB、时长不超过 1 小时。可选 post_process 在识别后处理：有大纲或只想修错字用 correct（reference_text 可不传），有逐字稿用 align（reference_text 必填）。word_timestamps=true 时每句额外返回逐字时间轴。纯音乐或静音会成功返回空文本。在后台排队执行，耗时随音频长度增加。 */
     "asr": {
@@ -884,8 +897,10 @@ interface GatewayToolArgs {
         "page"?: number;
         /** 每页首数为 1 至 50，省略或传 0 取默认的 20 首 */
         "page_size"?: number;
+        /** 曲目信息的语言。en-US：列表只列有英文信息的 AI 原创曲，曲名、作者、品类用英文，keyword 可按英文曲名匹配，category 用返回的英文品类；点查时有英文信息的曲目返回英文。省略：中文原名、全部曲目 */
+        "locale"?: "en-US";
     };
-    /** 用 AI 现写一首背景音乐。两种用法：只有想法时给 prompt（一句话描述风格、情绪、用途），歌词由模型写；已经写好歌词时给 lyrics（用 [Verse]、[Chorus] 等标签分段），同时必须给 title 和 tags。要纯音乐传 instrumental=true。每次调用都会扣费，一次生成两首、每首约 2 分钟，生成约需 1 分钟。想从现成曲库里挑歌用 recommend_bgm。内容被审核拒绝时要改写描述或歌词，原样重投不会成功。tracks[].bgm_url 带签名、7 天内有效，要原样使用（去掉签名打不开）；写进成片的地址平台会转存，不用重新上传。 */
+    /** 用 AI 现写一首背景音乐。两种用法：只有想法时给 prompt（一句话描述风格、情绪、用途），歌词由模型写；已经写好歌词时给 lyrics（用 [Verse]、[Chorus] 等标签分段），同时必须给 title 和 tags。要纯音乐传 instrumental=true。每次调用都会扣费，一次生成两首、每首约 2 分钟，生成约需 1 分钟。想从现成曲库里挑歌用 recommend_bgm。内容被审核拒绝时要改写描述或歌词，原样重投不会成功。喜欢某首的歌声时，可以把它的 track_id 交给 create_singing_voice 建演唱音色，之后写歌词时传 singing_voice_id 用这个声音唱。tracks[].bgm_url 带签名、7 天内有效，要原样使用（去掉签名打不开）；写进成片的地址平台会转存，不用重新上传。 */
     "generate_bgm": {
         /** 灵感模式：用一句话描述想要的音乐（风格、情绪、用途），歌词由模型写，最多 500 字。与 lyrics 二选一 */
         "prompt"?: string;
@@ -901,6 +916,47 @@ interface GatewayToolArgs {
         "instrumental"?: boolean;
         /** 人声性别，m 男声、f 女声；不填由模型决定。instrumental=true 时不能传 */
         "vocal_gender"?: "m" | "f";
+        /** 演唱音色：create_singing_voice 返回的 singing_voice_id，让新歌用这个声音来唱。只能配 lyrics 使用，灵感模式和纯音乐不能传 */
+        "singing_voice_id"?: string;
+    };
+    /** 翻唱：按一首给定的歌重新做一版，可以换歌词、换风格、换演唱音色；原曲的人声不保留，由 AI 重新演唱。audio_url 给原曲（公网音频地址）；给 lyrics（同时给 title、tags）就按新歌词唱，不给就生成原曲的纯音乐版。传 singing_voice_id（create_singing_voice 建的演唱音色）可以指定用谁的声音唱，只能配 lyrics。每次调用都会扣费，一次出两首，约需 1~2 分钟。有版权的歌、未通过内容审核的歌词会失败，要换原曲或改写歌词，原样重投不会成功。tracks[].bgm_url 带签名、7 天内有效，要原样使用；track_id 可交给 create_singing_voice 建演唱音色。 */
+    "cover_music": {
+        /** 要翻唱的原曲的 http(s) 地址，必须公网可直接下载；generate_bgm 的 bgm_url、separate_vocals 拆出的伴奏、用户上传后拿到的链接都可以，文件不超过 500MB */
+        "audio_url": string;
+        /** 新歌词，用 [Verse]、[Chorus] 等标签分段，最多 5000 字。给了 lyrics 时 title 和 tags 必填；不给就生成原曲的纯音乐版 */
+        "lyrics"?: string;
+        /** 歌曲标题，最多 100 字。给了 lyrics 时必填 */
+        "title"?: string;
+        /** 新版本的风格标签，逗号分隔，如 rock */
+        "tags"?: string;
+        /** 不想要的风格，逗号分隔，最多 1000 字 */
+        "negative_tags"?: string;
+        /** 人声性别，m 男声、f 女声；不填由模型决定。不给 lyrics（纯音乐版）时不能传 */
+        "vocal_gender"?: "m" | "f";
+        /** 贴近原曲的程度，0~1，越大越像原曲；不填用默认 */
+        "audio_weight"?: number;
+        /** 演唱音色：create_singing_voice 返回的 singing_voice_id。只能配 lyrics 使用 */
+        "singing_voice_id"?: string;
+    };
+    /** 把一首你用 generate_bgm 或 cover_music 生成的曲子里的歌声，存成一个演唱音色，之后写新歌时可以继续用这个声音唱。传曲子的 track_id 和一个名字；可以用 vocal_start_ms、vocal_end_ms 指定一段 10~30 秒、有清楚人声的片段，不指定取前 30 秒。返回 singing_voice_id：generate_bgm 或 cover_music 写了 lyrics 时传入即可，不写歌词时用不了。每次调用都会扣费，约需 10 秒；同一首曲子重复建得到同一个音色。纯音乐曲子没有人声，建不出音色。 */
+    "create_singing_voice": {
+        /** 要取声音的曲子：generate_bgm 或 cover_music 返回的 tracks[].track_id（15 天内有效，只能用你自己生成的曲子） */
+        "track_id": string;
+        /** 给这个演唱音色起个名字，最多 100 字 */
+        "name": string;
+        /** 这个声音的特点，如「温柔的女声，气声多」，最多 500 字；不填用 name */
+        "description"?: string;
+        /** 风格标签，如 pop、folk，最多 200 字 */
+        "style"?: string;
+        /** 从这首曲子的第几毫秒开始取声音；与 vocal_end_ms 一起给，片段长 10~30 秒，要落在有人声的地方。都不填取前 30 秒 */
+        "vocal_start_ms"?: number;
+        /** 取声音片段的结束位置（毫秒），见 vocal_start_ms */
+        "vocal_end_ms"?: number;
+    };
+    /** 把一首歌拆成两轨：人声（vocals，只有演唱）和伴奏（instrumental，去掉人声的纯音乐），各给一个 mp3 地址。用于做伴奏、提取演唱、重新混音等。输入一首歌的公网音频地址，generate_bgm 生成的曲子直接用它返回的 bgm_url。每次调用都会扣费，拆一首约需 1~2 分钟。只拆人声和伴奏，不拆鼓、贝斯等单独乐器。stems[].audio_url 带签名、7 天内有效，要原样使用（去掉签名打不开）；写进成片的地址平台会转存，不用重新上传。 */
+    "separate_vocals": {
+        /** 要拆分的歌曲的 http(s) 地址，必须公网可直接下载；generate_bgm 返回的 bgm_url、用户上传后拿到的链接都可以，文件不超过 500MB */
+        "audio_url": string;
     };
     /** 用 mighty 渲染引擎把 MT 工程渲染成 mp4。本工具不生成 MT 工程，也不录制网页（录网页用沙箱里的 html-to-video 命令）。
      * - 输入：project 是 MT 工程的 JSON 对象；target_prefab_id 可只渲染其中某个 prefab。
@@ -975,64 +1031,52 @@ interface GatewayToolArgs {
         "safe_search"?: boolean;
     };
     /** 生成图片。
-     *
-     * 各模型的分辨率（括号内为不填时的默认值）、背景和参考图上限：
-     * - doubao-seedream-5-0-260128：已下线，调用会失败，请改用 doubao-seedream-5-0-flash-260915 / doubao-seedream-5-5-261028
-     * - doubao-seedream-5-0-pro-260628：1K、2K（默认 1K）；background 可选；参考图最多 10 张
-     * - doubao-seedream-5-0-flash-260915：1K、2K（默认 1K）；background 可选；参考图最多 10 张
-     * - doubao-seedream-5-5-261028：1K、2K（默认 1K）；background 可选；参考图最多 10 张 */
+     * 调用前先用 list_generation_models（kind=image）查可选模型和各模型参数支持情况。 */
     "image_generation": {
-        /** 模型，各模型差异见工具描述 */
-        "model": "doubao-seedream-5-0-260128" | "doubao-seedream-5-0-pro-260628" | "doubao-seedream-5-0-flash-260915" | "doubao-seedream-5-5-261028";
+        /** 模型名 */
+        "model": string;
         /** 画面描述 */
         "prompt": string;
-        /** 参考图片的公网地址，上限随模型不同，见工具描述 */
+        /** 参考图片的公网地址 */
         "reference_image_urls"?: Array<string>;
-        /** 宽高比（宽:高） */
+        /** 宽高比 */
         "ratio": "1:1" | "4:3" | "3:4" | "16:9" | "9:16" | "3:2" | "2:3" | "21:9";
-        /** 分辨率，不填用模型默认值；各模型支持的取值见工具描述 */
+        /** 分辨率，不填用模型默认值 */
         "resolution"?: "1K" | "2K";
-        /** 背景：transparent 透明背景（输出 png）、opaque 不透明背景；不填为不透明 */
-        "background"?: "transparent" | "opaque";
-        /** 一次生成几张，默认 1。目前可用的模型都只支持 1（原先唯一支持多张的 doubao-seedream-5-0-260128 已下线），要多张请多次调用 */
+        /** 背景：auto 由模型决定、transparent 透明背景（输出 png）、opaque 不透明背景；不填为不透明 */
+        "background"?: "auto" | "transparent" | "opaque";
+        /** 一次生成几张，默认 1；只支持 1 张的模型要多张请多次调用 */
         "number"?: number;
     };
     /** 生成视频。
-     * 支持纯文生视频、首尾帧生视频、参考素材（图片、视频、音频）生视频；首尾帧不能和参考素材同时使用。
-     *
-     * 各模型的时长、分辨率（括号内为不填时的默认值）和参考图片/视频/音频上限：
-     * - doubao-seedance-2-0-260128：4-15 秒；480p、720p、1080p、4k（默认 720p）；9/3/3
-     * - doubao-seedance-2-0-fast-260128：4-15 秒；480p、720p（默认 720p）；9/3/3
-     * - doubao-seedance-2-0-mini-260615：4-15 秒；480p、720p（默认 720p）；9/3/3
-     * - doubao-seedance-2-5-260628：4-30 秒；480p、720p、1080p、4k（默认 720p）；30/10/10
-     * - doubao-seedance-2-5-flash-261115：4-30 秒；480p、720p（默认 720p）；10/5/5
-     * - MiniMax-H3：4-15 秒；768p、2k（默认 768p）；9/3/3
-     * - MiniMax-H3-Highspeed：4-15 秒；480p、768p（默认 768p）；9/3/3
-     * - MiniMax-H3-Lite：4-15 秒；480p、768p（默认 768p）；9/3/3
-     * - MiniMax-H3-Max：5-15 秒；480p、768p（默认 768p）；9/3/3
-     * - wan3.0-video：无参考视频时 2-30 秒，有参考视频时参考视频总时长加输出时长不超过 30 秒；480p、720p、1080p（默认 720p）；10/5/5
-     * - wan3.0-video-prime：无参考视频时 2-30 秒，有参考视频时参考视频总时长加输出时长不超过 30 秒；480p、720p、1080p（默认 720p）；10/5/5
-     * - happywan：2-45 秒；480p、720p、1080p（默认 720p）；50/10/10
-     * - happywan-prime：2-45 秒；480p、720p、1080p（默认 720p）；50/10/10 */
+     * 支持纯文生视频、首尾帧生视频、参考素材（图片、视频、音频）生视频、视频编辑、视频延长；首尾帧不能和参考素材同时使用。
+     * 调用前先用 list_generation_models（kind=video）查可选模型和各模型参数支持情况。 */
     "video_generation": {
-        /** 模型，各模型的时长、分辨率和参考素材上限见工具描述 */
-        "model": "doubao-seedance-2-0-260128" | "doubao-seedance-2-0-fast-260128" | "doubao-seedance-2-0-mini-260615" | "doubao-seedance-2-5-260628" | "doubao-seedance-2-5-flash-261115" | "MiniMax-H3" | "MiniMax-H3-Highspeed" | "MiniMax-H3-Lite" | "MiniMax-H3-Max" | "wan3.0-video" | "wan3.0-video-prime" | "happywan" | "happywan-prime";
+        /** 模型名 */
+        "model": string;
         /** 画面和运镜描述 */
         "prompt": string;
-        /** 视频时长，单位毫秒，按秒向上取整；范围随模型不同，见工具描述 */
+        /** 视频时长，单位毫秒，按秒向上取整；范围随模型不同。部分模型可填 -1 智能时长 */
         "duration_ms": number;
-        /** 宽高比（宽:高） */
-        "ratio": "1:1" | "4:3" | "3:4" | "16:9" | "9:16" | "21:9";
-        /** 分辨率，不填用模型默认值；各模型支持的取值见工具描述 */
+        /** 宽高比 */
+        "ratio": "1:1" | "4:3" | "3:4" | "16:9" | "9:16" | "21:9" | "adaptive";
+        /** 分辨率，不填用模型默认值 */
         "resolution"?: "480p" | "720p" | "768p" | "1080p" | "2k" | "4k";
         /** 首尾帧图片的公网地址：1 张为首帧，2 张依次为首帧、尾帧；不能和参考素材同时使用 */
         "first_last_frame_urls"?: Array<string>;
-        /** 参考图片的公网地址，上限随模型不同，见工具描述 */
+        /** 参考图片的公网地址，上限随模型不同 */
         "reference_image_urls"?: Array<string>;
-        /** 参考视频的公网地址，上限随模型不同，见工具描述 */
+        /** 参考视频的公网地址，上限随模型不同 */
         "reference_video_urls"?: Array<string>;
-        /** 参考音频的公网地址，上限随模型不同，见工具描述 */
+        /** 参考音频的公网地址，上限随模型不同 */
         "reference_audio_urls"?: Array<string>;
+        /** 参考任务类型，只有部分模型支持：auto 自动判断；reference 参考生视频；edit 视频编辑，要求 ratio=adaptive、duration_ms=-1，至少包含一个参考视频；extend 视频延长，要求 ratio=adaptive，至少包含一个参考视频。不填为 auto */
+        "reference_task_type"?: "auto" | "reference" | "edit" | "extend";
+    };
+    /** 列出 image_generation（kind=image）或 video_generation（kind=video）当前可选的模型和各模型参数支持情况。 */
+    "list_generation_models": {
+        /** 要查的类型：image 生图模型（image_generation 用）、video 生视频模型（video_generation 用） */
+        "kind": "image" | "video";
     };
     /** 生成 OSS 直传用的预签名 PUT 地址（默认 1 小时有效）。必须给文件大小 size 和 md5；上传时用 PUT 并原样带上返回的 headers，大小或 MD5 对不上会被 OSS 拒绝。返回的 url 是上传后读取用的预签名地址，会过期；要放进 flow 项目快照（成片）的文件，把这个 url 原样写进快照，平台会转存成长期文件。交给其他工具（如 asr）读取时，要在 url 过期前调用；过期后重新上传，不要复用存下来的旧 url。 */
     "oss_upload_presign": {
@@ -1128,7 +1172,7 @@ interface GatewayToolResults {
             "engines": Array<{
                 /** 传给 tts 的 voice_id；同一音色的不同版本 voice_id 不同 */
                 "voice_id": number;
-                /** 合成版本，影响音质与计费：精准自然版、情感充沛版、标准朗读版，价格依次降低。英文朗读推荐用精准自然版或情感充沛版 */
+                /** 合成版本，影响音质与计费：情感充沛版、精准自然版价格最高，其次标准配音版，基础朗读版最低。英文朗读推荐用情感充沛版、精准自然版或标准配音版 */
                 "model_name"?: string;
                 /** 这个版本的试听样音（一段固定的示范朗读，音频地址），播放不扣积分；用户想先听听音色时直接给这个地址，不要为试听调用 tts。地址可能带签名（7 天内有效），要原样使用，去掉签名打不开。没有样音时不返回。Sample of this version (a fixed demo reading */
                 "preview_url"?: string;
@@ -1307,6 +1351,36 @@ interface GatewayToolResults {
             "bgm_url": string;
             /** 时长（毫秒） */
             "duration_ms": number;
+            /** 这首曲子的 ID，15 天内有效：想用它的歌声做演唱音色时传给 create_singing_voice */
+            "track_id"?: string;
+        }>;
+    };
+    "cover_music": {
+        /** 生成的曲子，通常两首，可以挑一首用 */
+        "tracks": Array<{
+            /** mp3 公网地址，带签名、7 天内有效，要原样使用；写进成片后平台会转存 */
+            "bgm_url": string;
+            /** 时长（毫秒） */
+            "duration_ms": number;
+            /** 这首曲子的 ID，15 天内有效：想用它的歌声做演唱音色时传给 create_singing_voice */
+            "track_id"?: string;
+        }>;
+    };
+    "create_singing_voice": {
+        /** 演唱音色 ID，90 天内有效：generate_bgm 或 cover_music 写了 lyrics 时传 singing_voice_id 使用 */
+        "singing_voice_id": string;
+        /** 演唱音色的名字 */
+        "name": string;
+    };
+    "separate_vocals": {
+        /** 拆出来的音轨：人声一轨、伴奏一轨 */
+        "stems": Array<{
+            /** 这一轨是什么：vocals 只有人声，instrumental 只有伴奏（去掉人声） */
+            "name": "vocals" | "instrumental";
+            /** 这一轨的 mp3 公网地址，带签名、7 天内有效，要原样使用；写进成片后平台会转存 */
+            "audio_url": string;
+            /** 时长（毫秒），与原曲一致 */
+            "duration_ms": number;
         }>;
     };
     "mt_to_video": {
@@ -1401,6 +1475,7 @@ interface GatewayToolResults {
         "width": number;
         "height": number;
     };
+    "list_generation_models": Record<string, Record<string, string>>;
     "oss_upload_presign": {
         /** 预签名上传地址 */
         "upload_url": string;
@@ -1527,7 +1602,7 @@ declare const GATEWAY_TOOLS: Record<GatewayToolName, {
     description: string;
 }>;
 
-/** 按 voice_type 列出当前用户可用的配音音色：0 公共音色、1 本人的克隆音色（不带 name 时必填，两类都要时分两次调用）。用户点名要某个音色时传 name 按名称找（包含匹配），这时可以不填 voice_type，公共和本人克隆两类一起找。公共音色可以用 category 只看一类，取值只能是：知识、商业、科技、资讯、故事、情感、趣味、体育、男性、女性（其中男性、女性是不偏题材的通用男声、女声）；不填返回全部公共音色，内容较多。公共音色按近期使用人数从高到低排列，越靠前越常用。每个音色带 voice_type（0 公共、1 克隆）和 engines，engines 每项是一个合成版本（model_name）及其 voice_id，第一项是推荐版本；英文朗读推荐用精准自然版或情感充沛版；调用 tts 时传所选版本那一项的 voice_id 和该音色的 voice_type。调用 tts 前先用本工具选音色。用户想先试听再选时，给他 engines 里的 preview_url（预录样音，不扣积分），不要逐个音色调 tts 合成试听：tts 每次调用都按字数扣用户积分。
+/** 按 voice_type 列出当前用户可用的配音音色：0 公共音色、1 本人的克隆音色（不带 name 时必填，两类都要时分两次调用）。用户点名要某个音色时传 name 按名称找（包含匹配），这时可以不填 voice_type，公共和本人克隆两类一起找。公共音色可以用 category 只看一类，取值只能是：知识、商业、科技、资讯、精选、故事、情感、趣味、体育、男性、女性（其中 精选 是精选音色（ElevenLabs 模型），男性、女性是不偏题材的通用男声、女声）；不填返回全部公共音色，内容较多。公共音色按近期使用人数从高到低排列，越靠前越常用。每个音色带 voice_type（0 公共、1 克隆）和 engines，engines 每项是一个合成版本（model_name）及其 voice_id，第一项是推荐版本；英文朗读推荐用情感充沛版、精准自然版或标准配音版；调用 tts 时传所选版本那一项的 voice_id 和该音色的 voice_type。调用 tts 前先用本工具选音色。用户想先试听再选时，给他 engines 里的 preview_url（预录样音，不扣积分），不要逐个音色调 tts 合成试听：tts 每次调用都按字数扣用户积分。
  * 失败抛 FlowProjectError，保留官方网关返回的业务码、详情和 retryable。 */
 declare function listVoices(args: GatewayToolArgs["list_voices"], opts?: GatewayOpts): Promise<GatewayToolResults["list_voices"]>;
 /** 文本转语音。音色和合成版本用 list_voices 返回的 voice_id 指定，voice_type 传该音色的 voice_type（0 公共、1 克隆）；合成版本影响音质与计费。整段文本一次传入，在后台排队执行，耗时随文本长度增加。返回音频地址和音频总时长；subtitle=true 时另外返回 SRT 字幕。audio_url 带签名、7 天内有效，要原样使用（去掉签名打不开）；写进成片的地址平台会转存，不用重新上传。每次调用都按字数扣用户积分；只是让用户试听、比较音色时，用 list_voices 的 preview_url（预录样音，不扣积分），不要为试听调本工具。
@@ -1542,9 +1617,18 @@ declare function recommendBgm(args: GatewayToolArgs["recommend_bgm"], opts?: Gat
 /** 查花生 BGM 曲库。不传 sids 时按条件分页列出曲目（精简信息，不含播放地址）；传 sids 时返回这些曲目的详情（含一句话描述 caption、可播放地址、副歌点、建议起播秒、响度）。sid 就是花生项目的 bgm_id。想按视频内容自动挑歌用 recommend_bgm。
  * 失败抛 FlowProjectError，保留官方网关返回的业务码、详情和 retryable。 */
 declare function listBgm(args: GatewayToolArgs["list_bgm"], opts?: GatewayOpts): Promise<GatewayToolResults["list_bgm"]>;
-/** 用 AI 现写一首背景音乐。两种用法：只有想法时给 prompt（一句话描述风格、情绪、用途），歌词由模型写；已经写好歌词时给 lyrics（用 [Verse]、[Chorus] 等标签分段），同时必须给 title 和 tags。要纯音乐传 instrumental=true。每次调用都会扣费，一次生成两首、每首约 2 分钟，生成约需 1 分钟。想从现成曲库里挑歌用 recommend_bgm。内容被审核拒绝时要改写描述或歌词，原样重投不会成功。tracks[].bgm_url 带签名、7 天内有效，要原样使用（去掉签名打不开）；写进成片的地址平台会转存，不用重新上传。
+/** 用 AI 现写一首背景音乐。两种用法：只有想法时给 prompt（一句话描述风格、情绪、用途），歌词由模型写；已经写好歌词时给 lyrics（用 [Verse]、[Chorus] 等标签分段），同时必须给 title 和 tags。要纯音乐传 instrumental=true。每次调用都会扣费，一次生成两首、每首约 2 分钟，生成约需 1 分钟。想从现成曲库里挑歌用 recommend_bgm。内容被审核拒绝时要改写描述或歌词，原样重投不会成功。喜欢某首的歌声时，可以把它的 track_id 交给 create_singing_voice 建演唱音色，之后写歌词时传 singing_voice_id 用这个声音唱。tracks[].bgm_url 带签名、7 天内有效，要原样使用（去掉签名打不开）；写进成片的地址平台会转存，不用重新上传。
  * 失败抛 FlowProjectError，保留官方网关返回的业务码、详情和 retryable。 */
 declare function generateBgm(args: GatewayToolArgs["generate_bgm"], opts?: GatewayOpts): Promise<GatewayToolResults["generate_bgm"]>;
+/** 翻唱：按一首给定的歌重新做一版，可以换歌词、换风格、换演唱音色；原曲的人声不保留，由 AI 重新演唱。audio_url 给原曲（公网音频地址）；给 lyrics（同时给 title、tags）就按新歌词唱，不给就生成原曲的纯音乐版。传 singing_voice_id（create_singing_voice 建的演唱音色）可以指定用谁的声音唱，只能配 lyrics。每次调用都会扣费，一次出两首，约需 1~2 分钟。有版权的歌、未通过内容审核的歌词会失败，要换原曲或改写歌词，原样重投不会成功。tracks[].bgm_url 带签名、7 天内有效，要原样使用；track_id 可交给 create_singing_voice 建演唱音色。
+ * 失败抛 FlowProjectError，保留官方网关返回的业务码、详情和 retryable。 */
+declare function coverMusic(args: GatewayToolArgs["cover_music"], opts?: GatewayOpts): Promise<GatewayToolResults["cover_music"]>;
+/** 把一首你用 generate_bgm 或 cover_music 生成的曲子里的歌声，存成一个演唱音色，之后写新歌时可以继续用这个声音唱。传曲子的 track_id 和一个名字；可以用 vocal_start_ms、vocal_end_ms 指定一段 10~30 秒、有清楚人声的片段，不指定取前 30 秒。返回 singing_voice_id：generate_bgm 或 cover_music 写了 lyrics 时传入即可，不写歌词时用不了。每次调用都会扣费，约需 10 秒；同一首曲子重复建得到同一个音色。纯音乐曲子没有人声，建不出音色。
+ * 失败抛 FlowProjectError，保留官方网关返回的业务码、详情和 retryable。 */
+declare function createSingingVoice(args: GatewayToolArgs["create_singing_voice"], opts?: GatewayOpts): Promise<GatewayToolResults["create_singing_voice"]>;
+/** 把一首歌拆成两轨：人声（vocals，只有演唱）和伴奏（instrumental，去掉人声的纯音乐），各给一个 mp3 地址。用于做伴奏、提取演唱、重新混音等。输入一首歌的公网音频地址，generate_bgm 生成的曲子直接用它返回的 bgm_url。每次调用都会扣费，拆一首约需 1~2 分钟。只拆人声和伴奏，不拆鼓、贝斯等单独乐器。stems[].audio_url 带签名、7 天内有效，要原样使用（去掉签名打不开）；写进成片的地址平台会转存，不用重新上传。
+ * 失败抛 FlowProjectError，保留官方网关返回的业务码、详情和 retryable。 */
+declare function separateVocals(args: GatewayToolArgs["separate_vocals"], opts?: GatewayOpts): Promise<GatewayToolResults["separate_vocals"]>;
 /** 用 mighty 渲染引擎把 MT 工程渲染成 mp4。本工具不生成 MT 工程，也不录制网页（录网页用沙箱里的 html-to-video 命令）。
  * - 输入：project 是 MT 工程的 JSON 对象；target_prefab_id 可只渲染其中某个 prefab。
  * - 返回：video_url（mp4）、width/height/fps、duration_ms（成片时长）。video_url 带签名、有时效，要原样使用（去掉签名打不开）；写进成片的地址平台会转存，不用重新上传。
@@ -1568,33 +1652,17 @@ declare function webSearch(args: GatewayToolArgs["web_search"], opts?: GatewayOp
  * 失败抛 FlowProjectError，保留官方网关返回的业务码、详情和 retryable。 */
 declare function webImageSearch(args: GatewayToolArgs["web_image_search"], opts?: GatewayOpts): Promise<GatewayToolResults["web_image_search"]>;
 /** 生成图片。
- *
- * 各模型的分辨率（括号内为不填时的默认值）、背景和参考图上限：
- * - doubao-seedream-5-0-260128：已下线，调用会失败，请改用 doubao-seedream-5-0-flash-260915 / doubao-seedream-5-5-261028
- * - doubao-seedream-5-0-pro-260628：1K、2K（默认 1K）；background 可选；参考图最多 10 张
- * - doubao-seedream-5-0-flash-260915：1K、2K（默认 1K）；background 可选；参考图最多 10 张
- * - doubao-seedream-5-5-261028：1K、2K（默认 1K）；background 可选；参考图最多 10 张
+ * 调用前先用 list_generation_models（kind=image）查可选模型和各模型参数支持情况。
  * 失败抛 FlowProjectError，保留官方网关返回的业务码、详情和 retryable。 */
 declare function imageGeneration(args: GatewayToolArgs["image_generation"], opts?: GatewayOpts): Promise<GatewayToolResults["image_generation"]>;
 /** 生成视频。
- * 支持纯文生视频、首尾帧生视频、参考素材（图片、视频、音频）生视频；首尾帧不能和参考素材同时使用。
- *
- * 各模型的时长、分辨率（括号内为不填时的默认值）和参考图片/视频/音频上限：
- * - doubao-seedance-2-0-260128：4-15 秒；480p、720p、1080p、4k（默认 720p）；9/3/3
- * - doubao-seedance-2-0-fast-260128：4-15 秒；480p、720p（默认 720p）；9/3/3
- * - doubao-seedance-2-0-mini-260615：4-15 秒；480p、720p（默认 720p）；9/3/3
- * - doubao-seedance-2-5-260628：4-30 秒；480p、720p、1080p、4k（默认 720p）；30/10/10
- * - doubao-seedance-2-5-flash-261115：4-30 秒；480p、720p（默认 720p）；10/5/5
- * - MiniMax-H3：4-15 秒；768p、2k（默认 768p）；9/3/3
- * - MiniMax-H3-Highspeed：4-15 秒；480p、768p（默认 768p）；9/3/3
- * - MiniMax-H3-Lite：4-15 秒；480p、768p（默认 768p）；9/3/3
- * - MiniMax-H3-Max：5-15 秒；480p、768p（默认 768p）；9/3/3
- * - wan3.0-video：无参考视频时 2-30 秒，有参考视频时参考视频总时长加输出时长不超过 30 秒；480p、720p、1080p（默认 720p）；10/5/5
- * - wan3.0-video-prime：无参考视频时 2-30 秒，有参考视频时参考视频总时长加输出时长不超过 30 秒；480p、720p、1080p（默认 720p）；10/5/5
- * - happywan：2-45 秒；480p、720p、1080p（默认 720p）；50/10/10
- * - happywan-prime：2-45 秒；480p、720p、1080p（默认 720p）；50/10/10
+ * 支持纯文生视频、首尾帧生视频、参考素材（图片、视频、音频）生视频、视频编辑、视频延长；首尾帧不能和参考素材同时使用。
+ * 调用前先用 list_generation_models（kind=video）查可选模型和各模型参数支持情况。
  * 失败抛 FlowProjectError，保留官方网关返回的业务码、详情和 retryable。 */
 declare function videoGeneration(args: GatewayToolArgs["video_generation"], opts?: GatewayOpts): Promise<GatewayToolResults["video_generation"] & Record<string, unknown>>;
+/** 列出 image_generation（kind=image）或 video_generation（kind=video）当前可选的模型和各模型参数支持情况。
+ * 失败抛 FlowProjectError，保留官方网关返回的业务码、详情和 retryable。 */
+declare function listGenerationModels(args: GatewayToolArgs["list_generation_models"], opts?: GatewayOpts): Promise<GatewayToolResults["list_generation_models"]>;
 /** 生成 OSS 直传用的预签名 PUT 地址（默认 1 小时有效）。必须给文件大小 size 和 md5；上传时用 PUT 并原样带上返回的 headers，大小或 MD5 对不上会被 OSS 拒绝。返回的 url 是上传后读取用的预签名地址，会过期；要放进 flow 项目快照（成片）的文件，把这个 url 原样写进快照，平台会转存成长期文件。交给其他工具（如 asr）读取时，要在 url 过期前调用；过期后重新上传，不要复用存下来的旧 url。
  * 失败抛 FlowProjectError，保留官方网关返回的业务码、详情和 retryable。 */
 declare function ossUploadPresign(args: GatewayToolArgs["oss_upload_presign"], opts?: GatewayOpts): Promise<GatewayToolResults["oss_upload_presign"]>;
@@ -1769,5 +1837,5 @@ declare function serveFlowProject(provider: FlowProjectProvider): Promise<void>;
  */
 declare function notifyFlowProjectUpdated(): Promise<void>;
 
-export { AGENT_NOTIFY, AGENT_NOTIFY_ID_MAX, AGENT_NOTIFY_MESSAGE_MAX, ERROR_LEVEL, ErrorCode, FLOW_PROJECT_UPDATED, FlowProjectError, GATEWAY_TOOLS, HOST_CAPABILITY, HOST_LOG, HUASHENG_MCP_TOKEN_ENV, HUASHENG_MCP_URL_ENV, META_PROJECT_METHOD, publicMTProjectSchema as MTProjectSchema, PLUGIN_CODE_MAX, PROJECT_CAPABILITY, PROJECT_METHODS, PROJECT_SNAPSHOT_URI, RETRYABLE_CODES, SNAPSHOT_REJECTED, SNAPSHOT_REVISION_META, UI_EXTENSION, USER_MESSAGE, asErrorCode, asPluginCode, asr, assetAdd, assetDelete, assetFolderCreate, assetFolderDelete, assetGet, assetList, assetMove, closeFlowConnection, codeValue, errorLevelOf, generateBgm, getPointBalance, imageGeneration, isErrorCode, isProjectMethod, listBgm, listVoices, llm, log, materialSearch, mtToVideo, normalizePluginCode, notifyAgent, notifyFlowProjectUpdated, ossUploadPresign, personMatting, readErrorPayload, recommendBgm, reportProgress, serveFlowProject, tts, userMessageOf, videoGeneration, webImageSearch, webSearch, withFlowErrors };
+export { AGENT_NOTIFY, AGENT_NOTIFY_ID_MAX, AGENT_NOTIFY_MESSAGE_MAX, ERROR_LEVEL, ErrorCode, FLOW_PROJECT_UPDATED, FlowProjectError, GATEWAY_TOOLS, HOST_CAPABILITY, HOST_LOG, HUASHENG_MCP_TOKEN_ENV, HUASHENG_MCP_URL_ENV, META_PROJECT_METHOD, publicMTProjectSchema as MTProjectSchema, PLUGIN_CODE_MAX, PROJECT_CAPABILITY, PROJECT_METHODS, PROJECT_SNAPSHOT_URI, RETRYABLE_CODES, SNAPSHOT_REJECTED, SNAPSHOT_REVISION_META, UI_EXTENSION, USER_MESSAGE, asErrorCode, asPluginCode, asr, assetAdd, assetDelete, assetFolderCreate, assetFolderDelete, assetGet, assetList, assetMove, closeFlowConnection, codeValue, coverMusic, createSingingVoice, errorLevelOf, generateBgm, getPointBalance, imageGeneration, isErrorCode, isProjectMethod, listBgm, listGenerationModels, listVoices, llm, log, materialSearch, mtToVideo, normalizePluginCode, notifyAgent, notifyFlowProjectUpdated, ossUploadPresign, personMatting, readErrorPayload, recommendBgm, reportProgress, separateVocals, serveFlowProject, tts, userMessageOf, videoGeneration, webImageSearch, webSearch, withFlowErrors };
 export type { AgentNotifyDelivery, AgentNotifyInput, Chapter, Cover, Crop, ErrorLevel, Fit, FlowCode, FlowErrorPayload, FlowLogLevel, FlowProjectProvider, GatewayOpts, GatewayToolArgs, GatewayToolName, GatewayToolResults, HostLogEntry, HostLogLevel, LlmBlock, LlmImageMediaType, LlmMessage, LlmRequest, LlmResult, MTAudioNode, MTComposition, MTImageNode, MTNode, MTNodeFields, MTPlaceholderNode, MTPlaceholderNodeUserData, MTPrefab, MTPrefabNode, MTProject, MTSrtStyle, MTSubtitle, MTTimeline, MTVideoNode, MTVideoNodeUserData, PluginCode, ProgressContext, ProgressReport, ProjectMethod, ProjectMethodCheck, ProjectMethodSpec, ProjectRenameParams, ProjectSnapshot, Scale, Scripts, ScriptsCue, SnapshotRejectedEvent, ThinkingEffort, Vec2 };
