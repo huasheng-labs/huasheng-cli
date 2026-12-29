@@ -133,6 +133,8 @@
 | `hs flow show <id>` | 单个工作流的公开详情；你自己的工作流另外显示最新版本的状态和没通过的理由 | |
 | `hs flow init [<directory>]` | 启动新的工作流项目 | |
 | `hs flow dev [--dir <flow-dir>]` | 在本地针对花生网站运行工作流 | |
+| `hs flow resources` | 查看 macOS 本地引擎余量和各开发会话的 CPU、内存及 OOM 计数（hs 0.7.9 起） | |
+| `hs flow configure --cpus <n> --memory-gib <n>` / `hs flow configure --reset` | 指定本机 macOS 主引擎规格或恢复自动选择（hs 0.7.9 起） | |
 | `hs flow shell <session-id>` | 在运行中的开发会话里打开 shell | |
 | `hs flow pack [--dir <flow-dir>]` | 构建并校验包 | |
 | `hs flow upgrade [--dir <flow-dir>] [--check]` | 更新项目的 SDK 和运行时；`--check` 只预览，不改文件 | |

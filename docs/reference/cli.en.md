@@ -135,6 +135,8 @@ These commands work only on standard videos. A Flow video refuses them with `STA
 | `hs flow show <id>` | One Flow's public details; for your own Flow, also the newest version's state and why it did not pass | |
 | `hs flow init [<directory>]` | Start a new Flow project | |
 | `hs flow dev [--dir <flow-dir>]` | Run a Flow locally against the Huasheng website | |
+| `hs flow resources` | Inspect CPU, memory and OOM kills on the local macOS engine and its dev sessions (hs 0.7.9+) | |
+| `hs flow configure --cpus <n> --memory-gib <n>` / `hs flow configure --reset` | Set the primary macOS engine size or restore automatic sizing (hs 0.7.9+) | |
 | `hs flow shell <session-id>` | Open a shell in a running dev session | |
 | `hs flow pack [--dir <flow-dir>]` | Build and validate the package | |
 | `hs flow upgrade [--dir <flow-dir>] [--check]` | Update the project’s SDK and Runtime; `--check` previews the update without changing files | |

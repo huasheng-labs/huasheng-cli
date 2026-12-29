@@ -27,6 +27,25 @@ The first start downloads a reusable local engine (several hundred MiB). Source 
 
 Each `hs flow dev` session runs a copy of the project as it was at startup. Once checks and packing pass, try a different input on the development page to verify the confirmation steps and the resulting video.
 
+## Test several projects at once
+
+Starting with hs 0.7.9, you can inspect and resize the local engine managed by hs on macOS. Each `hs flow dev` session gets its own container. Sessions on the same local engine share CPU and memory. If previews slow down or you see a low-memory warning, run `hs flow resources` in another terminal. This works without signing in and leaves stopped engines off.
+
+Find your session ID to check CPU use (100% means one core), current memory including cache, and peak memory. Check the engine's available memory for headroom. Compare `OOM kills` before and after an operation to see whether any processes were killed for lack of memory. The engine count covers all its sessions. A reading of `n/a` means the metric is unavailable. Press Ctrl+C in an unused dev terminal to free its resources. Closing the browser leaves dev running.
+
+If a session exits unexpectedly, run `hs flow resources` again to check for up to three recorded out-of-memory events from the last seven days. The engine can lose events before hs reads them. Check the session log even if no events appear.
+
+On macOS, hs sizes the primary engine according to the computer's memory, capped at the number of logical CPUs on the host.
+
+| Computer memory | Default primary engine CPUs / memory |
+|---|---|
+| Below 16 GiB | 2 / 4 GiB |
+| 16 to under 32 GiB | 4 / 6 GiB |
+| 32 to under 64 GiB | 6 / 12 GiB |
+| 64 GiB or more | 8 / 16 GiB |
+
+Manual settings override these defaults. For example, run `hs flow configure --cpus 4 --memory-gib 8` for 4 CPUs and 8 GiB. Specify both values as whole numbers. Stay within the logical CPU count, allocate at least 2 GiB, and leave at least 2 GiB for macOS. Run `hs flow configure --reset` to restore automatic sizing. Settings stay on this computer and apply the next time the primary engine starts after it goes idle. Active sessions continue. Temporary engines use at most 2 CPUs and 3 GiB. The platform manages cloud resources separately.
+
 ## Delegate to a coding assistant
 
 [Connect your assistant](connect.en.md) and open a directory it may write to. Describe how the Flow should handle different inputs. Save the actual test request for the Huasheng development page.
