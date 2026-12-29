@@ -1,6 +1,6 @@
 # Flow 作者开发手册
 
-SDK **0.6.30** 只说 MCP `2026-07-28`（server 用 `@modelcontextprotocol/server` 2.x），兼容两版语音识别网关。本文描述该版本代码，不代表你已安装的 CLI、工程或线上环境已经升级。首先检查工程 `package.json`、锁文件、实际 SDK 导出与 `flow.runtime.json`，使用对应版本；不删除版本锁定强行升级。
+SDK **0.6.31** 只说 MCP `2026-07-28`（server 用 `@modelcontextprotocol/server` 2.x），兼容两版语音识别网关。本文描述该版本代码，不代表你已安装的 CLI、工程或线上环境已经升级。首先检查工程 `package.json`、锁文件、实际 SDK 导出与 `flow.runtime.json`，使用对应版本；不删除版本锁定强行升级。
 
 本文给第一次开发 Flow 的人及其编程 Agent 使用。完整配置和协议见同包 `PLUGIN-SPEC.md`，接口见 `dist/index.d.ts`，时间轴字段见 `dist/mt-project.d.ts`。文中的文件格式标识必须保持原样；它们不是额外的软件安装要求。
 
@@ -178,7 +178,8 @@ const snapshot: ProjectSnapshot = {
 
 常见错误：
 
-- 不存在 HTML 节点。先用 `html-to-video` 命令录制，再使用视频节点。
+- 地图镜头可用 `huasheng-flow-sdk/runtime` 的 `geo` 获取同一快照的数据，`atlas.build` 在本地生成自包含页面。先核对图层数量、覆盖范围和时长。详见 [Geo 与 Atlas](PLUGIN-SPEC.md#geo-数据与-atlas-地图)。
+- 不存在 HTML 节点。先用 `html-to-video` 命令或 `huasheng-flow-sdk/runtime` 的 `htmlToVideo()` 录制，再使用视频节点。导演脚本按目标镜像核对可用性，见 [SDK 参考](PLUGIN-SPEC.md#html-to-video-命令)。
 - 未完成画面可以用带 `duration` 的 placeholder 表达，不能把不存在的 URL 当已完成素材。
 - 铺满画布的节点要核对 `size` 和 `position`；默认中心锚点下 `[0,0]` 不是画布中心。
 - URL、项目相对路径和媒体白名单按 Runtime 契约处理；浏览器不能访问任意宿主绝对路径。

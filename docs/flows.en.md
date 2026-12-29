@@ -33,7 +33,8 @@ Each `hs flow dev` session runs a copy of the project as it was at startup. Once
 
 ```text
 Develop a Huasheng Flow. Users provide [input] and get [output]. Wait for their confirmation at [step]. First run hs docs read flows. Edit the existing Flow in its source directory or create a new one with hs flow init science-video. Never overwrite an existing directory. Check the SDK docs and types installed in the project against the version pinned in flow.runtime.json.
-Run hs flow dev and give me the session ID and URL. Do not use --script, create a video project on my behalf, send messages or spend credits. Run the project checks in the matching hs flow shell. Wait for me to finish testing, stop this dev session, then run hs flow pack. Report the changes, check results, warnings and any behavior still unverified. Do not upgrade or publish.
+Check existing steps and hs docs read flows/runtime before adding tools. Keep fixed steps in code. Include only task instructions the director needs. Add a search hint only if I ask for a role that can explore. Tell me what the director will see and which steps cost credits.
+Run hs flow dev and give me the session ID and URL. Do not use --script, create a video project on my behalf, send messages or spend credits. Run the project checks in the matching hs flow shell <session-id>. Wait for me to finish testing, stop this dev session, then run hs flow pack. Report the changes, check results, warnings and any behavior still unverified. Do not upgrade or publish.
 ```
 
 ## Find commands and next steps
@@ -43,6 +44,7 @@ Run `hs version` to check your installed version. `hs docs list` lists the guide
 | Task | Read offline |
 |---|---|
 | Get started or find project files | `hs docs read flows/quickstart` · `hs docs read flows/project` |
+| [Find sandbox commands, SDK functions and director guidance](flows/runtime.en.md) | `hs docs read flows/runtime` |
 | Debug or look up an error | `hs docs read flows/debugging` · `hs docs read reference/errors` |
 | Test a new version, follow review or go public | `hs docs read flows/publishing` |
 | Review SDK and Runtime upgrades | `hs docs read flows/upgrading` |

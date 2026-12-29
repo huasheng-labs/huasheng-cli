@@ -75,7 +75,7 @@ hs task wait flow:<task_id>
 
 **自己动手**：用 `hs chat send --attach <file> "<message>"` 发送。
 
-在工作流视频上，`--material` / `--folder`（创建时最多 100 个文件）和 `--attach`（每条消息最多 100 个）会和消息一起上传，就像在网页上一样，每个最多 2 GB。不会添加到你的素材库，也不会为读取它计费。第一条消息发送的文件都作为文件上传；之后，在 `hs chat send` 和 `hs chat answer` 上，工作流能查看的图片（PNG、JPEG、WebP 最多 5 MB）作为图片上传，其他所有内容作为文件上传。
+在工作流视频上，`--material` / `--folder`（创建时最多 100 个文件）和 `--attach`（每条消息最多 100 个）会和消息一起上传，就像在网页上一样，每个最多 20 GB。不会添加到你的素材库，也不会为读取它计费。第一条消息发送的文件都作为文件上传；之后，在 `hs chat send` 和 `hs chat answer` 上，工作流能查看的图片（PNG、JPEG、WebP 最多 5 MB）作为图片上传，其他所有内容作为文件上传。
 
 ## 工作流视频没有的东西
 

@@ -958,6 +958,13 @@ interface GatewayToolArgs {
         /** 要拆分的歌曲的 http(s) 地址，必须公网可直接下载；generate_bgm 返回的 bgm_url、用户上传后拿到的链接都可以，文件不超过 500MB */
         "audio_url": string;
     };
+    /** 从 B 站（bilibili）普通视频稿件里提取一个分P的音频，返回 mp3 地址。用于拿视频原声做配乐、转文字（asr）、拆人声和伴奏（separate_vocals）等。bvid 和 page 从视频链接里取：https://www.bilibili.com/video/BV1xx411c7mD?p=2 的 bvid 是 BV1xx411c7mD、page 是 2，没有 ?p= 就是第 1P；b23.tv 短链里看不出 BV 号，先请用户给完整链接或 BV 号。只支持普通稿件，不支持番剧、影视（链接里是 ep 或 ss 开头的编号）和直播；单个分P不超过 30 分钟。耗时秒级到分钟级。每次成功扣 20 积分，失败不扣。视频不存在、已失效、分P超出范围或超过 30 分钟时，原样重试不会成功；提示稍后重试的可以重试。audio_url 带签名、7 天内有效，要原样使用（去掉签名打不开）；写进成片的地址平台会转存，不用重新上传。 */
+    "extract_bilibili_audio": {
+        /** 稿件的 BV 号，如 BV1xx411c7mD：从链接 bilibili.com/video/<BV号> 里取，区分大小写 */
+        "bvid": string;
+        /** 第几个分P，从 1 开始：取链接里 ?p= 的值，没有 p 参数就是 1 */
+        "page"?: number;
+    };
     /** 用 mighty 渲染引擎把 MT 工程渲染成 mp4。本工具不生成 MT 工程，也不录制网页（录网页用沙箱里的 html-to-video 命令）。
      * - 输入：project 是 MT 工程的 JSON 对象；target_prefab_id 可只渲染其中某个 prefab。
      * - 返回：video_url（mp4）、width/height/fps、duration_ms（成片时长）。video_url 带签名、有时效，要原样使用（去掉签名打不开）；写进成片的地址平台会转存，不用重新上传。
@@ -1383,6 +1390,14 @@ interface GatewayToolResults {
             "duration_ms": number;
         }>;
     };
+    "extract_bilibili_audio": {
+        /** 音频的 mp3 公网地址，带签名、7 天内有效，要原样使用；写进成片后平台会转存 */
+        "audio_url": string;
+        /** 音频格式，目前固定为 mp3 */
+        "format": "mp3";
+        /** 音频时长（秒，可带小数） */
+        "duration_sec": number;
+    };
     "mt_to_video": {
         /** 成片地址 */
         "video_url": string;
@@ -1424,6 +1439,10 @@ interface GatewayToolResults {
             "matched_query"?: string;
             /** 是否当前用户上传的素材，为 false 时省略 */
             "is_my_upload"?: boolean;
+            /** 精排相关性分，越高越相关；只在同一次检索的候选之间可比。未经精排的候选（排在精排名额之后的）省略 */
+            "rerank_score"?: number;
+            /** 画质分，0-100，越高画质越好；不同检索之间也可比。没有画质评分的素材省略 */
+            "vqa_percent_score"?: number;
         }>;
     };
     "web_search": {
@@ -1629,6 +1648,9 @@ declare function createSingingVoice(args: GatewayToolArgs["create_singing_voice"
 /** 把一首歌拆成两轨：人声（vocals，只有演唱）和伴奏（instrumental，去掉人声的纯音乐），各给一个 mp3 地址。用于做伴奏、提取演唱、重新混音等。输入一首歌的公网音频地址，generate_bgm 生成的曲子直接用它返回的 bgm_url。每次调用都会扣费，拆一首约需 1~2 分钟。只拆人声和伴奏，不拆鼓、贝斯等单独乐器。stems[].audio_url 带签名、7 天内有效，要原样使用（去掉签名打不开）；写进成片的地址平台会转存，不用重新上传。
  * 失败抛 FlowProjectError，保留官方网关返回的业务码、详情和 retryable。 */
 declare function separateVocals(args: GatewayToolArgs["separate_vocals"], opts?: GatewayOpts): Promise<GatewayToolResults["separate_vocals"]>;
+/** 从 B 站（bilibili）普通视频稿件里提取一个分P的音频，返回 mp3 地址。用于拿视频原声做配乐、转文字（asr）、拆人声和伴奏（separate_vocals）等。bvid 和 page 从视频链接里取：https://www.bilibili.com/video/BV1xx411c7mD?p=2 的 bvid 是 BV1xx411c7mD、page 是 2，没有 ?p= 就是第 1P；b23.tv 短链里看不出 BV 号，先请用户给完整链接或 BV 号。只支持普通稿件，不支持番剧、影视（链接里是 ep 或 ss 开头的编号）和直播；单个分P不超过 30 分钟。耗时秒级到分钟级。每次成功扣 20 积分，失败不扣。视频不存在、已失效、分P超出范围或超过 30 分钟时，原样重试不会成功；提示稍后重试的可以重试。audio_url 带签名、7 天内有效，要原样使用（去掉签名打不开）；写进成片的地址平台会转存，不用重新上传。
+ * 失败抛 FlowProjectError，保留官方网关返回的业务码、详情和 retryable。 */
+declare function extractBilibiliAudio(args: GatewayToolArgs["extract_bilibili_audio"], opts?: GatewayOpts): Promise<GatewayToolResults["extract_bilibili_audio"]>;
 /** 用 mighty 渲染引擎把 MT 工程渲染成 mp4。本工具不生成 MT 工程，也不录制网页（录网页用沙箱里的 html-to-video 命令）。
  * - 输入：project 是 MT 工程的 JSON 对象；target_prefab_id 可只渲染其中某个 prefab。
  * - 返回：video_url（mp4）、width/height/fps、duration_ms（成片时长）。video_url 带签名、有时效，要原样使用（去掉签名打不开）；写进成片的地址平台会转存，不用重新上传。
@@ -1690,6 +1712,28 @@ declare function assetFolderDelete(args: GatewayToolArgs["asset_folder_delete"],
 /** 查当前用户（项目所属用户）还剩多少花生米（积分），判断够不够用看 total_remain，与网页显示的余额一致。只读，不扣花生米，秒级返回。在开工前、一次派多个子 agent 或启动 workflow 前、要批量调用付费工具或跑长任务前各查一次，不要轮询。估算花费：先做一小部分，再查一次，用两次 total_remain 的差推算全部做完要多少，留出余量。不够或吃紧时，先告诉用户预计花费和当前余额，让用户决定缩小范围、分批做还是充值，再继续；不要不提醒就把花生米花光。查询失败不代表余额不足：告诉用户余额暂时查不到，不要自行判定余额不足。
  * 失败抛 FlowProjectError，保留官方网关返回的业务码、详情和 retryable。 */
 declare function getPointBalance(args: GatewayToolArgs["get_point_balance"], opts?: GatewayOpts): Promise<GatewayToolResults["get_point_balance"]>;
+
+/**
+ * 官方 MCP 网关的当前工具清单：给插件做环境检查（如开工前确认素材检索、导出还在）。
+ *
+ * 和每个工具的函数同走 host.ts 那条连接
+ * 清单是网关当前开放的工具；入参类型见 GatewayToolArgs（生成时已去掉平台注入字段），运行时结构以这里返回为准。
+ */
+
+/** 网关当前开放、且这个 SDK 有函数的工具（声明了出参 schema 的会有 outputSchema）。 */
+interface GatewayToolInfo {
+    name: GatewayToolName;
+    description?: string;
+    inputSchema: Record<string, unknown>;
+    outputSchema?: Record<string, unknown>;
+}
+/**
+ * 列出网关当前开放、且这个 SDK 提供函数的工具，翻完全部分页。
+ * 网关后来新增、这个 SDK 还没更新的工具不在结果里：它们没有函数可调，等 SDK 更新。
+ * 不在花生平台（没有地址或凭据）抛 -501；网关或平台失败按调用官方工具同样的口径抛码。
+ * 调用前和工具函数一样占用连接；结果不缓存，由调用方按需缓存。
+ */
+declare function listGatewayTools(opts?: GatewayOpts): Promise<GatewayToolInfo[]>;
 
 /**
  * 项目快照 ProjectSnapshot：项目数据 server 的 `getSnapshot` 返回它，成片 `timeline` 的结构在同目录的 mt-project.ts。
@@ -1837,5 +1881,5 @@ declare function serveFlowProject(provider: FlowProjectProvider): Promise<void>;
  */
 declare function notifyFlowProjectUpdated(): Promise<void>;
 
-export { AGENT_NOTIFY, AGENT_NOTIFY_ID_MAX, AGENT_NOTIFY_MESSAGE_MAX, ERROR_LEVEL, ErrorCode, FLOW_PROJECT_UPDATED, FlowProjectError, GATEWAY_TOOLS, HOST_CAPABILITY, HOST_LOG, HUASHENG_MCP_TOKEN_ENV, HUASHENG_MCP_URL_ENV, META_PROJECT_METHOD, publicMTProjectSchema as MTProjectSchema, PLUGIN_CODE_MAX, PROJECT_CAPABILITY, PROJECT_METHODS, PROJECT_SNAPSHOT_URI, RETRYABLE_CODES, SNAPSHOT_REJECTED, SNAPSHOT_REVISION_META, UI_EXTENSION, USER_MESSAGE, asErrorCode, asPluginCode, asr, assetAdd, assetDelete, assetFolderCreate, assetFolderDelete, assetGet, assetList, assetMove, closeFlowConnection, codeValue, coverMusic, createSingingVoice, errorLevelOf, generateBgm, getPointBalance, imageGeneration, isErrorCode, isProjectMethod, listBgm, listGenerationModels, listVoices, llm, log, materialSearch, mtToVideo, normalizePluginCode, notifyAgent, notifyFlowProjectUpdated, ossUploadPresign, personMatting, readErrorPayload, recommendBgm, reportProgress, separateVocals, serveFlowProject, tts, userMessageOf, videoGeneration, webImageSearch, webSearch, withFlowErrors };
-export type { AgentNotifyDelivery, AgentNotifyInput, Chapter, Cover, Crop, ErrorLevel, Fit, FlowCode, FlowErrorPayload, FlowLogLevel, FlowProjectProvider, GatewayOpts, GatewayToolArgs, GatewayToolName, GatewayToolResults, HostLogEntry, HostLogLevel, LlmBlock, LlmImageMediaType, LlmMessage, LlmRequest, LlmResult, MTAudioNode, MTComposition, MTImageNode, MTNode, MTNodeFields, MTPlaceholderNode, MTPlaceholderNodeUserData, MTPrefab, MTPrefabNode, MTProject, MTSrtStyle, MTSubtitle, MTTimeline, MTVideoNode, MTVideoNodeUserData, PluginCode, ProgressContext, ProgressReport, ProjectMethod, ProjectMethodCheck, ProjectMethodSpec, ProjectRenameParams, ProjectSnapshot, Scale, Scripts, ScriptsCue, SnapshotRejectedEvent, ThinkingEffort, Vec2 };
+export { AGENT_NOTIFY, AGENT_NOTIFY_ID_MAX, AGENT_NOTIFY_MESSAGE_MAX, ERROR_LEVEL, ErrorCode, FLOW_PROJECT_UPDATED, FlowProjectError, GATEWAY_TOOLS, HOST_CAPABILITY, HOST_LOG, HUASHENG_MCP_TOKEN_ENV, HUASHENG_MCP_URL_ENV, META_PROJECT_METHOD, publicMTProjectSchema as MTProjectSchema, PLUGIN_CODE_MAX, PROJECT_CAPABILITY, PROJECT_METHODS, PROJECT_SNAPSHOT_URI, RETRYABLE_CODES, SNAPSHOT_REJECTED, SNAPSHOT_REVISION_META, UI_EXTENSION, USER_MESSAGE, asErrorCode, asPluginCode, asr, assetAdd, assetDelete, assetFolderCreate, assetFolderDelete, assetGet, assetList, assetMove, closeFlowConnection, codeValue, coverMusic, createSingingVoice, errorLevelOf, extractBilibiliAudio, generateBgm, getPointBalance, imageGeneration, isErrorCode, isProjectMethod, listBgm, listGatewayTools, listGenerationModels, listVoices, llm, log, materialSearch, mtToVideo, normalizePluginCode, notifyAgent, notifyFlowProjectUpdated, ossUploadPresign, personMatting, readErrorPayload, recommendBgm, reportProgress, separateVocals, serveFlowProject, tts, userMessageOf, videoGeneration, webImageSearch, webSearch, withFlowErrors };
+export type { AgentNotifyDelivery, AgentNotifyInput, Chapter, Cover, Crop, ErrorLevel, Fit, FlowCode, FlowErrorPayload, FlowLogLevel, FlowProjectProvider, GatewayOpts, GatewayToolArgs, GatewayToolInfo, GatewayToolName, GatewayToolResults, HostLogEntry, HostLogLevel, LlmBlock, LlmImageMediaType, LlmMessage, LlmRequest, LlmResult, MTAudioNode, MTComposition, MTImageNode, MTNode, MTNodeFields, MTPlaceholderNode, MTPlaceholderNodeUserData, MTPrefab, MTPrefabNode, MTProject, MTSrtStyle, MTSubtitle, MTTimeline, MTVideoNode, MTVideoNodeUserData, PluginCode, ProgressContext, ProgressReport, ProjectMethod, ProjectMethodCheck, ProjectMethodSpec, ProjectRenameParams, ProjectSnapshot, Scale, Scripts, ScriptsCue, SnapshotRejectedEvent, ThinkingEffort, Vec2 };

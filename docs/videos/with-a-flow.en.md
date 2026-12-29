@@ -83,7 +83,7 @@ Send these files to the Flow on project [project ID]: [file paths], with this me
 **Do it yourself**: send them with `hs chat send --attach <file> "<message>"`.
 
 On a Flow video, `--material` / `--folder` (up to 100 files at create) and `--attach` (up to 100
-per message) are uploaded with the message as on the website, up to 2 GB each. Nothing is added
+per message) are uploaded with the message as on the website, up to 20 GB each. Nothing is added
 to your material library and nothing is billed for reading it. Files sent with the first message
 all go up as files; later, on `hs chat send` and `hs chat answer`, images the Flow can look at
 (PNG, JPEG, WebP up to 5 MB) go up as pictures and everything else as a file.

@@ -124,7 +124,7 @@ library.
 | Video | mp4, mov, mkv, webm | Up to 5 GB, at least 3 seconds, at most 2 hours |
 | Image | png, jpg, jpeg | Up to 10 MB |
 
-A Flow video takes files differently: they are uploaded with the message, up to 2 GB each, and
+A Flow video takes files differently: they are uploaded with the message, up to 20 GB each, and
 there is no library import or analysis fee for those attachments. The Flow’s work can still use credits. See [Videos with a Flow](with-a-flow.en.md).
 
 ## Use your footage for one clip

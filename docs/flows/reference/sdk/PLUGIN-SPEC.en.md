@@ -56,7 +56,7 @@ The plugin is a standard Claude Code plugin and also works directly in stock Cla
 | Hook tools | Execute normally; Claude Code ignores `visibility`, so the model also sees them |
 | UI cards | Tools execute and return text as usual; no card appears |
 | `_meta['com.bilibili.huasheng/ctx']` | Absent |
-| Platform capability functions | Connect directly to the gateway if `HUASHENG_MCP_URL` and `HUASHENG_MCP_TOKEN` (the user’s own credentials) are set; otherwise throw `FlowProjectError(-501)` |
+| Platform capability functions | Works: point at the public gateway with your own debugging credentials to connect directly, with no Runtime needed; without either, throws `FlowProjectError(-501)` |
 | `notifyFlowProjectUpdated()` | No-op |
 | `notifyAgent()` | No-op; returns `undefined` |
 | Platform tool `notify_flow_project_updated` | Absent (the preview does not refresh automatically after model file edits) |
@@ -341,12 +341,12 @@ The platform calls hook tools when hook events fire (`caller` is `host`), not th
 
 ## Official Tools
 
-Peanut’s official tools (voiceover `tts`, asset search `material_search`, AI image generation `image_generation`, video export `mt_to_video`, `web_search`, etc.; full list below) can be used in two ways (web recording is available only as the `html-to-video` command; see below):
+Peanut’s official tools (voiceover `tts`, asset search `material_search`, AI image generation `image_generation`, video export `mt_to_video`, `web_search`, etc.; full list below) can be used in two ways (for web recording, see `html-to-video` and `htmlToVideo()` below):
 
 - Direct model calls: names are `mcp__huasheng-tools__<tool>`; availability follows what the gateway currently exposes. With `hs flow dev --verbose`, the first turn (`Run started` line) prints `init tools:` listing all tools available to the model. Without `--verbose`, this line is written only to the log file indicated by Logs in the startup summary.
-- Calls from plugin code: flow-sdk’s platform capability functions work from any process (MCP server, project data server, hook script). They connect to `HUASHENG_MCP_URL` with `HUASHENG_MCP_TOKEN` (sharing the connection with `notifyFlowProjectUpdated()`):
-  - On Peanut the platform injects a local endpoint and token into each plugin process, then forwards to the gateway with its own credentials. The plugin never receives gateway credentials.
-  - In stock Claude Code, set the public gateway URL and your own debugging credentials to connect directly. Charges accrue to the credential owner.
+- Calls from plugin code: flow-sdk’s platform capability functions work from any process (MCP server, project data server, hook script), sharing the connection with `notifyFlowProjectUpdated()`. The connection uses the address in `HUASHENG_MCP_URL` with `HUASHENG_MCP_TOKEN`:
+  - On Peanut, the platform injects a local endpoint and token into each plugin process and forwards to the gateway with its own credentials; the plugin never receives gateway credentials.
+  - In stock Claude Code, point the address at the public gateway with your own debugging credentials to connect directly, with no Runtime needed; charges accrue to the credential owner.
   - Missing address or credentials throws `FlowProjectError(-501)`; invalid credentials `-401`; invalid arguments `-400`; access denied `-403`; search without usable results `-412`; insufficient points `-606`. A busy gateway queue can return `-503`; timeouts are `-504`. Other gateway failures return `-502`. Display the reason from message; recommend retrying only when retryable is true. If the plugin cancels (signal), the cancellation error propagates unchanged. The shared connection closes automatically after about 1 second without calls in flight. Short processes such as command hooks exit naturally after the function returns and they output the result; the next call reconnects. To close immediately, `await closeFlowConnection()`. Do not leave persistent timers or connections in hook scripts, or they will not exit and the platform will time out the hook.
 
 ```ts
@@ -357,7 +357,7 @@ const r = await tts({ text, voice_id, voice_type }, { signal: ctx.mcpReq.signal 
 r.audio_url
 ```
 
-- **Available tools and arguments:** see the tool functions and `GatewayToolArgs` in SDK `dist/index.d.ts`, generated from gateway code with each tool’s original gateway description. The SDK currently provides functions for 22 official tools, including `materialSearch`, the `asset*` family, `listBgm`, `recommendBgm`, `generateBgm`, `ossUploadPresign`, and `getPointBalance`. New gateway tools still require an SDK update. For non-TS plugins or live capability discovery, connect an MCP client to `HUASHENG_MCP_URL` (MCP Streamable HTTP, header `Authorization: Bearer <HUASHENG_MCP_TOKEN>`); use `tools/list` and `tools/call` by name. The platform injects these variables only into local servers and command hooks; all tools currently listed by the gateway are callable. Tools declaring an output schema have typed returns; parse others according to their gateway descriptions.
+- **Available tools and arguments:** see the tool functions and `GatewayToolArgs` in SDK `dist/index.d.ts`, generated from gateway code with each tool’s original gateway description. To check which tools the current environment offers (for example, before starting work), use `listGatewayTools()`: it returns the tools the current environment offers and this SDK wraps (paging through all results, read-only, no charges); a tool added to the gateway before the SDK was updated is not listed. Call all official gateway capabilities through this SDK; do not create your own MCP client.
 - Pass `{ signal: ctx.mcpReq.signal }` so canceling the tool call cancels the gateway call too. Otherwise long operations (image or video generation) continue until the gateway returns.
 - Pass `onProgress`: official tools with upstream progress report real progress; forward it to `reportProgress(ctx, p)` to renew the outer tool call and show the user. Official tools without progress do not renew the outer call. If they might take over 5 minutes, set a longer `timeout` for the plugin server in `.mcp.json`.
 - Duration: up to 60 minutes queued (after that the task is canceled without charge and returns failure; retry later), and up to 60 minutes executing (after that it is canceled without charge and returns failure; retry allowed).
@@ -460,6 +460,26 @@ try {
 }
 ```
 
+## Geo data and Atlas maps
+
+Import `geo`, `createGeo`, `GeoRasterMask`, `GeoError`, `atlas`, `AtlasError` and the `AtlasScene` type from `huasheng-flow-sdk/runtime`. Check `dist/runtime.d.ts` for plugin types. In director Bash, check `capabilities describe geo` and `capabilities describe atlas` in the target runtime and run scripts with `bun --no-install`. Help and Atlas builds work offline. Geo reads need an active Flow session. They use the published snapshot and currently record usage at zero points.
+
+| Task | TypeScript call | Result and constraints |
+|---|---|---|
+| Discover | `geo.listDatasets({ kind, bbox, limit })` | One page with `datasets`, `version` and `next_cursor`. Iterate with `listDatasetPages` |
+| Inspect | `geo.getDataset(id, { version })` | `dataset` gives kind, operations and fields. Check dates, bands, tiers and coverage |
+| Features | `geo.readFeatures(id, { bbox, version, geometry: 'clip' })` | GeoJSON across all pages. Use `full` for original shapes and `none` for attributes only |
+| Related rows | `geo.readRows(id, { version, start, end })` | `feature_id`, UTC date `time` and `values`. Start inclusive, end exclusive |
+| Sample | `geo.sample(id, { version, points })` | 1 to 1000 coordinate pairs. Values and status follow the input order |
+| Display grid | `geo.readGrid(id, { version, bbox, width, height })` | `view` and a 2D `values` array. Preserve nulls. Up to 262144 cells per request |
+| Native pixels | `geo.readPixels(id, { version, bbox })` | Native alignment, separate `values` and `mask`. Check `GeoRasterMask.OK` for valid cells including zero |
+
+Use WGS84 longitude and latitude. A `bbox` is west, south, east, north. In plugin handlers use `createGeo({ signal, onProgress })` for cancellation and progress. Pin a single `version` across reads. If `GeoError.status === 'VERSION_MISMATCH'`, discard incomplete results and cursors and start again from the catalog. For large data, use `readFeatureBatches`, `readRowBatches` and `readPixelBlocks`. Keep earlier batches when resuming and verify the complete result before mapping.
+
+`await atlas.build({ scene, out }, { signal })` compiles a scene JSON path or an `AtlasScene` object into self-contained HTML. In plugins use absolute scene and output paths under a dedicated shot folder in `CLAUDE_PROJECT_DIR`. Resolve `layers[].source` inside the scene directory or inside the working directory for inline scenes. Use `map` for GeoJSON, grids and metrics joined with `rows`, `time` and `value`. Use points and lines for `globe` or a single complete grid for `relief`. Order `camera` keys by increasing `atMs`. Set `stillMs` to freeze a frame. Write a new file in an existing directory.
+
+The receipt includes `out`, `width`, `height`, `durationMs`, `fps`, `version`, statistics in `layers` and `bytes`. Rebuild the inputs on `AtlasError.code` of `INCOMPLETE` or `VERSION_MISMATCH`. Check visuals and counts before choosing one recording route if video is needed. The page embeds layer data. Local development recording uploads the entire site directory.
+
 ## The html-to-video Command
 
 In Bash or a plugin process, use `html-to-video` to record a web page as video. Targets can be:
@@ -480,12 +500,29 @@ html-to-video https://example.com/demo.html | jq -r .video_url
 
 - **stdout contains only one JSON object on one line** (pass the entire stdout or the last line directly to `JSON.parse`), for easy scripting. Progress goes to stderr.
   - Success: `{"ok": true, ...}`, exit 0. Fields: `video_url`, `mp4_url`, `width` / `height` / `fps` / `duration_ms`, `blank` / `jank`, `screenshot_urls`, `console`; with `--out`, also `out` (absolute path saved to).
-  - Failure: `{"ok": false, "error": "reason"}`. Recording, download, or platform error exits 1; invalid arguments 2; outside Peanut 127; interruption 130 / 143. If recording succeeds but the `--out` download fails, the recording result is included too.
+  - Failure: `{"ok": false, "error": "reason"}`. The platform may also return a numeric `code` and a boolean `retryable`. Recording, download, or platform error exits 1; invalid arguments 2; outside Peanut 127; interruption 130 / 143. If recording succeeds but the `--out` download fails, the recording result is included too.
 - `--out <path>` downloads video to this path: a `.mp4` suffix downloads the HEVC version (`mp4_url`); otherwise webm (`video_url`). Omit to return only URLs.
 - The page must load in about 10 seconds. Off-site resources need permanent HTTPS URLs and must permit cross-origin access (`Access-Control-Allow-Origin`). Use relative references for on-site files: paths starting with `/` cannot be found in local development.
 - The model’s Bash tool defaults to a 2-minute timeout. Increase timeout for long recordings or run them in the background.
 - The command serves local directories itself, with the same file permissions as the Bash / plugin process. In local development (`hs flow dev`) the recording service cannot reach the author’s computer, so the command zips the site, uploads it to the platform, then records. Large sites may take time to upload.
-- Command only. In plugin code, spawn it (e.g. `Bun.spawn(['html-to-video', ...], { env: process.env })`) and pass the tool’s `signal`. The command writes progress to stderr every 30 seconds; forward it as outer tool progress to renew the call. See `html-to-video --help` for full details.
+- In a plugin handler, call `htmlToVideo(input, { signal, onProgress })` from `huasheng-flow-sdk/runtime`. Forward the request cancellation signal and use progress to keep the outer tool alive. This calls the same command and is billed per second. Reuse the result if an existing Flow step already recorded the clip.
+
+### TypeScript written by the director
+
+In a supported sandbox the director can import the same subpath in Bash. Check available functions in the target image. Plugin authors should check the installed package’s `exports["./runtime"]` and `dist/runtime.d.ts`. These versions update independently. Include examples only in Flows where the director should write scripts. The script entry does not provide the main SDK or `/browser`.
+
+In the sandbox project directory, check the function with `bun --no-install -e 'console.log(typeof (await import("huasheng-flow-sdk/runtime")).htmlToVideo)'` and the command with `html-to-video --help`. Neither check starts a recording. Save the example as `record.ts` outside the site directory. After checking approval, budget and upload contents, run `bun --no-install ./record.ts` once.
+
+```ts
+import { htmlToVideo } from 'huasheng-flow-sdk/runtime'
+
+if (import.meta.main) {
+  const result = await htmlToVideo({ target: './site', durationMs: 8000 })
+  console.log(result.video_url)
+}
+```
+
+Save `video_url` before updating the shot. Standalone calls do not update the project or deduplicate recordings. `HtmlToVideoError.code` identifies the SDK error category. On platform rejection, `platformCode` and `retryable` carry the platform code and retry advice when available. For `-606`, pause new recordings until credits are available. If the download failed, recover the video from `result?.video_url`. If the outcome is unclear, reconcile it before proceeding. Do not automatically repeat a recording via another route.
 
 ## Resource URLs
 
@@ -1036,7 +1073,7 @@ Only bun and bash are guaranteed interpreters; a Flow’s own servers, hooks and
 
 In `.mcp.json`, a non-built-in `${NAME}` (e.g. `${SEARCH_TOKEN}` above) is a plugin secret injected by the platform and hidden from the model. `${NAME:-default}` is also supported.
 
-The platform injects `HUASHENG_MCP_URL` and `HUASHENG_MCP_TOKEN` into every local server and command hook; these override any same-named `env` entries. To call official tools in ordinary Claude Code too, include `"HUASHENG_MCP_URL": "${HUASHENG_MCP_URL}"` and `"HUASHENG_MCP_TOKEN": "${HUASHENG_MCP_TOKEN}"` in `env`. Claude Code expands them from its launching shell; on the platform they expand to the injected values.
+The platform injects `HUASHENG_MCP_URL` and `HUASHENG_MCP_TOKEN` into every local server and command hook; same-named entries in `env` are overridden by the platform values. To call official tools in stock Claude Code too, put `"HUASHENG_MCP_URL": "${HUASHENG_MCP_URL}"` and `"HUASHENG_MCP_TOKEN": "${HUASHENG_MCP_TOKEN}"` in `env`: Claude Code expands them from its launching shell, and on Peanut they expand to the injected values.
 
 ---
 

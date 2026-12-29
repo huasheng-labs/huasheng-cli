@@ -33,7 +33,8 @@
 
 ```text
 请用花生开发工作流。用户给［输入］，工作流交回［结果］，在［步骤］等用户确认。先运行 hs docs read flows --lang zh。已有工程就在源码目录修改，否则用 hs flow init science-video 创建工程，同名目录已存在时不要覆盖。按 flow.runtime.json 锁定的 SDK 版本核对项目里的规范和类型。
-用 hs flow dev 预览，交给我会话 ID 和网页地址。不要加 --script 或替我创建项目、发消息、花积分。在对应的 hs flow shell 中运行工程检查。等我试完，停掉本次 dev 并运行 hs flow pack。告诉我改动、检查结果、警告和未验证的行为。不要升级或发布。
+添加工具前先看已有步骤和 hs docs read flows/runtime --lang zh。固定步骤写进代码，只为导演需要判断的任务补充说明。只有我要求某个角色自主探索时，才给它加查找指引。告诉我哪些内容会进入导演上下文，哪些操作会扣费。
+用 hs flow dev 预览，交给我会话 ID 和网页地址。不要加 --script 或替我创建项目、发消息、花积分。在对应的 hs flow shell <session-id> 中运行工程检查。等我试完，停掉本次 dev 并运行 hs flow pack。告诉我改动、检查结果、警告和未验证的行为。不要升级或发布。
 ```
 
 ## 查命令和下一步
@@ -43,6 +44,7 @@
 | 要解决的问题 | 离线查阅 |
 |---|---|
 | 快速上手、理解工程 | `hs docs read flows/quickstart --lang zh` · `hs docs read flows/project --lang zh` |
+| [查沙箱命令、SDK 与导演说明](flows/runtime.md) | `hs docs read flows/runtime --lang zh` |
 | 调试或查错误码 | `hs docs read flows/debugging --lang zh` · `hs docs read reference/errors --lang zh` |
 | 试用新版、跟进审核和公开 | `hs docs read flows/publishing --lang zh` |
 | 核对 SDK 和运行时升级 | `hs docs read flows/upgrading --lang zh` |

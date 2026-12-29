@@ -1,18 +1,19 @@
 {
-  "source_commit": "10b3e87aa0235d5e43749df9643c08e04b88401b",
-  "sdk_version": "0.6.30",
-  "runtime_version": "0.2.0-preview.44",
-  "sdk_tarball": "https://boss.hdslb.com/aigc-public/huasheng/flow/sdk/0.6.30/a111a1863a2df248ef34cf26606860346767548eb4d1f1ff5de26d6faca2265f/huasheng-flow-sdk-0.6.30.tgz",
-  "sdk_sha256": "a111a1863a2df248ef34cf26606860346767548eb4d1f1ff5de26d6faca2265f",
+  "source_commit": "d084def4ab4e6570f2188a04cdd237f0a4aa40c1",
+  "sdk_version": "0.6.31",
+  "runtime_version": "0.2.0-preview.45",
+  "sdk_tarball": "https://boss.hdslb.com/aigc-public/huasheng/flow/sdk/0.6.31/33cc0ac81fc72302acb93b3424ae07fc1a0177ac80aa57f64048a513973ce4dc/huasheng-flow-sdk-0.6.31.tgz",
+  "sdk_sha256": "33cc0ac81fc72302acb93b3424ae07fc1a0177ac80aa57f64048a513973ce4dc",
   "sha256": {
-    "DEVELOPMENT.md": "3d2452664a67bb4deec4118654aa41b00bae3526d5c231d610cd813846b144ed",
-    "DEVELOPMENT.en.md": "582030d8ca2f5eab44596a6ade29987991552056d38752d980295049ed764e48",
-    "PLUGIN-SPEC.md": "b5fda960bb2aab3097ff64dfe3d4a61620658fe9278e878c6bc39747261f4c46",
+    "DEVELOPMENT.md": "685b0ebe7bdd4b9b1cb62514ca15a7dff6ba1158eec73609469ad5f5552ac76a",
+    "DEVELOPMENT.en.md": "981a0a9db40111745426fb92da2c2a759a258fd0debcfc6a278327968b6c7724",
+    "PLUGIN-SPEC.md": "2181638d9572a702a485736c9faad2e3c46676f47451fc5712a2054977bdda3a",
     "PROJECT-SNAPSHOT.md": "e25959dc418058f54f05601f68778bcc71a81cb51b995830bd69c93bd8a32bde",
     "PROJECT-SNAPSHOT.en.md": "a10a5dcfdc8197955b2c67ce644d5a921502f39c3b5efaa07d8fe299ad838b98",
-    "PLUGIN-SPEC.en.md": "9e430b932769f15c145cc721c57cb14e6dd34ed4f793f3a7cf529ab0041619df",
-    "index.d.ts": "0a095328f9106522d561650b6147ffdcdcea26e17e9499db142bc1b67528b576",
+    "PLUGIN-SPEC.en.md": "e3a2011fc10d7728a72cae18f1da5d196b8b2ddcb7d4e30f48634db3a3fa80f8",
+    "index.d.ts": "6045a97a60b75baa77d9e37efd5f3505d7a3395bfc511a4f78a8a195fa688b85",
     "mt-project.d.ts": "7e6d794e09fb2675f9587dc93a4ae976c8dfc1004965a15270af8777f7c6cfdf",
-    "project-snapshot.d.ts": "0b4d06718da5d2e055926fc779d2fcab408229f2020f4438948bc33d182a2d5a"
+    "project-snapshot.d.ts": "0b4d06718da5d2e055926fc779d2fcab408229f2020f4438948bc33d182a2d5a",
+    "runtime.d.ts": "460e2897ddc2867914dc512552d238ac59f5f3f31bc40c09166d1423c80082f5"
   }
 }

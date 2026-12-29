@@ -56,11 +56,11 @@
 | hook 工具 | 正常执行；Claude Code 不认 `visibility`，模型也看得到 |
 | 界面卡片 | 工具照常执行、返回文本，不出卡片 |
 | `_meta['com.bilibili.huasheng/ctx']` | 没有 |
-| 平台能力函数 | 设了 `HUASHENG_MCP_URL` 与 `HUASHENG_MCP_TOKEN`（用户自己的凭据）就直连网关；没设抛 `FlowProjectError(-501)` |
+| 平台能力函数 | 能正常调用：指向公网网关并带上自己的调试凭据即可直连，不需要 Runtime；两者都没有时抛 `FlowProjectError(-501)` |
 | `notifyFlowProjectUpdated()` | 什么都不做 |
 | `notifyAgent()` | 什么都不做，返回 `undefined` |
 | 平台工具 `notify_flow_project_updated` | 没有（模型改完文件不会自动刷新预览） |
-| 用户附的图片 | 不下载，也没有附件提醒 |
+| 用户附的文件与图片 | 不下载，也没有附件提醒 |
 | 项目数据 server | 照常启动；Claude Code 不认 `visibility`，编辑工具（如 `project_rename`）模型也看得到、能调；项目数据资源能列出但没人读 |
 | workflow | 照常运行，也没有平台的限制：模型可以现写脚本，`agent()` 不指定 `agentType` 也能调工具 |
 
@@ -348,12 +348,12 @@ hook 工具由平台在 hook 事件触发时调用（`caller` 为 `host`），�
 
 ## 官方工具
 
-花生官方工具（配音 `tts`、素材检索 `material_search`、AI 生图 `image_generation`、成片导出 `mt_to_video`、`web_search` 等，完整清单见下文）有两种用法（网页录制只有 `html-to-video` 命令，见下文）：
+花生官方工具（配音 `tts`、素材检索 `material_search`、AI 生图 `image_generation`、成片导出 `mt_to_video`、`web_search` 等，完整清单见下文）有两种用法（网页录制另见下文的 `html-to-video` 命令和 `htmlToVideo()`）：
 
 - 模型直接调：工具名是 `mcp__huasheng-tools__<工具>`，清单以网关当前开放的为准。`hs flow dev --verbose` 运行时，第一轮开始（`Run started` 那一行）会打出 `init tools:`，列出模型能用的全部工具；不加 `--verbose` 时这行只写进启动摘要 Logs 指向的日志文件。
-- 插件代码里调：flow-sdk 的平台能力函数，任何进程都能调（MCP server、项目数据 server、hook 脚本）。函数连环境变量 `HUASHENG_MCP_URL` 给的地址、带 `HUASHENG_MCP_TOKEN`（与 `notifyFlowProjectUpdated()` 共用这条连接）：
-  - 花生平台里，平台给每个插件进程注入本机入口的地址与 token，平台以自己的凭据转给网关，插件拿不到网关凭据；
-  - 普通 Claude Code 里，设置公网网关地址与自己的调试凭据后直连网关，费用记在凭据所属用户身上。
+- 插件代码里调：flow-sdk 的平台能力函数，任何进程都能调（MCP server、项目数据 server、hook 脚本），与 `notifyFlowProjectUpdated()` 共用同一条连接。连接读环境变量 `HUASHENG_MCP_URL` 的地址、带 `HUASHENG_MCP_TOKEN`：
+  - 花生平台里，平台给每个插件进程注入本机入口地址与 token，以自己的凭据转给网关，插件拿不到网关凭据；
+  - 普通 Claude Code 里，把地址指向公网网关、带上自己的调试凭据就能直连，不需要 Runtime，费用记在凭据所属用户身上。
   - 没有地址或凭据抛 `FlowProjectError(-501)`，凭据无效抛 `-401`，入参错误抛 `-400`，无权访问抛 `-403`，搜索未取得可用结果抛 `-412`，积分不足抛 `-606`。网关排队繁忙可返回 `-503`，超时为 `-504`。其他网关失败回 `-502`。使用 message 展示原因，只有 retryable 为 true 时建议重试。插件取消调用（signal）时原样抛出取消错误。共享连接在没有在途调用约 1 秒后自动关闭，command hook 这类短进程调完函数、输出结果后会自然退出，下次调用自动重连；想立刻退出可 `await closeFlowConnection()`。hook 脚本不要留其他常驻的计时器或连接，否则进程不退出，平台按 hook 超时处理。
 
 ```ts
@@ -364,7 +364,7 @@ const r = await tts({ text, voice_id, voice_type }, { signal: ctx.mcpReq.signal 
 r.audio_url
 ```
 
-- **有哪些工具、参数是什么**：见 SDK `dist/index.d.ts` 里的工具函数与 `GatewayToolArgs`，从网关代码生成，每个工具带网关的原文描述。SDK 提供当前 22 个官方工具的函数，包括 `materialSearch`、`asset*` 系列、`listBgm`、`recommendBgm`、`generateBgm`、`ossUploadPresign` 和 `getPointBalance`。以后网关新增工具仍需更新 SDK。插件不是 TS 写的，或要发现当前网关能力，可以用 MCP 客户端连 `HUASHENG_MCP_URL`（MCP Streamable HTTP，请求头 `Authorization: Bearer <HUASHENG_MCP_TOKEN>`），`tools/list` 看清单、按工具名 `tools/call`；平台只给本地 server 和 command hook 注入这两个变量，能调的是网关当前列出的全部工具。声明了出参 schema 的工具返回值有类型，其余的按网关描述自己解析。
+- **有哪些工具、参数是什么**：见 SDK `dist/index.d.ts` 里的工具函数与 `GatewayToolArgs`，从网关代码生成，每个工具带网关的原文描述。要确认当前环境开放了哪些工具（比如开工前检查素材检索、导出是否可用），用 `listGatewayTools()`，返回当前环境开放、且这个 SDK 有函数的工具（翻完全部分页，只读、不计费）；网关后来新增、SDK 还没更新的工具不在里面。官方网关能力一律从本 SDK 调用，不要自行创建 MCP 客户端。
 - 传 `{ signal: ctx.mcpReq.signal }`：工具调用被取消时网关调用一起取消，否则耗时任务（生图、视频生成）会跑到网关返回为止。
 - 传 `onProgress`：上游有进度的官方工具会回真实进度，转给 `reportProgress(ctx, p)`，外层插件工具随之续期、用户能看到；没有进度的官方工具调用期间外层不会续期，耗时可能超过 5 分钟时，给插件 server 在 `.mcp.json` 写比它长的 `timeout`。
 - 时长：网关排队最多 60 分钟（超过取消任务、不扣费，以失败返回，可以稍后重试），执行最多 60 分钟（超过取消任务、不扣费，以失败返回，可以重试）。
@@ -467,6 +467,26 @@ try {
 }
 ```
 
+## Geo 数据与 Atlas 地图
+
+从 `huasheng-flow-sdk/runtime` 导入 `geo`、`createGeo`、`GeoRasterMask`、`GeoError`、`atlas`、`AtlasError` 和 `AtlasScene` 类型。插件按 `dist/runtime.d.ts` 核对参数。导演脚本在目标 Bash 用 `capabilities describe geo` 和 `capabilities describe atlas` 核对运行时，使用 `bun --no-install`。帮助和 Atlas 构建可离线运行，读取 Geo 需要有效的 Flow 会话。一次读取使用当前已上线快照，当前记录用量、扣点为零。
+
+| 任务 | TypeScript 调用 | 返回和注意事项 |
+|---|---|---|
+| 查目录 | `geo.listDatasets({ kind, bbox, limit })` | 单页 `datasets`、`version`、`next_cursor`。跨页用 `listDatasetPages` |
+| 查规格 | `geo.getDataset(id, { version })` | `dataset` 含类型、操作和字段。先看时间、波段、精度档位和覆盖范围 |
+| 读要素 | `geo.readFeatures(id, { bbox, version, geometry: 'clip' })` | 合并所有页的 GeoJSON。保留原形用 `full`，纯属性用 `none` |
+| 读关联表 | `geo.readRows(id, { version, start, end })` | 每行含 `feature_id`、UTC 日期 `time`、指标 `values`。含起日，不含止日 |
+| 逐点取值 | `geo.sample(id, { version, points })` | 1 至 1000 个经纬度对，按输入顺序返回状态和值 |
+| 读展示格网 | `geo.readGrid(id, { version, bbox, width, height })` | `view` 和二维 `values`，保留空值。单次最多 262144 格 |
+| 读原始像元 | `geo.readPixels(id, { version, bbox })` | 对齐原始格网，`values` 和 `mask` 分开。用 `GeoRasterMask.OK` 判断有效值，零可以是有效数据 |
+
+坐标用 WGS84 经度、纬度。`bbox` 为西、南、东、北。插件在请求处理函数里用 `createGeo({ signal, onProgress })` 绑定取消和进度。整组查询使用同一 `version`。遇 `GeoError.status === 'VERSION_MISMATCH'` 时丢弃这组未完成的数据和游标，重新查目录。大数据使用 `readFeatureBatches`、`readRowBatches`、`readPixelBlocks`。需要续读时保留之前各批，核对整体完整性。禁止把半页或单个窗口当作全图。
+
+`await atlas.build({ scene, out }, { signal })` 将场景 JSON 路径或 `AtlasScene` 对象编译为自包含 HTML。插件使用 `CLAUDE_PROJECT_DIR` 下的独立镜头目录，传场景和新输出文件的绝对路径。`layers[].source` 在场景文件目录内解析，内联对象按当前目录解析。`map` 组合 GeoJSON、格网和通过 `rows`、`time`、`value` 关联的指标。`globe` 使用点线，`relief` 使用一份完整格网。`camera` 按 `atMs` 递增，`stillMs` 固定到单帧。输出目录须已存在。
+
+成功返回 `out`、`width`、`height`、`durationMs`、`fps`、`version`、各层 `layers` 统计和 `bytes`。`AtlasError.code` 为 `INCOMPLETE` 或 `VERSION_MISMATCH` 时重新准备数据。先检查画面和数量，确需视频时再选一个录制入口。页面包含图层数据，本地开发录制会上传整个站点目录。
+
 ## html-to-video 命令
 
 Bash 或插件进程里用 `html-to-video` 把网页录成视频，目标可以是：
@@ -487,12 +507,29 @@ html-to-video https://example.com/demo.html | jq -r .video_url
 
 - **stdout 只有一行 JSON 对象**（单行，整段 stdout 或最后一行都能直接 `JSON.parse`），方便脚本解析；进度在 stderr。
   - 成功：`{"ok": true, ...}`，退出 0。字段：`video_url`、`mp4_url`、`width` / `height` / `fps` / `duration_ms`、`blank` / `jank`、`screenshot_urls`、`console`；给了 `--out` 时另有 `out`（保存到的绝对路径）。
-  - 失败：`{"ok": false, "error": "原因"}`。录制、下载或平台报错退出 1，参数错误 2，不在花生平台 127，中断 130 / 143。录完但 `--out` 下载失败时，同时带上录制结果。
+  - 失败：`{"ok": false, "error": "原因"}`。平台拒绝时还可能带有数值型 `code` 和布尔型 `retryable`。录制、下载或平台报错退出 1，参数错误 2，不在花生平台 127，中断 130 / 143。录完但 `--out` 下载失败时，同时带上录制结果。
 - `--out <路径>`：把视频下载到这个路径，`.mp4` 结尾下 HEVC 版本（`mp4_url`），否则下 webm（`video_url`）；不给就只返回地址。
 - 页面需在约 10 秒内加载完成；站点外的资源要用永久 https 地址，并允许跨域（`Access-Control-Allow-Origin`）。站点内的文件用相对路径引用：以 `/` 开头的路径在本地开发里找不到。
 - 模型的 Bash 工具默认 2 分钟超时，录得长时调大 timeout 或放到后台运行。
 - 本地目录由命令自己提供，读文件的权限就是 Bash / 插件进程自己的权限。本地开发（`hs flow dev`）里录制服务连不到作者电脑，命令把站点打成 zip 上传到平台再录，站点大时上传要些时间。
-- 只有命令。插件代码里用子进程调命令（如 `Bun.spawn(['html-to-video', ...], { env: process.env })`），把工具的 `signal` 传进去；命令每 30 秒在 stderr 输出一行进度，可转成外层工具的进度续期。`html-to-video --help` 有完整说明。
+- 插件处理函数可调用 `huasheng-flow-sdk/runtime` 中的 `htmlToVideo(input, { signal, onProgress })`。传入当前请求的取消信号，可用进度回调给外层工具续期。此入口调用同一条命令，按秒计费。已有工作流步骤完成录制时，复用它的结果。
+
+### 导演临时编写的 TypeScript
+
+新版沙箱的 Bash 可以直接导入同一子路径，支持的函数以目标镜像为准。作者工程按安装包的 `exports["./runtime"]` 与 `dist/runtime.d.ts` 编程。两处独立更新。只在希望导演编程的工作流中提供示例，无需向所有角色添加说明。插件主入口与 `/browser` 不随脚本入口提供。
+
+在沙箱项目目录用 `bun --no-install -e 'console.log(typeof (await import("huasheng-flow-sdk/runtime")).htmlToVideo)'` 验证函数可用，查 `html-to-video --help` 核对命令。检查不发起录制。将下方内容保存到站点目录外的 `record.ts`，核对授权、预算和待上传内容后，执行一次 `bun --no-install ./record.ts`。
+
+```ts
+import { htmlToVideo } from 'huasheng-flow-sdk/runtime'
+
+if (import.meta.main) {
+  const result = await htmlToVideo({ target: './site', durationMs: 8000 })
+  console.log(result.video_url)
+}
+```
+
+保存 `video_url` 后再更新分镜。独立调用不会自动写回或按分镜去重。异常 `HtmlToVideoError.code` 表示 SDK 错误类别。平台拒绝录制时，从 `platformCode` 和 `retryable` 读取平台错误码和重试建议，缺失表示未知。收到 `-606` 时暂停新录制，等待补足余额。下载失败时从 `result?.video_url` 取回视频。结果不明时先核对，禁止换入口自动重录。
 
 ## 资源地址
 
@@ -626,15 +663,16 @@ return { done: results.filter(Boolean).length }
 - 每个子 agent 都是一次独立的模型会话，token 照常计入项目费用。工具不收窄时单个子 agent 的提示词就有约 6000 token；一次 workflow 尽量控制在 10 个 agent 以内，在 `description` 和主 agent 提示词里写清楚规模。
 - 并行的子 agent 共享同样的前缀缓存（同一个 agent 类型、同样的工具），把共同的说明放进 agent 定义，变化的部分放进 `agent()` 的 prompt。
 
-## 用户附的图片
+## 用户附的文件与图片
 
-用户在对话里附的图片（成片预览上的截图、批注截图、上传的图片）由平台交给模型，插件不用处理：
+用户在对话里附的文件（首页与对话框直传的任意文件，单个最大 20GB）和图片（成片预览上的截图、批注截图、上传的图片）由平台交给模型，插件不用处理：
 
-- 每轮开始时，平台把本轮 bfs 上的图片（`*.hdslb.com/bfs/…`）下载到 CLI 的临时目录 `$TMPDIR/attachments/<run_id>/`，在本轮消息前加一条提醒，列出每张图的本地路径和原地址；模型用 Read 查看。
-- 每轮最多下载 10 张，单张不超过 5MB，只认 png / jpg / gif / webp。其余附件（视频、音频、不是 bfs 地址的图片、超限的图片）只在提醒里列出原地址并注明原因。
+- 每轮开始时，平台把本轮直传的文件和 bfs 上的图片（`*.hdslb.com/bfs/…`）下载到项目目录的 `.attachments/`（文件名是 `<内容哈希>-<原文件名>`），在本轮消息前加一条提醒，列出每个文件的本地路径和原地址；模型按路径处理，图片用 Read 查看。大文件分段并行下载、断开会续传，20GB 的文件大约要下载 15 分钟，模型在下完后才收到消息。
+- 图片每轮最多下载 10 张，单张不超过 5MB，只认 png / jpg / gif / webp。其余附件（资产库里的视频音频、不是 bfs 地址的图片、超限的图片）只在提醒里列出原地址并注明原因。
 - 只附了图片、没写文字的消息照常发出。
-- 临时目录不随项目持久化，实例回收后文件消失。提醒里带原地址，模型之后要再看就用 curl 下载到 `$TMPDIR` 再 Read。
-- 插件 server 看不到这个临时目录：模型要把图交给插件工具（比如当素材），传原地址。
+- `.attachments/` 随项目保存、随项目归档，占用户的云空间。空间不足时没下完的文件会被删掉，提醒里注明原因，本轮照常进行。插件不要往 `.attachments/` 里写东西，也不要复制里面的大文件。
+- 本地开发等没有用户盘的环境里，`.attachments/` 不随项目持久化，实例回收后文件消失；提醒里带原地址，模型之后要再用就用 curl 下载到 `$TMPDIR`。
+- 插件工具既可以收本地路径（在项目目录里，插件进程读得到），也可以收原地址。
 - 附件来自用户资产库时，提醒里同时给出它的 `asset_id`（素材 id，整数），可直接交给下面的 `asset_*` 工具。
 - 用户以前说过「以后都用这首歌」、新建项目时没选配乐，平台会在首轮自动带上这首默认配乐（附件 `source: default_bgm`）。提醒里这一项标「默认配乐」，并说明它不是用户这一轮发的；插件跟用户说起时不要说成「你上传的」。
 
