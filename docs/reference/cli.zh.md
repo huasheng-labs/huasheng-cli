@@ -110,8 +110,8 @@
 | `hs auth refresh` | 续期会话而无需重新登录 | |
 | `hs auth logout` | 清除保存的凭据 | |
 | `hs account [--locale <locale>]` | 积分余额、会员资格、以及本站点对新视频的支持 | |
-| `hs account bill [--pid <pid>] [--limit 20]` | 积分花在了哪里 | |
-| `hs account bill --run latest` | 单轮工作的逐步花费 | |
+| `hs account bill [--pid <pid>] [--limit 20]` | 最近账单，加 --pid 查看项目实扣和 Geo 用量 | |
+| `hs account bill --run latest` | 查看该轮工具扣款和 Geo 用量，可将 latest 换为具体轮次号 | |
 | `hs material ls [--folder <id>] [--limit 20]` | 你的素材库 | |
 | `hs material add <file\|url\|id> [--name …]` | 向库中添加素材 | **花费** |
 | `hs material add <file\|url\|id> --estimate` | 不添加、只查看添加成本 | |
@@ -133,8 +133,8 @@
 | `hs flow show <id>` | 单个工作流的公开详情；你自己的工作流另外显示最新版本的状态和没通过的理由 | |
 | `hs flow init [<directory>]` | 启动新的工作流项目 | |
 | `hs flow dev [--dir <flow-dir>]` | 在本地针对花生网站运行工作流 | |
-| `hs flow resources` | 查看 macOS 本地引擎余量和各开发会话的 CPU、内存及 OOM 计数（hs 0.7.9 起） | |
-| `hs flow configure --cpus <n> --memory-gib <n>` / `hs flow configure --reset` | 指定本机 macOS 主引擎规格或恢复自动选择（hs 0.7.9 起） | |
+| `hs flow resources` | 查会话 CPU、内存和 OOM 记录。从 hs 0.7.9 起支持 macOS，从 hs 0.7.10 起支持 Windows x64 托管 WSL 2 和[已配置本机 Docker 的 Linux](../flows.md)。无法读取的指标显示为 `n/a` | |
+| `hs flow configure --cpus <n> --memory-gib <n>` / `hs flow configure --reset` | macOS 主引擎设定规格或恢复自动选择（hs 0.7.9 起）。从 hs 0.7.10 起，在 Windows 和 Linux 上为新 dev 的每个容器设置或清除上限。运行 `hs flow resources --json` 核对 `scope` 和 `mode` | |
 | `hs flow shell <session-id>` | 在运行中的开发会话里打开 shell | |
 | `hs flow pack [--dir <flow-dir>]` | 构建并校验包 | |
 | `hs flow upgrade [--dir <flow-dir>] [--check]` | 更新项目的 SDK 和运行时；`--check` 只预览，不改文件 | |

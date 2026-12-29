@@ -78,7 +78,7 @@ This shows the available plan and its production estimate without approving anyt
 **Delegate to AI**: send this to an assistant connected to hs:
 
 ```text
-I approve the plan for project [project ID] at the quote you showed me ([credits] credits); start production. Follow its progress and tell me when it reaches READY, then use hs account bill --pid [project ID] --run latest to tell me what it actually cost.
+I approve the plan for project [project ID] at the quote you showed me ([credits] credits); start production. Follow its progress and tell me when it reaches READY, then use hs account bill --pid [project ID] to tell me the project total. Tell me if the total is unavailable.
 ```
 
 **Do it yourself**:

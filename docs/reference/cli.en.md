@@ -112,8 +112,8 @@ These commands work only on standard videos. A Flow video refuses them with `STA
 | `hs auth refresh` | Renew the session without signing in again | |
 | `hs auth logout` | Forget the saved credentials | |
 | `hs account [--locale <locale>]` | Credit balance, membership, and what this site supports for a new video | |
-| `hs account bill [--pid <pid>] [--limit 20]` | What credits were spent on | |
-| `hs account bill --run latest` | What one round of work cost, step by step | |
+| `hs account bill [--pid <pid>] [--limit 20]` | Recent spending, plus project charges and Geo usage with --pid | |
+| `hs account bill --run latest` | Tool charges and Geo usage for one round. Replace latest with a run ID to select an earlier round | |
 | `hs material ls [--folder <id>] [--limit 20]` | Your footage library | |
 | `hs material add <file\|url\|id> [--name …]` | Add footage to the library | **spends** |
 | `hs material add <file\|url\|id> --estimate` | What adding would cost, without adding anything | |
@@ -135,8 +135,8 @@ These commands work only on standard videos. A Flow video refuses them with `STA
 | `hs flow show <id>` | One Flow's public details; for your own Flow, also the newest version's state and why it did not pass | |
 | `hs flow init [<directory>]` | Start a new Flow project | |
 | `hs flow dev [--dir <flow-dir>]` | Run a Flow locally against the Huasheng website | |
-| `hs flow resources` | Inspect CPU, memory and OOM kills on the local macOS engine and its dev sessions (hs 0.7.9+) | |
-| `hs flow configure --cpus <n> --memory-gib <n>` / `hs flow configure --reset` | Set the primary macOS engine size or restore automatic sizing (hs 0.7.9+) | |
+| `hs flow resources` | Check session CPU, memory and OOM records. Requires hs 0.7.9+ on macOS or hs 0.7.10+ on Windows x64 with managed WSL 2 and [Linux with a local Docker setup](../flows.en.md). Unavailable metrics show as `n/a` | |
+| `hs flow configure --cpus <n> --memory-gib <n>` / `hs flow configure --reset` | Set the primary macOS engine size or restore automatic sizing (hs 0.7.9+). On Windows and Linux, set per-container limits for new dev sessions (hs 0.7.10+). Use `--reset` to clear them. Check `scope` and `mode` with `hs flow resources --json` | |
 | `hs flow shell <session-id>` | Open a shell in a running dev session | |
 | `hs flow pack [--dir <flow-dir>]` | Build and validate the package | |
 | `hs flow upgrade [--dir <flow-dir>] [--check]` | Update the project’s SDK and Runtime; `--check` previews the update without changing files | |

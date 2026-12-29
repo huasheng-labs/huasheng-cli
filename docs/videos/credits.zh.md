@@ -69,7 +69,7 @@
 **交给 AI**：把这段发给已接入 hs 的助手：
 
 ```text
-查一下我的花生积分：运行 hs account 告诉我余额和会员情况，再用 hs account bill --type out 列出最近的花费；如果给了项目号［项目号］，再用 hs account bill --pid ［项目号］ --run latest 告诉我这个视频上一轮花了多少。只读。
+查一下我的花生积分：运行 hs account 告诉我余额和会员情况，再用 hs account bill --type out 列出最近的花费；如果给了项目号［项目号］，再用 hs account bill --pid ［项目号］ 查看项目实扣和 Geo 用量，加 --run latest 核对最近一轮的工具扣款和 Geo 用量。只读。
 ```
 
 **自己动手**：
@@ -77,8 +77,14 @@
 ```bash
 hs account                    # 余额和会员
 hs account bill               # 积分花在哪了
-hs account bill --run latest  # 一个视频上一轮工作花了多少
+hs account bill --pid <pid>                   # 项目实扣与 Geo 用量
+hs account bill --pid <pid> --run latest      # 当前轮次或最近一轮
+hs account bill --pid <pid> --run <run_id>    # 指定轮次
 ```
+
+项目实扣包含模型和工具费用。轮次账单只列能归到这一轮的工具扣款，不能再加到项目实扣上。工具扣款逐笔取整数积分，例如 0.79 积分可能显示为 0。其他工具的扣款笔数仍包含这类记录。核对实际花费请看项目实扣。
+
+Geo 每成功返回一页或一块数据计一次请求，免费读取和重复读取都计数。按操作和数据集可查看请求数、行数、像元数、字节数。加 `--json` 后，`usage.project_cost_cent` 除以 100 就是项目实扣积分，`usage.geo.user_cost` 是 Geo 扣款积分。`null` 表示暂时查不到。`--limit` 只影响最近的账单记录。
 
 ## 接下来读什么
 

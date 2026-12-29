@@ -73,7 +73,7 @@ Credits already spent are not refunded. This includes a new narrator after produ
 **Delegate to AI**: send this to an assistant connected to hs:
 
 ```text
-Check my Huasheng credits: run hs account for my balance and membership, then hs account bill --type out for recent spending. If I gave you project ID [project ID], also use hs account bill --pid [project ID] --run latest to tell me what the last round of work on that video cost. Read only.
+Check my Huasheng credits: run hs account for my balance and membership, then hs account bill --type out for recent spending. If I gave you project ID [project ID], also use hs account bill --pid [project ID] for total charges and Geo usage. Add --run latest for the latest round’s tool charges and Geo usage. Read only.
 ```
 
 **Do it yourself**:
@@ -81,8 +81,14 @@ Check my Huasheng credits: run hs account for my balance and membership, then hs
 ```bash
 hs account                    # balance and membership
 hs account bill               # what the credits were spent on
-hs account bill --run latest  # what the last round of work on a video cost
+hs account bill --pid <pid>                   # project total and Geo usage
+hs account bill --pid <pid> --run latest      # current or most recent round
+hs account bill --pid <pid> --run <run_id>    # a specific round
 ```
+
+The project total includes model and tool charges. A round shows only tool charges that can be linked to it. Each tool charge is reported in whole credits, so a charge of 0.79 can appear as 0. The other tools count still includes such charges. Use the project total for exact spending. Do not add round charges to it.
+
+Each successful Geo page or block counts as a request, including free and repeated reads. The breakdown shows requests, rows, pixels and bytes by operation and dataset. In `--json`, `usage.project_cost_cent` is the project total in hundredths of a credit and `usage.geo.user_cost` is the Geo charge in credits. A null value means unavailable. The ledger limit only affects recent entries.
 
 ## Where to go next
 
