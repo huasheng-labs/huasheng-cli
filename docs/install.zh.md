@@ -6,6 +6,8 @@
 
 ## 安装
 
+hs 支持 macOS、glibc Linux 和 Windows 的 x64 与 ARM64。0.7.11 新增 Linux ARM64 和 Windows ARM64 原生安装包。Linux 和 Windows ARM64 上可使用命令行、MCP 和云端 Flow，安装包不提供托管的本地 Flow 引擎。
+
 **交给 AI**：把这段发给你的 AI 助手（DeepSeek Harness、Codex、Claude Code、Cursor 等）：
 
 ```text

@@ -45,16 +45,13 @@
     throw "hs is only available as a 64-bit build"
   }
 
-  # There is no native ARM64 build of hs, but Windows 11 on ARM runs x64 programs through
-  # its built-in emulation layer, so do not refuse the install, just say what is happening.
-  # PROCESSOR_ARCHITECTURE reads as x86 inside a 32-bit host process; the real architecture
-  # is in PROCESSOR_ARCHITEW6432, which only exists for a 32-bit process on a 64-bit system.
-  $Arch = $env:PROCESSOR_ARCHITECTURE
-  if ($Arch -eq "x86" -and $env:PROCESSOR_ARCHITEW6432) {
-    $Arch = $env:PROCESSOR_ARCHITEW6432
-  }
-  if ($Arch -eq "ARM64") {
-    Write-Host "ARM64 detected. Installing the x64 build, which runs under Windows x64 emulation."
+  # Select the native OS architecture even when PowerShell runs under emulation.
+  $Arch = [Environment]::GetEnvironmentVariable('PROCESSOR_ARCHITECTURE', 'Machine')
+  if (-not $Arch) { $Arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE } }
+  switch ($Arch) {
+    "ARM64" { $Asset = "hs-windows-arm64.zip" }
+    "AMD64" { $Asset = "hs-windows-x64.zip" }
+    default { throw "Unsupported Windows architecture: $Arch" }
   }
 
   # PATH entries are compared as whole entries: split on ';', ignoring case, surrounding quotes and a
@@ -124,7 +121,6 @@ namespace HsInstaller {
     return [pscustomobject]@{ Added = $Added; Removed = $Removed }
   }
 
-  $Asset = "hs-windows-x64.zip"
   # Scratch space is hs's own (~/.hs\tmp), not the system temp directory, and is removed at the end.
   $Tmp = Join-Path (Join-Path $Root 'tmp') ("install." + [System.Guid]::NewGuid().ToString('N'))
   New-Item -ItemType Directory -Path $Tmp -Force | Out-Null

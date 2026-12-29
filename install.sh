@@ -62,16 +62,16 @@ OS="$(uname -s)"; ARCH="$(uname -m)"
 case "$OS-$ARCH" in
   Darwin-arm64)  PLATFORM="darwin-arm64" ;;
   Darwin-x86_64) PLATFORM="darwin-x64" ;;
-  Linux-x86_64|Linux-amd64)
+  Linux-x86_64|Linux-amd64|Linux-aarch64|Linux-arm64)
     if is_musl; then
       die "This looks like musl-based Linux (Alpine, for example). The hs Linux build needs glibc 2.31 or later, and the npm package ships the same binary, so it will not run here either.
 Use a glibc-based image instead, such as debian:bookworm-slim or ubuntu:24.04."
     fi
-    PLATFORM="linux-x64" ;;
-  Linux-aarch64|Linux-arm64)
-    die "There is no Linux ARM64 build of hs yet (the npm package does not have one either).
-Use an x64 machine, or run an x64 container, for example: docker run --platform linux/amd64 ..." ;;
-  *) die "There is no build for $OS-$ARCH yet. Builds exist for macOS (Apple Silicon, Intel), Linux x64 and Windows x64: https://github.com/$REPO/releases/latest" ;;
+    case "$ARCH" in
+      aarch64|arm64) PLATFORM="linux-arm64" ;;
+      *) PLATFORM="linux-x64" ;;
+    esac ;;
+  *) die "There is no build for $OS-$ARCH yet. Builds exist for macOS (Apple Silicon, Intel), Linux x64/ARM64 and Windows x64/ARM64: https://github.com/$REPO/releases/latest" ;;
 esac
 ASSET="hs-$PLATFORM.tar.gz"
 

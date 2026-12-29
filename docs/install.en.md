@@ -6,6 +6,8 @@ Install hs on the computer where your assistant runs. Sign in once, then [connec
 
 ## Install
 
+hs supports x64 and ARM64 on macOS, glibc Linux and Windows. Version 0.7.11 adds native Linux ARM64 and Windows ARM64 packages. Linux and Windows ARM64 support the CLI, MCP and cloud Flows. The installer does not provide a managed local Flow engine on these platforms.
+
 **Delegate to AI**: send this to your AI assistant (DeepSeek Harness, Codex, Claude Code, Cursor or another):
 
 ```text
