@@ -1,8 +1,8 @@
 # Check the points balance
 
-[简体中文](point-balance.md) · **English**
+[Sandbox tools](../runtime.en.md)　·　[简体中文](point-balance.md)
 
-[All sandbox capabilities](../runtime.en.md) · `capabilities describe point-balance`
+`capabilities describe point-balance`
 
 Read the project owner's available points before batch production.
 

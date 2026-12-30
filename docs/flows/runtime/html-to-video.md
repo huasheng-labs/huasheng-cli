@@ -1,8 +1,8 @@
 # 把网页录成视频
 
-[English](html-to-video.en.md) · **简体中文**
+[沙箱能力](../runtime.md)　·　[English](html-to-video.en.md)
 
-[全部沙箱能力](../runtime.md) · `capabilities describe html-to-video`
+`capabilities describe html-to-video`
 
 将自动播放的 HTML 动画录成带透明通道的分镜素材。
 

@@ -1,8 +1,8 @@
 # Preview and debug pages
 
-[简体中文](chrome-devtools.md) · **English**
+[Sandbox tools](../runtime.en.md)　·　[简体中文](chrome-devtools.md)
 
-[All sandbox capabilities](../runtime.en.md) · `capabilities describe chrome-devtools`
+`capabilities describe chrome-devtools`
 
 Open pages, inspect console messages or take screenshots in the shared browser.
 

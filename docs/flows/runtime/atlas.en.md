@@ -1,8 +1,8 @@
 # Build a map scene
 
-[简体中文](atlas.md) · **English**
+[Sandbox tools](../runtime.en.md)　·　[简体中文](atlas.md)
 
-[All sandbox capabilities](../runtime.en.md) · `capabilities describe atlas`
+`capabilities describe atlas`
 
 Compile local spatial data and camera settings into a self-contained HTML map for offline viewing or recording.
 

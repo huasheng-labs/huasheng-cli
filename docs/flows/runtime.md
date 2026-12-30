@@ -1,23 +1,31 @@
 # 沙箱命令和 SDK 速查
 
-[English](runtime.en.md) · **简体中文**
+[Flow 开发](../flows.md)　·　[English](runtime.en.md)
 
-按任务选入口。点击任务名称查看输入、输出、费用、示例和可选的导演说明。离线阅读时，把右栏的 ID 加在 `flows/runtime/` 后面，例如 `hs docs read flows/runtime/html-to-video --lang zh`。
+按任务选入口。点击任务名称查看输入、输出、费用、示例和可选的导演说明。离线阅读时，把任务 ID（未单列时用 CLI 命令名）加在 `flows/runtime/` 后面，例如 `hs docs read flows/runtime/html-to-video --lang zh`。
 
 <!-- capabilities:start -->
 
-| 任务 | 沙箱命令 | TypeScript SDK | 导演入口（若可用） | ID |
-|---|---|---|---|---|
-| [把网页录成视频](runtime/html-to-video.md) | `html-to-video` | `htmlToVideo`（插件和脚本） | `record_html_clips` | `html-to-video` |
-| [检查媒体文件](runtime/ffprobe.md) | `ffprobe` | — | `ffprobe` | `ffprobe` |
-| [裁剪和转码媒体](runtime/ffmpeg.md) | `ffmpeg` | — | `ffmpeg` | `ffmpeg` |
-| [预览和调试网页](runtime/chrome-devtools.md) | `chrome-devtools` | — | `chrome-devtools` | `chrome-devtools` |
-| [独立运行浏览器](runtime/chrome-headless-shell.md) | `chrome-headless-shell` | `launch`（仅插件） | `chrome-headless-shell` | `chrome-headless-shell` |
-| [查询积分余额](runtime/point-balance.md) | — | `getPointBalance`（仅插件） | `get_point_balance` | `point-balance` |
-| [检索视频素材](runtime/material-search.md) | — | `materialSearch`（仅插件） | `search_clip_videos` | `material-search` |
-| [选择音色并合成配音](runtime/tts.md) | — | `listVoices`, `tts`（仅插件） | `synthesize_voices` | `tts` |
-| [查询地理数据](runtime/geo.md) | `geo` | `geo`, `createGeo`（插件和脚本） | `geo` | `geo` |
-| [制作地图分镜](runtime/atlas.md) | `atlas` | `atlas`（插件和脚本） | `atlas` | `atlas` |
+- **[把网页录成视频](runtime/html-to-video.md)**\
+  CLI `html-to-video` · SDK `htmlToVideo`（插件和脚本） · 导演 `record_html_clips`
+- **[检查媒体文件](runtime/ffprobe.md)**\
+  CLI / 导演 `ffprobe`
+- **[裁剪和转码媒体](runtime/ffmpeg.md)**\
+  CLI / 导演 `ffmpeg`
+- **[预览和调试网页](runtime/chrome-devtools.md)**\
+  CLI / 导演 `chrome-devtools`
+- **[独立运行浏览器](runtime/chrome-headless-shell.md)**\
+  CLI / 导演 `chrome-headless-shell` · SDK `launch`（仅插件）
+- **[查询积分余额](runtime/point-balance.md)**　ID `point-balance`\
+  SDK `getPointBalance`（仅插件） · 导演 `get_point_balance`
+- **[检索视频素材](runtime/material-search.md)**　ID `material-search`\
+  SDK `materialSearch`（仅插件） · 导演 `search_clip_videos`
+- **[选择音色并合成配音](runtime/tts.md)**　ID `tts`\
+  SDK `listVoices`, `tts`（仅插件） · 导演 `synthesize_voices`
+- **[查询地理数据](runtime/geo.md)**\
+  CLI / 导演 `geo` · SDK `geo`, `createGeo`（插件和脚本）
+- **[制作地图分镜](runtime/atlas.md)**\
+  CLI / 导演 `atlas` · SDK `atlas`（插件和脚本）
 
 <!-- capabilities:end -->
 

@@ -1,6 +1,6 @@
 # 命令参考
 
-[English](cli.en.md) · **简体中文**
+[hs 总览](../overview.md)　·　[English](cli.en.md)
 
 想直接在对话里操作？先[连接助手并做一次只读检查](../connect.md#检查连接)。在终端操作则可查阅下方命令。
 
@@ -18,7 +18,10 @@
 **交给 AI**：想让助手先读文档再动手，把这段发给它：
 
 ```text
-先运行 hs docs list --lang zh 看有哪些指南，再用 hs docs read ［主题 ID］ --lang zh 读和我要做的事相关的那一篇，按里面的步骤做。花积分、投稿、公开工作流或永久删除之前先问我。
+先运行 hs docs list --lang zh 看有哪些指南，
+再用 hs docs read ［主题 ID］ --lang zh
+读和我要做的事相关的那一篇，按里面的步骤做。
+花积分、投稿、公开工作流或永久删除之前先问我。
 ```
 
 在 MCP 客户端中读取 `hs://docs` 可获取双语目录，再读取其中的主题 URI，例如 `hs://docs/zh/videos/quickstart`。

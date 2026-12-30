@@ -1,6 +1,6 @@
 # Credits
 
-[简体中文](credits.md) · **English**
+[Video guide](quickstart.en.md)　·　[简体中文](credits.md)
 
 Making a video costs credits. This page says what costs credits, how to see the price first, and which
 steps cannot be taken back.
@@ -10,7 +10,12 @@ steps cannot be taken back.
 **Delegate to AI**: send this to an assistant connected to hs:
 
 ```text
-The current cut of project [project ID] sounds too formal. What would it cost to change the narrator of this produced standard video to [voice name]? Quote it with hs style voice [voice ID] --estimate and compare the quote with my remaining balance. Don't change the voice yet.
+The current cut of project [project ID] sounds too formal.
+What would it cost to change the narrator
+of this produced standard video to [voice name]?
+Quote it with hs style voice [voice ID] --estimate
+and compare the quote with my remaining balance.
+Don't change the voice yet.
 ```
 
 Give the assistant the voice you want to price. Expect a balance and a quote for **re-recording every clip**, not just the line you disliked. If that is too much, keep the current voice. If it fits, approve that specific voice change on that project, then ask to hear the result and check the bill for the latest round. Undoing an edit does not refund it. For work without a quote, such as starting a Flow, “show me the price first” is not consent to run it and find out afterwards.
@@ -41,7 +46,13 @@ advance. A Flow video is charged as the Flow works.
 **Delegate to AI**: send this to an assistant connected to hs:
 
 ```text
-I want to [the operation, for example add footage, approve a plan or turn on priority processing]. First quote it with the matching command and --estimate, show me the quote with my credit balance, and run it only after I agree. If it cannot be quoted, tell me first rather than running it and checking the bill afterwards.
+I want to [the operation, for example add footage,
+approve a plan or turn on priority processing].
+First quote it with the matching command and --estimate,
+show me the quote with my credit balance,
+and run it only after I agree.
+If it cannot be quoted, tell me first
+rather than running it and checking the bill afterwards.
 ```
 
 **Do it yourself**: add `--estimate` to see the price. It changes nothing:
@@ -73,7 +84,14 @@ Credits already spent are not refunded. This includes a new narrator after produ
 **Delegate to AI**: send this to an assistant connected to hs:
 
 ```text
-Check my Huasheng credits: run hs account for my balance and membership, then hs account bill --type out for recent spending. If I gave you project ID [project ID], also use hs account bill --pid [project ID] for total charges and Geo usage. Add --run latest for the latest round’s tool charges and Geo usage. Read only.
+Check my Huasheng credits:
+run hs account for my balance and membership,
+then hs account bill --type out for recent spending.
+If I gave you project ID [project ID],
+also use hs account bill --pid [project ID]
+for total charges and Geo usage.
+Add --run latest for the latest round’s tool charges and Geo usage.
+Read only.
 ```
 
 **Do it yourself**:

@@ -1,6 +1,6 @@
 # Make your first video
 
-[简体中文](quickstart.md) · **English**
+[hs overview](../overview.en.md)　·　[简体中文](quickstart.md)
 
 Tell an AI assistant connected to hs who the video is for, what viewers should take away, and what you want back. You do not need to choose commands first.
 
@@ -11,7 +11,15 @@ Tell an AI assistant connected to hs who the video is for, what viewers should t
 **Delegate to AI**: send this to an assistant connected to hs, replacing the brackets with your own details:
 
 ```text
-Use Huasheng to make a [length, language, landscape or vertical] video for [audience]: [the topic and what viewers should remember]. If you are unsure of the steps, run hs docs read videos/standard first. Create one standard project as a draft and tell me its project ID. Answer questions my brief already covers and ask me about the rest. Show me the storyboard and quote before production and wait for my approval. Don't upload my files or post the video.
+Use Huasheng to make a [length, language, landscape or vertical]
+video for [audience]: [the topic and what viewers should remember].
+If you are unsure of the steps,
+run hs docs read videos/standard first.
+Create one standard project as a draft and tell me its project ID.
+Answer questions my brief already covers and ask me about the rest.
+Show me the storyboard and quote before production
+and wait for my approval.
+Don't upload my files or post the video.
 ```
 
 **Do it yourself**: run the commands in the [standard editor walkthrough](standard.en.md). Here is what the conversation can look like.
@@ -33,7 +41,11 @@ Watch the file. If the close-up looks like smoke, ask: “Show me alternatives f
 After reviewing the plan and quote, copy this to approve production:
 
 ```text
-Approve the plan for project [project ID] at the quote you showed me ([credits] credits) and start production. When it is done, export the MP4 for review and give me the file path and actual cost. Don't post it.
+Approve the plan for project [project ID]
+at the quote you showed me ([credits] credits)
+and start production.
+When it is done, export the MP4 for review
+and give me the file path and actual cost. Don't post it.
 ```
 
 ## One command: delegate the decisions too
@@ -43,7 +55,15 @@ Choose this only if you explicitly want the assistant to answer standard questio
 **Delegate to AI**: send this hands-off brief to an assistant connected to hs:
 
 ```text
-Use the standard editor to make a 30-second vertical video in English explaining visible winter breath to elementary students. Choose the script, shots, narration and footage. For this video I authorize hs make to approve the plan and spend credits without a shot-by-shot review. Return the MP4 path, project ID and actual cost. Don't upload my files or post the video. If production fails, inspect the existing project rather than starting another paid run.
+Use the standard editor to make a 30-second vertical video
+in English explaining visible winter breath to elementary students.
+Choose the script, shots, narration and footage.
+For this video I authorize hs make to approve the plan
+and spend credits without a shot-by-shot review.
+Return the MP4 path, project ID and actual cost.
+Don't upload my files or post the video.
+If production fails, inspect the existing project
+rather than starting another paid run.
 ```
 
 **Do it yourself**: to run the equivalent task yourself:
@@ -83,7 +103,15 @@ If a published Flow makes the kind of video you want, name it and let it handle 
 **Delegate to AI**: send this to an assistant connected to hs:
 
 ```text
-Make a video with Huasheng Flow [Flow ID] from this script: [your script]. First use hs flow show [Flow ID] to tell me what input it needs. I understand a Flow has no storyboard quote and spends credits as it runs; I approve that for this video. When the Flow asks a question or shows a card, give me the options as they are and let me choose. When it is done, export the MP4 and give me the file path and project ID. Don't post it.
+Make a video with Huasheng Flow [Flow ID]
+from this script: [your script].
+First use hs flow show [Flow ID] to tell me what input it needs.
+I understand a Flow has no storyboard quote
+and spends credits as it runs; I approve that for this video.
+When the Flow asks a question or shows a card,
+give me the options as they are and let me choose.
+When it is done, export the MP4
+and give me the file path and project ID. Don't post it.
 ```
 
 **Do it yourself**:
@@ -103,7 +131,10 @@ To see a price without starting production, use the step-by-step path.
 **Delegate to AI**: send this to an assistant connected to hs:
 
 ```text
-Is the plan for project [project ID] ready? Run hs plan confirm --estimate to show me the plan and its quote, and check my credit balance. Only look: do not approve or spend credits.
+Is the plan for project [project ID] ready?
+Run hs plan confirm --estimate to show me the plan and its quote,
+and check my credit balance.
+Only look: do not approve or spend credits.
 ```
 
 **Do it yourself**: these commands support `--estimate`; `hs make` itself does not:

@@ -1,6 +1,6 @@
 # 登录、隐私与系统要求
 
-**简体中文** · [English](security.en.md)
+[hs 总览](overview.md)　·　[English](security.en.md)
 
 本页说明 `hs` 如何登录、在本地保存什么以及会连接哪些服务。安装与使用入口见
 [主 README](../README.md)。
@@ -43,7 +43,10 @@ hs/<版本号> (mcp; darwin-arm64; project create)
 **交给 AI**：把这段发给已接入 hs 的助手：
 
 ```text
-我要退出花生命令行 hs 的登录。先运行 hs auth status 告诉我当前登录的账号，等我确认后再运行 hs auth logout。退出后命令行和所有接入的 AI 客户端都要重新登录，我知道这一点。
+我要退出花生命令行 hs 的登录。
+先运行 hs auth status 告诉我当前登录的账号，
+等我确认后再运行 hs auth logout。
+退出后命令行和所有接入的 AI 客户端都要重新登录，我知道这一点。
 ```
 
 **自己动手**：

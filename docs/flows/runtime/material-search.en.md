@@ -1,8 +1,8 @@
 # Search for footage
 
-[简体中文](material-search.md) · **English**
+[Sandbox tools](../runtime.en.md)　·　[简体中文](material-search.md)
 
-[All sandbox capabilities](../runtime.en.md) · `capabilities describe material-search`
+`capabilities describe material-search`
 
 Find candidate clips by scene description and narration length.
 

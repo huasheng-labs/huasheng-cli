@@ -1,6 +1,6 @@
 # 平台规则与限制
 
-[English](platform-rules.en.md) · **简体中文**
+[Flow 开发](../flows.md)　·　[English](platform-rules.en.md)
 
 查看 `flow.runtime.json` 锁定的版本，在工程的 `node_modules/huasheng-flow-sdk/docs/PLUGIN-SPEC.md` 中核对超时、目录和打包限制。
 

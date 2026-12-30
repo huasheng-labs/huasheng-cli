@@ -1,8 +1,8 @@
 # Select a voice and synthesize narration
 
-[简体中文](tts.md) · **English**
+[Sandbox tools](../runtime.en.md)　·　[简体中文](tts.md)
 
-[All sandbox capabilities](../runtime.en.md) · `capabilities describe tts`
+`capabilities describe tts`
 
 Turn approved text into narration with optional subtitles.
 

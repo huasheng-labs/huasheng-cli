@@ -1,8 +1,8 @@
 # 裁剪和转码媒体
 
-[English](ffmpeg.en.md) · **简体中文**
+[沙箱能力](../runtime.md)　·　[English](ffmpeg.en.md)
 
-[全部沙箱能力](../runtime.md) · `capabilities describe ffmpeg`
+`capabilities describe ffmpeg`
 
 在沙箱里调整音视频的尺寸、时长或编码。
 

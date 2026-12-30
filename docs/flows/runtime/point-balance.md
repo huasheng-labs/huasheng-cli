@@ -1,8 +1,8 @@
 # 查询积分余额
 
-[English](point-balance.en.md) · **简体中文**
+[沙箱能力](../runtime.md)　·　[English](point-balance.en.md)
 
-[全部沙箱能力](../runtime.md) · `capabilities describe point-balance`
+`capabilities describe point-balance`
 
 在批量制作前读取项目所属用户的可用积分。
 

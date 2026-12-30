@@ -1,6 +1,6 @@
 # 做第一个工作流
 
-[English](quickstart.en.md) · **简体中文**
+[Flow 开发](../flows.md)　·　[English](quickstart.en.md)
 
 先用 `hs version` 和 `hs auth status` 检查环境。新工程执行 `hs flow init science-video`，进入 `science-video` 目录。已有工程直接进入源码目录。运行 `hs flow dev` 后，在 Chrome 打开这次会话的网址。开发页创建项目和对话会消耗积分。
 

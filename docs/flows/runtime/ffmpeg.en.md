@@ -1,8 +1,8 @@
 # Trim and transcode media
 
-[简体中文](ffmpeg.md) · **English**
+[Sandbox tools](../runtime.en.md)　·　[简体中文](ffmpeg.md)
 
-[All sandbox capabilities](../runtime.en.md) · `capabilities describe ffmpeg`
+`capabilities describe ffmpeg`
 
 Change the dimensions, duration or encoding of audio and video in the sandbox.
 

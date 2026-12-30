@@ -1,6 +1,6 @@
 # Command reference
 
-[简体中文](cli.md) · **English**
+[hs overview](../overview.en.md)　·　[简体中文](cli.md)
 
 To work in chat instead, [connect your assistant and try a read-only check](../connect.en.md#check-the-connection). In a terminal, use the commands below.
 
@@ -20,7 +20,11 @@ Commands marked **spends** can spend credits, go public, delete for good, or rep
 **Delegate to AI**: to have an assistant read the guides before acting, send it this:
 
 ```text
-Run hs docs list to see the available guides, then read the one that matches what I want with hs docs read [topic ID] and follow its steps. Ask me before spending credits, posting a video, making a Flow public or deleting anything permanently.
+Run hs docs list to see the available guides,
+then read the one that matches what I want
+with hs docs read [topic ID] and follow its steps.
+Ask me before spending credits, posting a video,
+making a Flow public or deleting anything permanently.
 ```
 
 In an MCP client, read `hs://docs` for the bilingual index, then read one of its topic URIs, such as `hs://docs/en/videos/quickstart`.

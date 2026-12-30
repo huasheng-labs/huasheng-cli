@@ -1,6 +1,6 @@
 # Let a user confirm a plan with a card
 
-[简体中文](gui.md) · **English**
+[Flow guide](../flows.en.md)　·　[简体中文](gui.md)
 
 A card collects a decision. Save it with the current plan ID in the project so that a button click and a chat reply can act on the same plan.
 

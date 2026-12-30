@@ -1,6 +1,6 @@
 # 项目快照
 
-[English](snapshot.en.md) · **简体中文**
+[Flow 开发](../flows.md)　·　[English](snapshot.en.md)
 
 编辑器通过 `getSnapshot()` 读取当前项目的时间线。这个方法只读，刷新页面不应重新触发配音或生成画面。
 

@@ -1,8 +1,8 @@
 # 查询地理数据
 
-[English](geo.en.md) · **简体中文**
+[沙箱能力](../runtime.md)　·　[English](geo.en.md)
 
-[全部沙箱能力](../runtime.md) · `capabilities describe geo`
+`capabilities describe geo`
 
 从当前项目可用的目录中发现数据集，读取要素、栅格和关联记录。
 

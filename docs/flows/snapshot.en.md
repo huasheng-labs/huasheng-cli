@@ -1,6 +1,6 @@
 # Project snapshot
 
-[简体中文](snapshot.md) · **English**
+[Flow guide](../flows.en.md)　·　[简体中文](snapshot.md)
 
 The editor reads the project timeline through `getSnapshot()`. Keep this method read-only so that refreshing the page never regenerates audio or visuals.
 

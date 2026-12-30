@@ -1,6 +1,6 @@
 # 工作流项目结构
 
-[English](project.en.md) · **简体中文**
+[Flow 开发](../flows.md)　·　[English](project.en.md)
 
 先看工程根目录的 `huasheng-flow.json`（工作流身份）、`settings.json`（主 agent）、`.mcp.json`（服务入口）、`flow.runtime.json`（SDK 和运行时版本）及 `flow.pack.json`（构建和打包，若有）。
 

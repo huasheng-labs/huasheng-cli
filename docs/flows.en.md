@@ -1,6 +1,6 @@
 # Develop a Flow with hs
 
-[简体中文](flows.md) · **English**
+[hs overview](overview.en.md)　·　[简体中文](flows.md)
 
 A Flow turns a way of making videos into a reusable program. Use hs to create a project, try it locally, check the package and submit it for review. If you only want one video, [use an existing Flow](videos/with-a-flow.en.md).
 
@@ -62,9 +62,29 @@ Run `hs flow configure --cpus 2 --memory-gib 4` to cap each container used for d
 [Connect your assistant](connect.en.md) and open a directory it may write to. Describe how the Flow should handle different inputs. Save the actual test request for the Huasheng development page.
 
 ```text
-Develop a Huasheng Flow. Users provide [input] and get [output]. Wait for their confirmation at [step]. First run hs docs read flows. Edit the existing Flow in its source directory or create a new one with hs flow init science-video. Never overwrite an existing directory. Check the SDK docs and types installed in the project against the version pinned in flow.runtime.json.
-Check existing steps and hs docs read flows/runtime before adding tools. Keep fixed steps in code. Include only task instructions the director needs. Add a search hint only if I ask for a role that can explore. Tell me what the director will see and which steps cost credits.
-Run hs flow dev and give me the session ID and URL. Do not use --script, create a video project on my behalf, send messages or spend credits. Run the project checks in the matching hs flow shell <session-id>. Wait for me to finish testing, stop this dev session, then run hs flow pack. Report the changes, check results, warnings and any behavior still unverified. Do not upgrade or publish.
+Develop a Huasheng Flow. Users provide [input] and get [output].
+Wait for their confirmation at [step].
+First run hs docs read flows.
+Edit the existing Flow in its source directory
+or create a new one with hs flow init science-video.
+Never overwrite an existing directory.
+Check the SDK docs and types installed in the project
+against the version pinned in flow.runtime.json.
+Check existing steps and hs docs read flows/runtime
+before adding tools.
+Keep fixed steps in code.
+Include only task instructions the director needs.
+Add a search hint only if I ask for a role that can explore.
+Tell me what the director will see and which steps cost credits.
+Run hs flow dev and give me the session ID and URL.
+Do not use --script, create a video project on my behalf,
+send messages or spend credits.
+Run the project checks in the matching hs flow shell <session-id>.
+Wait for me to finish testing, stop this dev session,
+then run hs flow pack.
+Report the changes, check results,
+warnings and any behavior still unverified.
+Do not upgrade or publish.
 ```
 
 ## Find commands and next steps

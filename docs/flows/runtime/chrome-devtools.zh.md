@@ -1,8 +1,8 @@
 # 预览和调试网页
 
-[English](chrome-devtools.en.md) · **简体中文**
+[沙箱能力](../runtime.md)　·　[English](chrome-devtools.en.md)
 
-[全部沙箱能力](../runtime.md) · `capabilities describe chrome-devtools`
+`capabilities describe chrome-devtools`
 
 在会话共用的浏览器中打开页面、查看控制台或截图。
 

@@ -1,6 +1,6 @@
 # Install, sign in, update, uninstall
 
-[简体中文](install.md) · **English**
+[hs overview](overview.en.md)　·　[简体中文](install.md)
 
 Install hs on the computer where your assistant runs. Sign in once, then [connect your AI client](connect.en.md). After that you can ask for a video in chat; you do not need to enter each command yourself. You can hand each step below to an assistant or do it in a terminal yourself.
 
@@ -11,13 +11,21 @@ hs supports x64 and ARM64 on macOS, glibc Linux and Windows. Version 0.7.11 adds
 **Delegate to AI**: send this to your AI assistant (DeepSeek Harness, Codex, Claude Code, Cursor or another):
 
 ```text
-Please install the Huasheng CLI (hs) and connect it to yourself. Run the command for this system:
+Please install the Huasheng CLI (hs) and connect it to yourself.
+Run the command for this system:
 
 macOS / Linux: curl -fsSL https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.sh | sh
 Windows PowerShell: irm https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.ps1 | iex
 Windows CMD: powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.ps1 | iex"
 
-Then run hs docs read connect and follow it to connect hs to the client you are running in (DeepSeek Harness, Claude Code, Codex and others); tell me if I need to start a new session. Next run hs auth login and give me the sign-in address so I can approve it in my browser. Finally run hs account to check my account and credit balance. Do not create any video or spend credits in this step.
+Then run hs docs read connect
+and follow it to connect hs to the client you are running in
+(DeepSeek Harness, Claude Code, Codex and others);
+tell me if I need to start a new session.
+Next run hs auth login and give me the sign-in address
+so I can approve it in my browser.
+Finally run hs account to check my account and credit balance.
+Do not create any video or spend credits in this step.
 ```
 
 The assistant tells you whether to start a new session and hands you the sign-in address. Only you can approve the sign-in, in your own browser.
@@ -65,7 +73,14 @@ Download the package for your platform from the [releases page](https://github.c
 **Delegate to AI**: send this to an assistant connected to hs:
 
 ```text
-Please sign me in to the Huasheng CLI (hs): use the hs_login tool or run hs auth login, and give me the sign-in address so I can approve it in my browser. Do not ask me for a password, cookie or callback address. Once I have approved, run hs account and tell me my account and credit balance. If this computer has no browser (a remote server or a container), tell me to run hs auth login --no-browser in its terminal myself.
+Please sign me in to the Huasheng CLI (hs):
+use the hs_login tool or run hs auth login,
+and give me the sign-in address so I can approve it in my browser.
+Do not ask me for a password, cookie or callback address.
+Once I have approved, run hs account
+and tell me my account and credit balance.
+If this computer has no browser (a remote server or a container),
+tell me to run hs auth login --no-browser in its terminal myself.
 ```
 
 **Do it yourself**:
@@ -91,7 +106,15 @@ This prints your account, credits balance, and capabilities. If it says you are 
 **Delegate to AI**: send this to an assistant connected to hs:
 
 ```text
-Please check whether my Huasheng CLI (hs) is up to date: run hs upgrade --check and tell me the installed and latest versions. Do not install anything yet. Run hs upgrade only after I agree; if it prints an install command for me to run, give me that command exactly. After updating, tell me how to reconnect your hs MCP connection, and check the version again once it is reconnected.
+Please check whether my Huasheng CLI (hs) is up to date:
+run hs upgrade --check and tell me
+the installed and latest versions.
+Do not install anything yet.
+Run hs upgrade only after I agree;
+if it prints an install command for me to run,
+give me that command exactly.
+After updating, tell me how to reconnect your hs MCP connection,
+and check the version again once it is reconnected.
 ```
 
 **Do it yourself**:
@@ -110,7 +133,15 @@ After updating, restart any running `hs flow dev` sessions and [reconnect MCP in
 **Delegate to AI**: send this to your assistant:
 
 ```text
-Please uninstall the Huasheng CLI (hs), but do not delete my projects or anything in ~/.hs. Run hs docs read install first and read its Uninstall section. Work out how hs was installed (npm or the install script), list the files you would delete and the PATH entry you would change, and wait for my approval before deleting anything. Also tell me how to disconnect hs from the client you are running in.
+Please uninstall the Huasheng CLI (hs),
+but do not delete my projects or anything in ~/.hs.
+Run hs docs read install first and read its Uninstall section.
+Work out how hs was installed (npm or the install script),
+list the files you would delete
+and the PATH entry you would change,
+and wait for my approval before deleting anything.
+Also tell me how to disconnect hs
+from the client you are running in.
 ```
 
 **Do it yourself**: stop running hs sessions and disconnect your AI client first. **Uninstalling the command does not require deleting your projects or signing out.**

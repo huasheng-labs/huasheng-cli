@@ -1,6 +1,6 @@
 # 安装、登录、更新、卸载
 
-[English](install.en.md) · **简体中文**
+[hs 总览](overview.md)　·　[English](install.en.md)
 
 在运行助手的电脑上安装 hs，登录一次，再[连接 AI 客户端](connect.md)。之后可以直接在对话里请助手做视频，不必逐条输入命令。下面每一步都可以交给助手，也可以自己在终端里做。
 
@@ -17,7 +17,13 @@ macOS / Linux：curl -fsSL https://raw.githubusercontent.com/huasheng-labs/huash
 Windows PowerShell：irm https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.ps1 | iex
 Windows CMD：powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.ps1 | iex"
 
-装好后运行 hs docs read connect --lang zh，按里面的说明把 hs 接入你所在的客户端（DeepSeek Harness、Claude Code、Codex 等），需要重开会话就告诉我。然后运行 hs auth login，把登录地址给我，由我在浏览器里确认。最后用 hs account 查一次我的账号和积分余额，确认能用。这一步不要创建视频，也不要花积分。
+装好后运行 hs docs read connect --lang zh，
+按里面的说明把 hs 接入你所在的客户端
+（DeepSeek Harness、Claude Code、Codex 等），
+需要重开会话就告诉我。
+然后运行 hs auth login，把登录地址给我，由我在浏览器里确认。
+最后用 hs account 查一次我的账号和积分余额，确认能用。
+这一步不要创建视频，也不要花积分。
 ```
 
 助手装好后会告诉你是否要重开会话，并把登录地址交给你。登录只能由你本人在浏览器里确认。
@@ -65,7 +71,13 @@ npm 包是个小启动器；npm 会将对应平台的预编译程序作为可选
 **交给 AI**：把这段发给已接入 hs 的助手：
 
 ```text
-请帮我登录花生命令行 hs：用 hs_login 工具，或者运行 hs auth login，把登录地址给我，由我在浏览器里确认。不要让我把密码、cookie 或回调地址发给你。确认后运行 hs account，告诉我账号和积分余额。如果这台电脑没有浏览器（远程服务器、容器），告诉我在它的终端里自己运行 hs auth login --no-browser。
+请帮我登录花生命令行 hs：
+用 hs_login 工具，或者运行 hs auth login，
+把登录地址给我，由我在浏览器里确认。
+不要让我把密码、cookie 或回调地址发给你。
+确认后运行 hs account，告诉我账号和积分余额。
+如果这台电脑没有浏览器（远程服务器、容器），
+告诉我在它的终端里自己运行 hs auth login --no-browser。
 ```
 
 **自己动手**：
@@ -91,7 +103,12 @@ hs account
 **交给 AI**：把这段发给已接入 hs 的助手：
 
 ```text
-请检查我的花生命令行 hs 是不是最新版：运行 hs upgrade --check，告诉我当前版本和最新版本，先不要安装。等我同意再运行 hs upgrade；如果它打印的是要我自己运行的安装命令，把命令原样给我。更新后告诉我怎么重连你的 hs MCP 连接，重连后核对版本号。
+请检查我的花生命令行 hs 是不是最新版：
+运行 hs upgrade --check，
+告诉我当前版本和最新版本，先不要安装。
+等我同意再运行 hs upgrade；
+如果它打印的是要我自己运行的安装命令，把命令原样给我。
+更新后告诉我怎么重连你的 hs MCP 连接，重连后核对版本号。
 ```
 
 **自己动手**：
@@ -110,7 +127,12 @@ macOS / Linux 独立安装的 hs 会校验新程序后再替换；全局包管�
 **交给 AI**：把这段发给你的助手：
 
 ```text
-请帮我卸载花生命令行 hs，但不要删除我的项目，也不要动 ~/.hs 里的数据。先运行 hs docs read install --lang zh 看「卸载」一节，判断 hs 是怎么装的（npm 还是安装脚本），把你要删除的文件路径和要改的 PATH 条目列给我，等我同意再删。再告诉我怎么把 hs 从你所在的客户端断开。
+请帮我卸载花生命令行 hs，但不要删除我的项目，
+也不要动 ~/.hs 里的数据。
+先运行 hs docs read install --lang zh 看「卸载」一节，
+判断 hs 是怎么装的（npm 还是安装脚本），
+把你要删除的文件路径和要改的 PATH 条目列给我，等我同意再删。
+再告诉我怎么把 hs 从你所在的客户端断开。
 ```
 
 **自己动手**：先停止正在运行的 hs 会话，并断开 AI 客户端连接。**卸载命令不需要删除项目，也不需要退出账号。**

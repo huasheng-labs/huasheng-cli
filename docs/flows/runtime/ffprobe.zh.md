@@ -1,8 +1,8 @@
 # 检查媒体文件
 
-[English](ffprobe.en.md) · **简体中文**
+[沙箱能力](../runtime.md)　·　[English](ffprobe.en.md)
 
-[全部沙箱能力](../runtime.md) · `capabilities describe ffprobe`
+`capabilities describe ffprobe`
 
 读取时长、画面尺寸、编码和音视频轨道。
 

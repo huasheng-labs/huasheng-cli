@@ -1,8 +1,8 @@
 # 独立运行浏览器
 
-[English](chrome-headless-shell.en.md) · **简体中文**
+[沙箱能力](../runtime.md)　·　[English](chrome-headless-shell.en.md)
 
-[全部沙箱能力](../runtime.md) · `capabilities describe chrome-headless-shell`
+`capabilities describe chrome-headless-shell`
 
 启动独立的无头浏览器，做一次性截图或读取渲染后的 DOM。
 

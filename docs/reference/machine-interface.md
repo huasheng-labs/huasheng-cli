@@ -1,6 +1,6 @@
 # 机器接口
 
-[English](machine-interface.en.md) · **简体中文**
+[hs 总览](../overview.md)　·　[English](machine-interface.en.md)
 
 本页面讲的是从脚本、CI 和批量作业稳定使用 hs。交互使用和逐条命令详情见[命令参考](cli.md)。助手调用另见 [MCP 工具、项目号与作业句柄](../connect.md#助手能做什么)；仅对当前连接有效的 `job_id` 不是 CLI 的 `task`。
 

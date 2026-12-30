@@ -1,8 +1,8 @@
 # Query geographic data
 
-[简体中文](geo.md) · **English**
+[Sandbox tools](../runtime.en.md)　·　[简体中文](geo.md)
 
-[All sandbox capabilities](../runtime.en.md) · `capabilities describe geo`
+`capabilities describe geo`
 
 Discover available datasets and read vector features, raster values and related records for this project.
 

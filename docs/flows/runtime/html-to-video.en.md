@@ -1,8 +1,8 @@
 # Record a web page as video
 
-[简体中文](html-to-video.md) · **English**
+[Sandbox tools](../runtime.en.md)　·　[简体中文](html-to-video.md)
 
-[All sandbox capabilities](../runtime.en.md) · `capabilities describe html-to-video`
+`capabilities describe html-to-video`
 
 Capture an autoplaying HTML animation as a clip with transparency.
 

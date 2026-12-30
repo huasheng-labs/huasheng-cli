@@ -1,6 +1,6 @@
 # 连接 AI 客户端
 
-[English](connect.en.md) · **简体中文**
+[hs 总览](overview.md)　·　[English](connect.en.md)
 
 先安装 hs 并运行 `hs auth login`（见[安装](install.md)）。客户端会在需要花生功能时自行启动
 `hs mcp serve`，你不需要一直保持这个命令运行。客户端与命令行使用同一用户及同一 hs 凭据目录时共用登录态。
@@ -12,7 +12,16 @@
 **交给 AI**：hs 装好后，把这段发给要接入的助手：
 
 ```text
-请把花生命令行 hs 接入你自己。先判断你所在的客户端：DeepSeek Harness 安装花生插件 github:huasheng-labs/dsh-huasheng；Claude Code 和 Codex 装插件；其他客户端只配置 MCP 服务（命令 hs，参数 mcp serve）。插件和 MCP 服务不要同时装，具体步骤见 hs docs read connect --lang zh。如果找不到 hs，用它的完整路径（macOS / Linux 是 ~/.hs/bin/hs，Windows 是 %USERPROFILE%\.hs\bin\hs.exe）。配好后告诉我改了哪些配置、是否需要重开会话；重开后做一次只读的连接检查，不要创建或修改任何东西。
+请把已安装的 hs 接入当前客户端。
+先运行 hs docs read connect --lang zh，确认客户端类型。
+DeepSeek Harness 使用 github:huasheng-labs/dsh-huasheng。
+Claude Code 或 Codex 用花生插件。
+其他客户端只配置 MCP 服务，命令为 hs mcp serve。
+每个客户端只接入一种方式。
+
+找不到 hs 时，使用可执行文件的完整路径。
+告诉我改了什么、是否需要重启客户端。
+重开会话后只读检查连接，不创建或修改项目。
 ```
 
 还没装 hs，就用[安装](install.md#安装)里的提示词，它会一并完成接入和登录。
@@ -21,10 +30,12 @@
 
 ## 插件还是仅 MCP 服务
 
+使用 [DeepSeek Harness](#deepseek-harness) 时，直接安装它的专用插件。其他客户端按下表选择。
+
 | | 插件 | 仅 MCP 服务 |
 | :--- | :--- | :--- |
 | **你得到什么** | hs 的 MCP 服务，外加一套告诉助手如何做视频、如何使用已发布的工作流（Flow）、如何开发工作流、如何升级的行为指引 | hs 的 MCP 服务。同样的指引可通过 `hs_help` 工具获取 |
-| **适用客户端** | DeepSeek Harness、Claude Code、Codex | 任何能运行本地 stdio MCP 服务的客户端 |
+| **适用客户端** | Claude Code、Codex | 任何能运行本地 stdio MCP 服务的客户端 |
 | **适合** | 开发工作流，以及受益于分步指引的助手 | 制作和编辑视频，以及不支持插件的客户端 |
 
 每个客户端二选一。两边同时装会让助手拿到两套完全相同的花生工具。
@@ -35,9 +46,11 @@
 
 ## DeepSeek Harness
 
-DeepSeek Harness（DSH）用花生的 DSH 插件 [dsh-huasheng](https://github.com/huasheng-labs/dsh-huasheng) 接入。插件会一并装好 hs，并在 DSH 右侧提供花生面板，规划书、报价、制作进度和成片预览都在里面看。
+先[安装 hs](install.md)。[花生插件](https://github.com/huasheng-labs/dsh-huasheng)调用本机的 hs，在右侧面板显示方案、报价、进度和成片预览。
 
-在 DSH 左侧栏打开「插件」→「添加插件」，填 `github:huasheng-labs/dsh-huasheng` 安装，然后重启 DSH。装好后跟助手说「登录花生」，或在终端运行 `hs auth login`。使用说明、花钱规则和排障见 [dsh-huasheng](https://github.com/huasheng-labs/dsh-huasheng)。
+1. 打开 DeepSeek Harness 左侧栏的「插件」，选择「添加插件」。
+2. 填入 `github:huasheng-labs/dsh-huasheng`，安装后重启客户端。
+3. 对助手说「登录花生」，或在终端运行 `hs auth login`，由你在浏览器里确认。
 
 ## Claude Code
 

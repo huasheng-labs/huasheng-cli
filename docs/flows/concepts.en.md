@@ -1,6 +1,6 @@
 # Flow concepts
 
-[简体中文](concepts.md) · **English**
+[Flow guide](../flows.en.md)　·　[简体中文](concepts.md)
 
 A Flow defines how to make a kind of video. Each project stores one video’s script, decisions and media. Your coding assistant edits the Flow source. The director running in Huasheng follows those rules when processing a user’s request.
 

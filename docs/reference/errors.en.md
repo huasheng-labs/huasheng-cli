@@ -1,6 +1,6 @@
 # Error code reference
 
-[简体中文](errors.md) · **English**
+[hs overview](../overview.en.md)　·　[简体中文](errors.md)
 
 Codes are what `error.code` carries in `--json` output. Exit codes are listed in
 [Machine interface](machine-interface.en.md#exit-codes). See `hs help errors` for the built-in

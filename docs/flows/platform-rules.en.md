@@ -1,6 +1,6 @@
 # Platform rules and limits
 
-[简体中文](platform-rules.md) · **English**
+[Flow guide](../flows.en.md)　·　[简体中文](platform-rules.md)
 
 Read the versions in `flow.runtime.json` and check timeouts, directories and packaging limits in the project’s `node_modules/huasheng-flow-sdk/docs/PLUGIN-SPEC.md`.
 

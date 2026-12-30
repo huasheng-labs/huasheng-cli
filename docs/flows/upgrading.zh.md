@@ -1,6 +1,6 @@
 # 升级工作流项目
 
-[English](upgrading.en.md) · **简体中文**
+[Flow 开发](../flows.md)　·　[English](upgrading.en.md)
 
 先用 `hs version` 查看本机 hs 版本，再读工程 `flow.runtime.json` 中的 `sdkVersion` 和 `runtimeVersion`。需要调整代码时，按[迁移和回归指南](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/guides/upgrading.md)核对改动。
 
@@ -9,7 +9,16 @@
 **交给 AI**：把这段发给已接入 hs 的编程助手：
 
 ```text
-检查工程目录［工程路径］里的工作流要不要升级：运行 hs flow upgrade --check，告诉我项目锁定的 SDK、运行时版本、推荐版本和迁移说明，标出要改代码的地方。只检查，不要改项目。我同意后，你先保存改动、停掉这个工程的所有 hs flow dev 会话，再运行 hs flow upgrade；成功后用 hs flow dev 给我预览地址，让我自己试用。我试完后停掉本次 dev，再运行 hs flow pack 检查打包。不要花积分或发布。
+检查工程目录［工程路径］里的工作流要不要升级：
+运行 hs flow upgrade --check，
+告诉我项目锁定的 SDK、运行时版本、推荐版本和迁移说明，
+标出要改代码的地方。
+只检查，不要改项目。
+我同意后，你先保存改动、停掉这个工程的所有 hs flow dev 会话，
+再运行 hs flow upgrade；
+成功后用 hs flow dev 给我预览地址，让我自己试用。
+我试完后停掉本次 dev，再运行 hs flow pack 检查打包。
+不要花积分或发布。
 ```
 
 **自己动手**：更新 [hs](../install.md#更新) 不会改变工作流项目。在工程目录运行以下命令，对比项目锁定的 SDK 和运行时版本与本机 hs 推荐的版本：

@@ -1,8 +1,8 @@
 # 制作地图分镜
 
-[English](atlas.en.md) · **简体中文**
+[沙箱能力](../runtime.md)　·　[English](atlas.en.md)
 
-[全部沙箱能力](../runtime.md) · `capabilities describe atlas`
+`capabilities describe atlas`
 
 把本地空间数据和镜头设置编译成自包含的 HTML，可离线预览或交给网页录制。
 

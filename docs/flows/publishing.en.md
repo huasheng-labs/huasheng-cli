@@ -1,6 +1,6 @@
 # Publishing
 
-[简体中文](publishing.md) · **English**
+[Flow guide](../flows.en.md)　·　[简体中文](publishing.md)
 
 Before submitting, [inspect the package and write the detail page](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/guides/publishing.en.md). `hs flow pack` only checks and packs the Flow. The review and publication process described here was introduced in hs 0.7.6. Check `hs version` and read `hs docs read flows/publishing` for your installed version.
 
@@ -26,7 +26,16 @@ For the first test, leave automatic publication off. Check the review status and
 **Delegate to AI**: send this to a coding assistant connected to hs:
 
 ```text
-Publish a new version of the Flow in [project path], without making it public automatically. Run hs docs read flows/publishing first. Stop this project's hs flow dev sessions, then publish with hs flow publish; the first publication needs --cover [cover image] --name [name] --summary [summary]. Do not add --auto-release. Tell me the flow_id, version_code and stage afterwards; if it is reviewing, follow it later with hs flow publish --resume.
+Publish a new version of the Flow in [project path],
+without making it public automatically.
+Run hs docs read flows/publishing first.
+Stop this project's hs flow dev sessions,
+then publish with hs flow publish;
+the first publication needs
+--cover [cover image] --name [name] --summary [summary].
+Do not add --auto-release.
+Tell me the flow_id, version_code and stage afterwards;
+if it is reviewing, follow it later with hs flow publish --resume.
 ```
 
 **Do it yourself**: stop dev sessions, then publish from the Flow directory. `publish` packs again and sends `DESCRIPTION.md` as the Flow's detail page. The first publication needs `--cover` (an image file or URL), `--name` and `--summary`:
@@ -40,7 +49,11 @@ Going public for everyone as soon as review passes needs your explicit approval.
 **Delegate to AI**:
 
 ```text
-I approve making this publication public to everyone as soon as it passes review: publish the Flow in [project path] with hs flow publish and --auto-release. Tell me the flow_id, version_code and stage afterwards.
+I approve making this publication public to everyone
+as soon as it passes review:
+publish the Flow in [project path]
+with hs flow publish and --auto-release.
+Tell me the flow_id, version_code and stage afterwards.
 ```
 
 **Do it yourself**:
@@ -74,7 +87,14 @@ You can publish again while the new version is not public yet (Checking, In revi
 **Delegate to AI**: send this to a coding assistant connected to hs:
 
 ```text
-Check how far my Flow [Flow ID] has got: follow the review with hs flow publish --resume in the project directory, or check with hs flow show [Flow ID] and hs flow ls --mine. Tell me the version_code and stage, and if it did not pass report review_source and review_reason if available. Do not publish again.
+Check how far my Flow [Flow ID] has got:
+follow the review with hs flow publish --resume
+in the project directory,
+or check with hs flow show [Flow ID] and hs flow ls --mine.
+Tell me the version_code and stage,
+and if it did not pass report
+review_source and review_reason if available.
+Do not publish again.
 ```
 
 **Do it yourself**: if it returns `reviewing`, run `hs flow publish --resume` later to follow the review. It does not pack, upload or submit a new version. Check the current state with `hs flow show <flow-id>` or `hs flow ls --mine`: for your own Flow, `show` always shows the newest version's state and the reason it did not pass, also while an older version is public.
@@ -86,7 +106,14 @@ Once machine review passes (In review or Pending publish), you can test your new
 **Delegate to AI**: send this to a coding assistant connected to hs:
 
 ```text
-Test a video with the new version of my Flow [Flow ID]: use hs make --flow [Flow ID] --new-version with this script: [test script], exported to ./test.mp4. I approve the credits this test spends. When the Flow asks a question, give it to me as it is and let me answer. Tell me the file path, project ID and actual cost afterwards. Do not make the Flow public.
+Test a video with the new version of my Flow [Flow ID]:
+use hs make --flow [Flow ID] --new-version with this script:
+[test script], exported to ./test.mp4.
+I approve the credits this test spends.
+When the Flow asks a question,
+give it to me as it is and let me answer.
+Tell me the file path, project ID and actual cost afterwards.
+Do not make the Flow public.
 ```
 
 **Do it yourself**: while the Flow has no public version yet, `hs make --flow <flow-id>` creates the project with the new version:
@@ -108,7 +135,10 @@ hs make --flow 123 --new-version --script "Three facts about the West Lake" --ou
 **Delegate to AI**: when the test is good and you decide to go public, send this to the coding assistant:
 
 ```text
-I have tested it and approve making the new version of Flow [Flow ID] public to everyone. Run hs flow release [Flow ID], then tell me the version_code and stage.
+I have tested it and approve making
+the new version of Flow [Flow ID] public to everyone.
+Run hs flow release [Flow ID],
+then tell me the version_code and stage.
 ```
 
 **Do it yourself**:

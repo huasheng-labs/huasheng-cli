@@ -1,6 +1,6 @@
 # hs 能做什么
 
-[English](overview.en.md) · **简体中文**
+[hs](../README.md)　·　[English](overview.en.md)
 
 hs 把[花生](https://www.huasheng.cn)的视频创作能力搬到了命令行，也搬进了 AI 客户端。你说要一个什么视频，花生负责写稿、分镜、配音、找画面、渲染成片。你可以一步步跟着做，也可以让一条命令跑到头。
 
@@ -26,7 +26,12 @@ hs 把[花生](https://www.huasheng.cn)的视频创作能力搬到了命令行�
 **交给 AI**：拿不准时，把这段发给已接入 hs 的助手：
 
 ```text
-我想做一条［视频类型和用途］的视频。帮我判断用花生标准版还是已发布的工作流：先运行 hs docs read overview --lang zh，再用 hs flow ls --search ［关键词］ 找有没有合适的工作流，告诉我各自的做法和怎么计费。只查不做：不要创建项目，不要花积分。
+我想做一条［视频类型和用途］的视频。
+帮我判断用花生标准版还是已发布的工作流：
+先运行 hs docs read overview --lang zh，
+再用 hs flow ls --search ［关键词］ 找有没有合适的工作流，
+告诉我各自的做法和怎么计费。
+只查不做：不要创建项目，不要花积分。
 ```
 
 **自己动手**：按上面三条判断；想找工作流就运行 `hs flow ls --search <text>`，再用 `hs flow show <id>` 看它的介绍。

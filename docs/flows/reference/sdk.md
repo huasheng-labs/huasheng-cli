@@ -1,6 +1,6 @@
 # 工作流 SDK 参考
 
-[English](sdk.en.md) · **简体中文**
+[Flow 开发](../../flows.md)　·　[English](sdk.en.md)
 
 先读 `flow.runtime.json` 的 `sdkVersion`。在项目的 `node_modules/huasheng-flow-sdk/` 下查 `docs/DEVELOPMENT.md`、`docs/PLUGIN-SPEC.md` 和 `docs/PROJECT-SNAPSHOT.md`。函数签名以包清单 `types` 指向的类型声明为准。
 

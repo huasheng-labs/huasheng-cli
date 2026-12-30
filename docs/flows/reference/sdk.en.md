@@ -1,6 +1,6 @@
 # Flow SDK reference
 
-[简体中文](sdk.md) · **English**
+[Flow guide](../../flows.en.md)　·　[简体中文](sdk.md)
 
 Read `sdkVersion` in `flow.runtime.json`. Under the project’s `node_modules/huasheng-flow-sdk/`, consult `docs/DEVELOPMENT.en.md`, `docs/PLUGIN-SPEC.en.md` and `docs/PROJECT-SNAPSHOT.en.md` where available. For function signatures, use the declarations named by `types` in the package manifest.
 

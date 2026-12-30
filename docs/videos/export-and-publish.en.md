@@ -1,13 +1,19 @@
 # Export and publish
 
-[简体中文](export-and-publish.md) · **English**
+[Video guide](quickstart.en.md)　·　[简体中文](export-and-publish.md)
 
 An MP4 for review and a Bilibili submission are two different deliveries. Tell your assistant which one you want.
 
 **Delegate to AI**: send this to an assistant connected to hs:
 
 ```text
-Export the West Lake cut to my computer with the AI-generated mark. Give me the file path so I can check the closing shot. Prepare the standard video's Bilibili post with the title "West Lake" and the travel and hangzhou tags, but don't submit it. If you are unsure of the steps, run hs docs read videos/export-and-publish first.
+Export the West Lake cut to my computer with the AI-generated mark.
+Give me the file path so I can check the closing shot.
+Prepare the standard video's Bilibili post
+with the title "West Lake" and the travel and hangzhou tags,
+but don't submit it.
+If you are unsure of the steps,
+run hs docs read videos/export-and-publish first.
 ```
 
 Expect the saved MP4 path and, separately, an upload-page link and a preview of the post fields. Watch the last cut and check the cover, title and tags. If you change a shot, export the revised video, not the old export task. If only the title changes, ask for a fresh post preview using the same export. Say “submit this version with these fields” only after reviewing both; asking for a link does not authorize submission. For a Flow, the upload page is where **you** complete the post.
@@ -19,7 +25,9 @@ Expect the saved MP4 path and, separately, an upload-page link and a preview of 
 **Delegate to AI**: send this to an assistant connected to hs:
 
 ```text
-Export project [project ID] as an MP4 to [local path] and give me the file path. Export only: do not post it or prepare a post preview.
+Export project [project ID] as an MP4 to [local path]
+and give me the file path.
+Export only: do not post it or prepare a post preview.
 ```
 
 **Do it yourself**:
@@ -54,7 +62,12 @@ small "AI generated" mark; the default is your account's setting, normally on.
 **Delegate to AI**: send this to an assistant connected to hs:
 
 ```text
-Prepare a Bilibili post preview for project [project ID]: run hs publish without --submit, with the title [title] and the tags [tags]. Show me the upload page link and every field that would be submitted (title, category, thumbnail, tags). Do not submit.
+Prepare a Bilibili post preview for project [project ID]:
+run hs publish without --submit,
+with the title [title] and the tags [tags].
+Show me the upload page link and every field
+that would be submitted (title, category, thumbnail, tags).
+Do not submit.
 ```
 
 **Do it yourself**:
@@ -80,7 +93,14 @@ are pre-filled from Bilibili's own suggestions; override only the ones you do no
 **Delegate to AI**: send this to an assistant connected to hs:
 
 ```text
-I have reviewed the video and post preview for project [project ID] and approve posting this version to my Bilibili channel with these fields: title [title], tags [tags]. Run hs publish --submit with the same options as the preview. A submission cannot be undone. If Bilibili asks for a security check, give me the link so I can finish it in my browser. Tell me the result.
+I have reviewed the video and post preview for project [project ID]
+and approve posting this version to my Bilibili channel
+with these fields: title [title], tags [tags].
+Run hs publish --submit with the same options as the preview.
+A submission cannot be undone.
+If Bilibili asks for a security check,
+give me the link so I can finish it in my browser.
+Tell me the result.
 ```
 
 **Do it yourself**:
@@ -108,7 +128,9 @@ option out to keep it as it is.
 **Delegate to AI**: send this to an assistant connected to hs:
 
 ```text
-Export Flow project [project ID] as an MP4, then use hs publish to get the Bilibili upload page link for me; I will post it there myself. Do not use --submit.
+Export Flow project [project ID] as an MP4,
+then use hs publish to get the Bilibili upload page link for me;
+I will post it there myself. Do not use --submit.
 ```
 
 **Do it yourself**: run `hs export` or `hs publish` and finish the post on the upload page.

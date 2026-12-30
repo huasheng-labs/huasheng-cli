@@ -1,6 +1,6 @@
 # Sign-in, privacy, and system requirements
 
-[简体中文](security.md) · **English**
+[hs overview](overview.en.md)　·　[简体中文](security.md)
 
 For installation and usage paths, see the [main README](../README.en.md).
 
@@ -47,7 +47,11 @@ Before giving an assistant a script, recording or footage to upload, confirm whi
 **Delegate to AI**: send this to an assistant connected to hs:
 
 ```text
-I want to sign out of the Huasheng CLI (hs). First run hs auth status and tell me which account is signed in; run hs auth logout only after I confirm. I understand the CLI and every connected AI client will need to sign in again.
+I want to sign out of the Huasheng CLI (hs).
+First run hs auth status and tell me which account is signed in;
+run hs auth logout only after I confirm.
+I understand the CLI and every connected AI client
+will need to sign in again.
 ```
 
 **Do it yourself**:

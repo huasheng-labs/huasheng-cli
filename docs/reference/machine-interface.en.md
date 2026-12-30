@@ -1,6 +1,6 @@
 # Machine interface
 
-[简体中文](machine-interface.md) · **English**
+[hs overview](../overview.en.md)　·　[简体中文](machine-interface.md)
 
 This page covers stable use from scripts, CI, and batch jobs. For interactive use and
 command-by-command details, see the [Command reference](cli.en.md). For assistant calls, see [MCP tools, project IDs and job handles](../connect.en.md#what-the-agent-can-do); a connection-local `job_id` is not a CLI `task`.

@@ -1,8 +1,8 @@
 # 选择音色并合成配音
 
-[English](tts.en.md) · **简体中文**
+[沙箱能力](../runtime.md)　·　[English](tts.en.md)
 
-[全部沙箱能力](../runtime.md) · `capabilities describe tts`
+`capabilities describe tts`
 
 从已确认的文稿生成配音，可同时请求字幕。
 

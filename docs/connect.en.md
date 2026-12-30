@@ -1,6 +1,6 @@
 # Connect an AI client
 
-[简体中文](connect.md) · **English**
+[hs overview](overview.en.md)　·　[简体中文](connect.md)
 
 Install hs and run `hs auth login` first ([Install](install.en.md)). The client starts `hs mcp serve`
 itself whenever it needs Huasheng; you never keep that command running. The client and CLI share a sign-in when they run as the same user with the same hs credentials location.
@@ -12,7 +12,17 @@ Choose one setup below for your client, open a new chat, then [check the connect
 **Delegate to AI**: once hs is installed, send this to the assistant you want to connect:
 
 ```text
-Please connect the Huasheng CLI (hs) to yourself. First work out which client you are running in: in DeepSeek Harness, install the Huasheng plugin github:huasheng-labs/dsh-huasheng; in Claude Code or Codex, install the plugin; in any other client, configure only the MCP server (command hs, arguments mcp serve). Do not install both the plugin and the MCP server; hs docs read connect has the steps. If hs cannot be found, use its full path (~/.hs/bin/hs on macOS and Linux, %USERPROFILE%\.hs\bin\hs.exe on Windows). Then tell me which configuration you changed and whether I need to start a new session. In the new session, run a read-only connection check and do not create or change anything.
+Connect this client to Huasheng using my installed hs CLI.
+Read hs docs read connect first. Check which client this is.
+For DeepSeek Harness, add github:huasheng-labs/dsh-huasheng.
+For Claude Code or Codex, use the Huasheng plugin.
+Otherwise configure only the MCP server with hs mcp serve.
+Use one integration per client.
+
+If the client cannot find hs, use the full executable path.
+Tell me what changed and whether to restart the client.
+In a new chat, check the connection with a read-only request.
+Do not create or change any projects.
 ```
 
 If hs is not installed yet, use the prompt in [Install](install.en.md#install); it connects and signs in as well.
@@ -21,10 +31,12 @@ If hs is not installed yet, use the prompt in [Install](install.en.md#install); 
 
 ## Plugin or MCP only
 
+For [DeepSeek Harness](#deepseek-harness), use its dedicated plugin. For other clients, choose below.
+
 | | Plugin | MCP only |
 | :--- | :--- | :--- |
 | **What you get** | The hs MCP server, plus instructions that tell the assistant how to make a video, use a published Flow, build a Flow, and run an upgrade | The hs MCP server. The same guidance is available through the `hs_help` tool |
-| **Clients** | DeepSeek Harness, Claude Code, Codex | Any client that runs a local stdio MCP server |
+| **Clients** | Claude Code, Codex | Any client that runs a local stdio MCP server |
 | **Good for** | Developing Flows, and assistants that benefit from step-by-step guidance | Making and editing videos, and clients without plugin support |
 
 Use one in each client. Installing both gives the assistant two identical sets of Huasheng tools.
@@ -35,9 +47,11 @@ opened before you installed hs does not see the new `PATH`), or use MCP only wit
 
 ## DeepSeek Harness
 
-DeepSeek Harness (DSH) connects through Huasheng's DSH plugin, [dsh-huasheng](https://github.com/huasheng-labs/dsh-huasheng). The plugin installs hs for you and adds a Huasheng panel on the right of DSH for plans, prices, progress and video previews.
+[Install hs](install.en.md) first. The [Huasheng plugin](https://github.com/huasheng-labs/dsh-huasheng) uses your local CLI. Its side panel shows plans, prices, progress and previews.
 
-In the DSH sidebar open Plugins → Add plugin, enter `github:huasheng-labs/dsh-huasheng`, install it, then restart DSH. Afterwards tell the assistant to sign in to Huasheng, or run `hs auth login` in a terminal. See [dsh-huasheng](https://github.com/huasheng-labs/dsh-huasheng) for usage, spending rules and troubleshooting.
+1. In the DeepSeek Harness sidebar, open **Plugins → Add plugin**.
+2. Enter `github:huasheng-labs/dsh-huasheng`, install it and restart the client.
+3. Ask the assistant to sign in to Huasheng or run `hs auth login`. Confirm the sign-in in your browser.
 
 ## Claude Code
 

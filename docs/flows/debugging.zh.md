@@ -1,6 +1,6 @@
 # 调试
 
-[English](debugging.en.md) · **简体中文**
+[Flow 开发](../flows.md)　·　[English](debugging.en.md)
 
 记录 `hs version`、出错命令和错误码。确认 Chrome 打开的是当前 dev 网址，检查用的是同一次会话打印的 `hs flow shell <session-id>`。改源码后要重启 dev。
 

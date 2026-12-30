@@ -2,33 +2,24 @@
 
 <div align="center">
 
-用 **hs** 做视频，也能开发 **Flow**。
+**用 hs 做视频，开发自己的 Flow。**
 
-**[安装](#安装)** · [做视频](#做一条视频) · [开发 Flow](#开发一个-flow) · [命令](docs/reference/cli.md) · [EN](README.en.md)
+[安装](#安装)　[做视频](#做一条视频)　[开发 Flow](#开发一个-flow)　[English](README.en.md)
 
 </div>
 
-手机上可以先看[企鹅送石头的定格短片](https://www.huasheng.cn/studio/52)。想直接做视频？[花生网页版](https://www.huasheng.cn)无需安装。
+**hs** 是 AI 视频创作工具[花生](https://www.huasheng.cn)的命令行客户端。你可以用它把文稿做成视频、导出 MP4，也可以把一个系列的拍法写成能反复使用的工作流 **Flow**。在终端里直接运行 hs，或[接入编程助手](docs/connect.md)后用对话操作。只想在线做视频，可以直接[打开网页版](https://www.huasheng.cn)。
 
 ## 安装
 
-用 **DeepSeek Harness**？按[花生插件指南](https://github.com/huasheng-labs/dsh-huasheng#安装)开始，插件自带 hs。
+在要用 hs 的电脑上打开终端。已经有 [npm](https://www.npmjs.com/package/@huasheng-labs/hs) 的话，运行这一条命令。
 
-打开电脑上的 **Codex、Claude Code 或 Cursor**，把这段发给能在本机运行命令的助手。如果助手只能聊天，展开下方的「自己安装」。
-
-```text
-帮我安装花生命令行 hs。
-如果没装，请用 GitHub 官方仓库
-huasheng-labs/huasheng-cli
-中适合本机的安装脚本。
-用 hs --version 验证并告诉我版本。
-先不登录、不建项目、不花积分。
+```sh
+npm i -g @huasheng-labs/hs
 ```
 
 <details>
-<summary>自己安装 · 选择电脑系统或 npm</summary>
-
-把对应的命令复制到电脑上的终端里执行，任选一种即可。
+<summary>其他安装方式 · macOS、Linux、Windows</summary>
 
 **macOS / Linux**
 
@@ -48,25 +39,18 @@ irm https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.ps
 powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.ps1 | iex"
 ```
 
-**[npm](https://www.npmjs.com/package/@huasheng-labs/hs)**
+</details>
 
-```sh
-npm install -g @huasheng-labs/hs
-```
-
-装好后，在终端里查版本。
+装好后新开一个终端，运行下面的命令。安装器提示登录时可以先跳过。
 
 ```sh
 hs --version
 ```
 
-[查看完整安装指南](docs/install.md)
-
-</details>
-
-**看到 `hs` 和版本号就装好了。** 安装器提示登录时可以先跳过。下面的练习不用登录，也不花积分。
+看到版本号就可以试下一步了。遇到问题先看[安装指南](docs/install.md)。如果使用 DeepSeek Harness，装好 hs 后再[添加花生插件](https://github.com/huasheng-labs/dsh-huasheng#安装)。
 
 <details>
+
 <summary>装好了，却提示找不到 hs？</summary>
 
 如果你用的是官方安装脚本，可以直接从默认安装位置运行 hs。
@@ -89,25 +73,29 @@ hs --version
 
 ## 把企鹅换成松鼠
 
-把这段发给刚才的助手，查查[企鹅样片](https://www.huasheng.cn/studio/52)用的工作流（Flow），再换个主角试写分镜。
-
-```text
-运行 hs flow show 52。
-如果失败，告诉我原因并停下。
-告诉我查到的工作流名称和材质，
-再为这个故事写三个纸艺定格镜头。
-松鼠藏好最后一颗松果，转身却发现
-每棵树都长得一样。
-别上传、建项目或花积分。
-```
-
-自己用终端时，运行下面的命令查看工作流介绍。
+先看一眼[企鹅送石头的定格短片](https://www.huasheng.cn/studio/52)。链接末尾的 52 是这套工作流的编号。在终端里查查它能做什么。**这一步无需登录，不花积分。**
 
 ```sh
 hs flow show 52
 ```
 
-你会看到 **万物定格动画**，简介里提到纸艺、粘土和毛毡。分镜由助手试写，这一步还没有生成视频。
+你会看到 **万物定格动画**，简介里提到纸艺、粘土和毛毡。刚才这条命令只查了工作流介绍，还没有生成视频。
+
+<details>
+<summary>试试用同一种拍法，和编程助手一起写分镜</summary>
+
+把下面这段发给能在这台电脑上运行命令的助手。它会在对话里写出三个镜头。
+
+```text
+先运行 hs flow show 52 查看介绍。
+如果失败，告诉我原因并停下。
+用其中的纸艺定格风格，试写三个镜头。
+松鼠要藏松果，
+偏偏每棵树都长得一样。
+只在这里写文字，不建项目、不花积分。
+```
+
+</details>
 
 ## 接下来，你想做什么？
 
@@ -118,30 +106,14 @@ hs flow show 52
 
 ## 做一条视频
 
-准备好制作时，先[登录花生](docs/install.md#登录)。想让助手直接调用花生工具，还可以[接入助手](docs/connect.md)。
-
-<details>
-<summary>登录与连接检查 · 交给助手或自己运行</summary>
-
-```text
-运行 hs auth login，给我登录链接。
-等我在浏览器确认后，用 hs account
-查余额。按 hs docs read connect
-的说明把花生接入当前客户端。
-需要重开会话就告诉我。
-不要建项目或花积分。
-```
-
-自己操作时，在终端运行这两条命令。登录由你本人在浏览器的 B 站授权页确认。
+先运行第一条命令，在浏览器里[登录并授权](docs/install.md#登录)。完成后再运行第二条，核对账号和积分余额。
 
 ```sh
 hs auth login
 hs account
 ```
 
-看到余额说明账号可用。接入助手后，另开一个对话[检查连接](docs/connect.md#检查连接)。
-
-</details>
+习惯用对话操作？按[接入助手指南](docs/connect.md)连接花生，确认助手能查到你的账号。
 
 要沿用企鹅样片的拍法，选[使用已有 Flow](docs/videos/with-a-flow.md)。想自己挑镜头、先看报价，选[标准版分步制作](docs/videos/standard.md)。
 
@@ -163,7 +135,8 @@ hs flow show 52 --json
 [接好 Agent](docs/connect.md) 后，想先审稿再决定是否花积分，可以这样说。
 
 ```text
-用花生标准版为这份稿子建一个项目。
+用花生标准版为这句旁白建一个项目。
+“松鼠想藏松果，树却都长得一样。”
 先给我项目号、方案和可用报价。
 等我同意再制作，完成后导出 MP4。
 告诉我文件路径和核实的花费，不投稿。
@@ -195,53 +168,16 @@ hs make --flow 52 --script "A squirrel hides a pine cone" --locale en-US --out .
 
 ## 开发一个 Flow
 
-如果每期都要先审稿再配音，就把这条规则写进 Flow。
+如果做一个科普系列，每期都要用三个镜头讲清一个问题，等你确认分镜再配音，这些规则就可以写进 Flow。[从头做一个科普栏目](https://github.com/huasheng-labs/huasheng-flows)会带你从写规则一直做到试用。
 
-[跟着第一课做](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/tutorials/quickstart.md) · [查 hs 开发命令](docs/flows.md)
-
-```text
-设计花生 Flow《动物小剧场》。
-给题目就写三镜。
-给完整文稿就保留原文和标点。
-两种情况都等我看完分镜再配音。
-用企鹅和松鼠各试写一期。
-再用两句写好的文稿试一次。
-只看草案，不建工程、不花积分。
-```
-
-确定要建工程后，先核对[系统要求](docs/flows.md#需要什么)。首次会下载本地引擎。在可写目录中让 Agent 开发，或自己运行下面的命令。
-
-<details>
-<summary>交给 Agent 开发和检查</summary>
-
-```text
-按刚才的规则开发花生 Flow。
-先运行 hs docs read flows --lang zh。
-用 hs flow init animal-stories 新建。
-同名目录已存在就停下。
-按工程锁定的 SDK 改模板。
-用 hs flow dev 预览，把地址给我。
-不用 --script，不代我操作或花积分。
-等我试完，检查工程，停止本次预览。
-运行 hs flow pack，报告路径、
-检查结果和未验证项。不要发布。
-```
-
-</details>
-
-<details>
-<summary>自己从模板开始</summary>
+先看[开发环境要求](docs/flows.md#需要什么)。第一次开发，在空文件夹里运行下面两行。首次运行会下载本地引擎。
 
 ```sh
-hs flow init animal-stories
-cd animal-stories
+hs flow init science-video
+cd science-video
 ```
 
-改好导演指令，登录后用 `hs flow dev` 预览。停止预览后用 `hs flow pack` 检查文件清单和警告。打包不会发布。
-
-</details>
-
-**开发页创建项目和对话会扣积分。** 愿意试用时，在 Chrome 中打开本次预览地址，换题试一次，再检查原稿有没有被改写。
+已有这个工程，直接从[修改导演指令](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/tutorials/quickstart.md#修改导演指令)继续。改好后运行 `hs flow dev`，在 Chrome 里试用。**在开发页创建项目和对话会消耗积分。** 用 Ctrl-C 停止预览，运行 `hs flow pack` 检查工程并在本地打包。打包不会发布。
 
 [调试](docs/flows/debugging.md) · [提交审核与公开](docs/flows/publishing.md) · [升级工程](docs/flows/upgrading.md) · [Flow 开发手册与完整示例](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/README.md)
 
@@ -249,9 +185,11 @@ cd animal-stories
 
 ## 查文档与反馈
 
-本机运行 `hs docs list --lang zh`。查视频制作看 [`videos/quickstart`](docs/videos/quickstart.md)，查工作流开发看 `flows`。例如 `hs docs read flows --lang zh`。
+用 `hs docs list --lang zh` 看本机目录，用 `hs docs read flows --lang zh` 打开工作流指南。
 
-[功能总览](docs/overview.md) · [素材](docs/videos/materials.md) · [升级 hs](docs/upgrading.md) · [自动化](docs/reference/machine-interface.md) · [错误码](docs/reference/errors.md) · [安全](#安全边界) · [版本发布](https://github.com/huasheng-labs/huasheng-cli/releases) · [反馈](#反馈)
+- **创作**　[第一条视频](docs/videos/quickstart.md) · [素材](docs/videos/materials.md) · [开发 Flow](docs/flows.md)
+- **查阅**　[功能总览](docs/overview.md) · [命令](docs/reference/cli.md) · [自动化](docs/reference/machine-interface.md) · [错误码](docs/reference/errors.md)
+- **支持**　[升级 hs](docs/upgrading.md) · [版本发布](https://github.com/huasheng-labs/huasheng-cli/releases) · [安全](#安全边界) · [反馈](#反馈)
 
 ## 安全边界
 

@@ -1,8 +1,8 @@
 # Inspect media files
 
-[简体中文](ffprobe.md) · **English**
+[Sandbox tools](../runtime.en.md)　·　[简体中文](ffprobe.md)
 
-[All sandbox capabilities](../runtime.en.md) · `capabilities describe ffprobe`
+`capabilities describe ffprobe`
 
 Read duration, dimensions, codecs and audio or video tracks.
 

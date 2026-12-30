@@ -1,6 +1,6 @@
 # Your own footage
 
-[简体中文](materials.md) · **English**
+[Video guide](quickstart.en.md)　·　[简体中文](materials.md)
 
 Add your own video and images to your material library, then offer them to any standard video.
 Huasheng reads what is in your footage so it can pick shots from it.
@@ -10,13 +10,23 @@ Huasheng reads what is in your footage so it can pick shots from it.
 **Delegate to AI**: to change one shot, send this to an assistant connected to hs:
 
 ```text
-The bridge appears four seconds into my aerial clip [file path]. Use that part for shot three of standard project [project ID] (hs clip pick with --file and --start). You may upload that file for this shot, but don't import my shoot folder or pay to analyse it.
+The bridge appears four seconds into my aerial clip [file path].
+Use that part for shot three of standard project [project ID]
+(hs clip pick with --file and --start).
+You may upload that file for this shot,
+but don't import my shoot folder or pay to analyse it.
 ```
 
 Ask the assistant to pin the file at that start time, then show you shot three in context. If it opens mid-pan, ask to move the start a second later; no need to import the file into the library. For a series where Huasheng should *find* shots across many files, send this instead:
 
 ```text
-I want to add the videos in [folder path] to my Huasheng material library. List the files you propose adding and quote their analysis cost with hs material add and --estimate. Wait for me to approve that list and price before adding anything. Afterwards, tell me which material IDs are ready.
+I want to add the videos in [folder path]
+to my Huasheng material library.
+List the files you propose adding
+and quote their analysis cost
+with hs material add and --estimate.
+Wait for me to approve that list and price before adding anything.
+Afterwards, tell me which material IDs are ready.
 ```
 
 After import, ask for the ready material IDs before offering them to a new project. Sharing files with a Flow is a third route: approve the specific attachments, not a library import.
@@ -28,7 +38,9 @@ After import, ask for the ready material IDs before offering them to a new proje
 **Delegate to AI**: send this to an assistant connected to hs:
 
 ```text
-List the footage and folders in my Huasheng material library (hs material ls) and tell me which items are ready and which are still being analysed or failed. Read only.
+List the footage and folders in my Huasheng material library
+(hs material ls) and tell me which items are ready
+and which are still being analysed or failed. Read only.
 ```
 
 **Do it yourself**:
@@ -49,7 +61,12 @@ when it is ready.
 **Delegate to AI**: send this to an assistant connected to hs:
 
 ```text
-Add these files to my Huasheng material library: [file paths], in folder [folder ID]. Quote them first with hs material add and --estimate; show me each file's analysis cost and the total, and add them only after I agree. Then tell me the material IDs and the actual cost.
+Add these files to my Huasheng material library:
+[file paths], in folder [folder ID].
+Quote them first with hs material add and --estimate;
+show me each file's analysis cost and the total,
+and add them only after I agree.
+Then tell me the material IDs and the actual cost.
 ```
 
 **Do it yourself**:
@@ -82,7 +99,11 @@ site supports it; `hs help material` lists the required keys.
 **Delegate to AI**: send this to an assistant connected to hs:
 
 ```text
-Organize my Huasheng material library: [folders to create, move or rename]; do these directly. Before deleting any footage (hs material rm), list the exact material IDs and names and wait for my approval; deletion is permanent.
+Organize my Huasheng material library:
+[folders to create, move or rename]; do these directly.
+Before deleting any footage (hs material rm),
+list the exact material IDs and names
+and wait for my approval; deletion is permanent.
 ```
 
 **Do it yourself**:
@@ -104,7 +125,10 @@ an empty folder and never deletes footage. `hs material rm` deletes footage for 
 **Delegate to AI**: send this to an assistant connected to hs:
 
 ```text
-List the files I uploaded while editing videos (hs material ls --uploads). Before reading any of them into my library, quote it with --estimate and wait for my approval.
+List the files I uploaded while editing videos
+(hs material ls --uploads).
+Before reading any of them into my library,
+quote it with --estimate and wait for my approval.
 ```
 
 **Do it yourself**:
@@ -132,7 +156,10 @@ there is no library import or analysis fee for those attachments. The Flow’s w
 **Delegate to AI**: send this to an assistant connected to hs:
 
 ```text
-Use my footage [file path or material ID] for clip [clip number] of project [project ID], starting at [seconds] seconds. Apply it with hs clip pick, then tell me how the clip and the clips around it look.
+Use my footage [file path or material ID] for clip [clip number]
+of project [project ID], starting at [seconds] seconds.
+Apply it with hs clip pick,
+then tell me how the clip and the clips around it look.
 ```
 
 **Do it yourself**:

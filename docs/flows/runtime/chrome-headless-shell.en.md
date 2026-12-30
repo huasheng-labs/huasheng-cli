@@ -1,8 +1,8 @@
 # Run a separate browser
 
-[简体中文](chrome-headless-shell.md) · **English**
+[Sandbox tools](../runtime.en.md)　·　[简体中文](chrome-headless-shell.md)
 
-[All sandbox capabilities](../runtime.en.md) · `capabilities describe chrome-headless-shell`
+`capabilities describe chrome-headless-shell`
 
 Launch a headless browser for a one-off screenshot or rendered DOM.
 

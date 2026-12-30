@@ -1,6 +1,6 @@
 # Flow project structure
 
-[简体中文](project.md) · **English**
+[Flow guide](../flows.en.md)　·　[简体中文](project.md)
 
 In the Flow root, check `huasheng-flow.json` for the Flow identity, `settings.json` for the main agent, `.mcp.json` for service entry points, `flow.runtime.json` for SDK and Runtime versions, and `flow.pack.json` for build and packaging rules if present.
 

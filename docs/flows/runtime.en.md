@@ -1,23 +1,31 @@
 # Sandbox commands and SDK quick reference
 
-[简体中文](runtime.md) · **English**
+[Flow guide](../flows.en.md)　·　[简体中文](runtime.md)
 
-Choose a task to see its inputs, outputs, costs, examples and optional director instructions. To read offline, append the ID in the last column to `flows/runtime/`, as in `hs docs read flows/runtime/html-to-video --lang en`.
+Choose a task to see its inputs, outputs, costs, examples and optional director instructions. To read offline, append the ID (or the CLI name if no ID is shown) to `flows/runtime/`, as in `hs docs read flows/runtime/html-to-video --lang en`.
 
 <!-- capabilities:start -->
 
-| Task | Sandbox command | TypeScript SDK | Director entry if available | ID |
-|---|---|---|---|---|
-| [Record a web page as video](runtime/html-to-video.en.md) | `html-to-video` | `htmlToVideo` (plugin and script) | `record_html_clips` | `html-to-video` |
-| [Inspect media files](runtime/ffprobe.en.md) | `ffprobe` | — | `ffprobe` | `ffprobe` |
-| [Trim and transcode media](runtime/ffmpeg.en.md) | `ffmpeg` | — | `ffmpeg` | `ffmpeg` |
-| [Preview and debug pages](runtime/chrome-devtools.en.md) | `chrome-devtools` | — | `chrome-devtools` | `chrome-devtools` |
-| [Run a separate browser](runtime/chrome-headless-shell.en.md) | `chrome-headless-shell` | `launch` (plugin only) | `chrome-headless-shell` | `chrome-headless-shell` |
-| [Check the points balance](runtime/point-balance.en.md) | — | `getPointBalance` (plugin only) | `get_point_balance` | `point-balance` |
-| [Search for footage](runtime/material-search.en.md) | — | `materialSearch` (plugin only) | `search_clip_videos` | `material-search` |
-| [Select a voice and synthesize narration](runtime/tts.en.md) | — | `listVoices`, `tts` (plugin only) | `synthesize_voices` | `tts` |
-| [Query geographic data](runtime/geo.en.md) | `geo` | `geo`, `createGeo` (plugin and script) | `geo` | `geo` |
-| [Build a map scene](runtime/atlas.en.md) | `atlas` | `atlas` (plugin and script) | `atlas` | `atlas` |
+- **[Record a web page as video](runtime/html-to-video.en.md)**\
+  CLI `html-to-video` · SDK `htmlToVideo` (plugin and script) · Director `record_html_clips`
+- **[Inspect media files](runtime/ffprobe.en.md)**\
+  CLI / Director `ffprobe`
+- **[Trim and transcode media](runtime/ffmpeg.en.md)**\
+  CLI / Director `ffmpeg`
+- **[Preview and debug pages](runtime/chrome-devtools.en.md)**\
+  CLI / Director `chrome-devtools`
+- **[Run a separate browser](runtime/chrome-headless-shell.en.md)**\
+  CLI / Director `chrome-headless-shell` · SDK `launch` (plugin only)
+- **[Check the points balance](runtime/point-balance.en.md)**　ID `point-balance`\
+  SDK `getPointBalance` (plugin only) · Director `get_point_balance`
+- **[Search for footage](runtime/material-search.en.md)**　ID `material-search`\
+  SDK `materialSearch` (plugin only) · Director `search_clip_videos`
+- **[Select a voice and synthesize narration](runtime/tts.en.md)**　ID `tts`\
+  SDK `listVoices`, `tts` (plugin only) · Director `synthesize_voices`
+- **[Query geographic data](runtime/geo.en.md)**\
+  CLI / Director `geo` · SDK `geo`, `createGeo` (plugin and script)
+- **[Build a map scene](runtime/atlas.en.md)**\
+  CLI / Director `atlas` · SDK `atlas` (plugin and script)
 
 <!-- capabilities:end -->
 

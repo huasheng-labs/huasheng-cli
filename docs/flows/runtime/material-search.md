@@ -1,8 +1,8 @@
 # 检索视频素材
 
-[English](material-search.en.md) · **简体中文**
+[沙箱能力](../runtime.md)　·　[English](material-search.en.md)
 
-[全部沙箱能力](../runtime.md) · `capabilities describe material-search`
+`capabilities describe material-search`
 
 按画面描述和配音时长找候选视频。
 

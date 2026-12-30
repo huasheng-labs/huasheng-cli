@@ -1,6 +1,6 @@
 # Upgrading a Flow project
 
-[简体中文](upgrading.md) · **English**
+[Flow guide](../flows.en.md)　·　[简体中文](upgrading.md)
 
 Run `hs version` to check your installed hs version. Read `sdkVersion` and `runtimeVersion` in the project’s `flow.runtime.json`. If your code needs changes, follow the [migration and regression testing guide](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/guides/upgrading.en.md).
 
@@ -9,7 +9,20 @@ Run `hs version` to check your installed hs version. Read `sdkVersion` and `runt
 **Delegate to AI**: send this to a coding assistant connected to hs:
 
 ```text
-Check whether the Flow in [project path] needs an upgrade: run hs flow upgrade --check and tell me the pinned SDK and Runtime versions, the recommended versions and the migration notes, marking anything that needs code changes. Only check; do not change the project. After I agree, save your work, stop every hs flow dev session for this project, then run hs flow upgrade. After a successful upgrade, run hs flow dev and give me the preview URL. Once I finish testing, stop this dev session and run hs flow pack to check the package. Do not spend credits or publish.
+Check whether the Flow in [project path] needs an upgrade:
+run hs flow upgrade --check and tell me
+the pinned SDK and Runtime versions,
+the recommended versions and the migration notes,
+marking anything that needs code changes.
+Only check; do not change the project.
+After I agree, save your work,
+stop every hs flow dev session for this project,
+then run hs flow upgrade.
+After a successful upgrade, run hs flow dev
+and give me the preview URL.
+Once I finish testing, stop this dev session
+and run hs flow pack to check the package.
+Do not spend credits or publish.
 ```
 
 **Do it yourself**: updating [hs](../install.en.md#update) does not update your Flow. In the Flow directory, check the SDK and Runtime versions your project uses against those recommended by your installed hs:

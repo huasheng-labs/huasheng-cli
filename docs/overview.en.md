@@ -1,6 +1,6 @@
 # What hs does
 
-[简体中文](overview.md) · **English**
+[hs](../README.en.md)　·　[简体中文](overview.md)
 
 hs puts [Huasheng](https://www.huasheng.cn)'s video creation on the command line and inside AI
 clients. You describe a video; Huasheng writes, storyboards, narrates, finds footage and renders it.
@@ -29,7 +29,14 @@ There are two ways to make a video, and one way to build the tools others make v
 **Delegate to AI**: if you are unsure, send this to an assistant connected to hs:
 
 ```text
-I want to make a video: [kind of video and what it is for]. Help me decide between a standard Huasheng video and a published Flow. Run hs docs read overview first, then use hs flow ls --search [keyword] to look for a suitable Flow, and tell me how each route works and how it is charged. Only look: do not create a project or spend credits.
+I want to make a video: [kind of video and what it is for].
+Help me decide between a standard Huasheng video
+and a published Flow.
+Run hs docs read overview first,
+then use hs flow ls --search [keyword]
+to look for a suitable Flow,
+and tell me how each route works and how it is charged.
+Only look: do not create a project or spend credits.
 ```
 
 **Do it yourself**: decide with the three points above. To look for a Flow, run `hs flow ls --search <text>`, then read its description with `hs flow show <id>`.

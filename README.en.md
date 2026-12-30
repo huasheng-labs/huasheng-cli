@@ -2,35 +2,24 @@
 
 <div align="center">
 
-Make videos and build Flows with **hs**.
+**Make videos and build Flows with hs.**
 
-**[Install](#install)** · [Video](#make-a-video) · [Flow](#build-a-flow) · [Commands](docs/reference/cli.en.md) · [中文](README.md)
+[Install](#install)　[Make a video](#make-a-video)　[Flow](#build-a-flow)　[简体中文](README.md)
 
 </div>
 
-Watch [two penguins in stop motion](https://www.huasheng.cn/studio/52) on your phone, or [make a video on the web](https://www.huasheng.cn) without installing anything.
+**hs** is the command-line tool for [Huasheng](https://www.huasheng.cn), an AI video maker. Turn a script into a video, export an MP4 or build a reusable workflow called a **Flow**. Run hs in a terminal or [connect a coding assistant](docs/connect.en.md). You can also [make a video in your browser](https://www.huasheng.cn) without installing anything.
 
 ## Install
 
-Using **DeepSeek Harness**? The [Huasheng plugin](https://github.com/huasheng-labs/dsh-huasheng#安装) includes hs.
+Install hs on the computer where you'll use it. If you have [npm](https://www.npmjs.com/package/@huasheng-labs/hs), run this in a terminal.
 
-In **Codex, Claude Code or Cursor**, send this to an assistant that can run commands on your computer. If yours can only chat, open “Install manually” below.
-
-```text
-Set up the Huasheng CLI (hs).
-If missing, use my OS's
-installer from GitHub repo
-huasheng-labs/huasheng-cli.
-
-Run hs --version and report
-the version. No sign-in,
-new projects or credit use.
+```sh
+npm i -g @huasheng-labs/hs
 ```
 
 <details>
-<summary>Install manually · OS or npm</summary>
-
-Run one of these commands in a terminal on your computer.
+<summary>Other options · macOS, Linux, Windows</summary>
 
 **macOS / Linux**
 
@@ -50,25 +39,18 @@ irm https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.ps
 powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.ps1 | iex"
 ```
 
-**[npm](https://www.npmjs.com/package/@huasheng-labs/hs)**
+</details>
 
-```sh
-npm install -g @huasheng-labs/hs
-```
-
-Check the version in the same terminal.
+Open a new terminal and check the version. You can skip sign-in for now.
 
 ```sh
 hs --version
 ```
 
-[Full installation guide](docs/install.en.md)
-
-</details>
-
-**If you see `hs` and a version number, you're ready.** You can skip the installer's sign-in suggestion. The next exercise requires no account or credits.
+When you see a version number, try the lookup below. For help, see the [installation guide](docs/install.en.md). Using DeepSeek Harness? [Add the Huasheng plugin](https://github.com/huasheng-labs/dsh-huasheng#安装) after installing hs.
 
 <details>
+
 <summary>Installed hs but get “command not found”?</summary>
 
 If you used the official installer, try the default path.
@@ -91,27 +73,32 @@ If you see a version number, the CLI is installed. Replace `hs` in the examples 
 
 ## Swap the penguins for a squirrel
 
-Ask your assistant to look up the workflow (Flow) behind [the sample](https://www.huasheng.cn/studio/52), then draft a storyboard using one of its materials.
-
-```text
-Run hs flow show 52.
-If it fails, explain and stop.
-Report the Flow's name and
-materials. Draft three shots
-in paper stop motion.
-A squirrel hides a pine cone
-but every tree looks alike.
-No uploads, new projects
-or credit use.
-```
-
-If you're working in a terminal, look up the Flow yourself.
+[Watch the penguin short](https://www.huasheng.cn/studio/52). The number at the end of its URL is the Flow ID. Look up the workflow in your terminal. **This lookup needs no sign-in and uses no credits.**
 
 ```sh
 hs flow show 52
 ```
 
-Look for **万物定格动画** in the output. The description mentions paper, clay and felt. The assistant drafts the storyboard. No video has been generated yet.
+Look for **万物定格动画** (stop-motion animation). The description lists paper, clay and felt. This command shows the workflow without creating a video.
+
+<details>
+<summary>Try a storyboard with a coding assistant</summary>
+
+Send this to an assistant that can run commands on the same computer. It will draft the shots in chat.
+
+```text
+Run hs flow show 52.
+If it fails, explain and stop.
+Use the paper style to sketch
+three shots in stop motion.
+A squirrel hides a pine cone
+but every tree looks alike.
+Reply here with text only.
+Don't create a project
+or spend credits.
+```
+
+</details>
 
 ## What would you like to do next?
 
@@ -120,33 +107,14 @@ Look for **万物定格动画** in the output. The description mentions paper, c
 
 ## Make a video
 
-[Sign in to Huasheng](docs/install.en.md#sign-in) when you're ready to produce a video. To call Huasheng tools from chat, [connect your assistant](docs/connect.en.md).
-
-<details>
-<summary>Sign in and check the connection with an assistant or in a terminal</summary>
-
-```text
-Run hs auth login and give me
-the sign-in link. Wait for me
-to approve it, then check my
-balance with hs account.
-Run hs docs read connect and
-follow the instructions for
-this client. Tell me if I
-need a new session.
-No projects or credit use.
-```
-
-In a terminal, run the following commands. Approve sign-in yourself on Bilibili's page in your browser.
+Run the first command, approve the [sign-in](docs/install.en.md#sign-in) in your browser, then run the second command to check your account and credit balance.
 
 ```sh
 hs auth login
 hs account
 ```
 
-Seeing your balance confirms that you're signed in. After connecting your assistant, start a new chat and [check the connection](docs/connect.en.md#check-the-connection).
-
-</details>
+Prefer chat? [Connect your assistant](docs/connect.en.md) and check that it can see your account.
 
 To reuse the stop-motion style, [use an existing Flow](docs/videos/with-a-flow.en.md). To choose the shots and review a quote, [make a standard video step by step](docs/videos/standard.en.md).
 
@@ -168,12 +136,15 @@ Flows spend credits as they run. For standard videos, `hs make` automatically ap
 After [connecting your agent](docs/connect.en.md), use this prompt to review the plan before deciding whether to spend credits.
 
 ```text
-Create a standard Huasheng project
-from my script. Show the project ID,
-the plan and any available quote.
-Wait for my approval to produce it.
-Export an MP4 and report its path
-and verified cost. Don't post it.
+Create a standard video project
+in Huasheng for this line.
+“A squirrel hides a pine cone,
+but every tree looks alike.”
+Show me the project ID, plan
+and any available quote.
+Wait for approval to produce it.
+Export an MP4. Report its path
+and cost. Don't post it.
 ```
 
 In your terminal, follow the [step-by-step guide](docs/videos/standard.en.md) to see a quote first. **Choose only one command below. Both send your script and may spend credits immediately.**
@@ -198,69 +169,26 @@ Use the original project ID to revise this episode. For the next one, reuse the 
 
 ## Build a Flow
 
-If you want to approve every script before recording, make that a rule in your Flow.
+For a science series, you might want three shots per episode and a chance to review them before narration. The [Flow tutorial](https://github.com/huasheng-labs/huasheng-flows/blob/main/README.en.md) walks you through building and testing that workflow.
 
-[Follow the first tutorial](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/tutorials/quickstart.en.md) · [Look up hs development commands](docs/flows.en.md)
-
-```text
-Design a Huasheng Flow called
-“Animal Theater”.
-Write three shots per topic.
-Keep any final script intact,
-including punctuation.
-Wait for my shot approval
-before recording narration.
-Draft a penguin episode and
-a squirrel episode. Also try
-a two-sentence final script.
-Drafts only. No new projects
-or credit use.
-```
-
-When you're ready, check the [system requirements](docs/flows.en.md#what-you-need). The first run downloads a local engine. Choose a writable directory and ask your agent to build the Flow or run the commands yourself.
-
-<details>
-<summary>Ask your agent to build and check the Flow</summary>
-
-```text
-Build the Huasheng Flow we planned.
-Run hs docs read flows first.
-Run hs flow init animal-stories.
-Stop if that directory exists.
-Adapt the starter using its pinned SDK.
-Run hs flow dev and send me the URL.
-Don't use --script, act on the page
-or spend credits for me.
-After I test, run the project checks
-and stop this preview.
-Run hs flow pack. Report paths,
-check results and untested behavior.
-Don't publish.
-```
-
-</details>
-
-<details>
-<summary>Start from the template yourself</summary>
+Check the [system requirements](docs/flows.en.md#what-you-need). If you're starting from scratch, run these commands in a folder that doesn't already contain `science-video`. The first run downloads the local engine.
 
 ```sh
-hs flow init animal-stories
-cd animal-stories
+hs flow init science-video
+cd science-video
 ```
 
-Edit the director instructions, sign in and run `hs flow dev` to preview. Stop the preview and run `hs flow pack` to check the file list and warnings. Packing leaves the Flow unpublished.
-
-</details>
-
-**Creating projects and chatting on the development page spend credits.** When you're ready to test, open this session's URL in Chrome. Try another topic, then check that your final script stays intact.
+Already in the project? Continue with [editing the director instructions](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/tutorials/quickstart.en.md#edit-the-director-instructions). Run `hs flow dev` to try the change in Chrome. **Creating projects and chatting on the development page use credits.** Stop the preview with Ctrl-C. Run `hs flow pack` to check and package the project locally without publishing it.
 
 [Debugging](docs/flows/debugging.en.md) · [Review and public release](docs/flows/publishing.en.md) · [Upgrade a project](docs/flows/upgrading.en.md) · [Flow guides and full examples](https://github.com/huasheng-labs/huasheng-flows/blob/main/docs/README.en.md)
 
 ## Documentation
 
-Run `hs docs list` locally. For videos, read [`videos/quickstart`](docs/videos/quickstart.en.md). For Flow development, read `flows` with `hs docs read flows`.
+Run `hs docs list` to browse local guides or `hs docs read flows` to read the Flow guide.
 
-[Overview](docs/overview.en.md) · [Materials](docs/videos/materials.en.md) · [Upgrade hs](docs/upgrading.en.md) · [Automation](docs/reference/machine-interface.en.md) · [Error codes](docs/reference/errors.en.md) · [Safety](#safety-boundaries) · [Releases](https://github.com/huasheng-labs/huasheng-cli/releases) · [Feedback](#feedback)
+- **Create**　[First video](docs/videos/quickstart.en.md) · [Materials](docs/videos/materials.en.md) · [Build a Flow](docs/flows.en.md)
+- **Reference**　[Overview](docs/overview.en.md) · [Commands](docs/reference/cli.en.md) · [Automation](docs/reference/machine-interface.en.md) · [Errors](docs/reference/errors.en.md)
+- **Support**　[Upgrade hs](docs/upgrading.en.md) · [Releases](https://github.com/huasheng-labs/huasheng-cli/releases) · [Safety](#safety-boundaries) · [Feedback](#feedback)
 
 ## Safety boundaries
 
